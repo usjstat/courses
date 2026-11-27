@@ -142,13 +142,13 @@ Morning sessions are lectures and guided computational demonstrations. Afternoon
 | Session | Date | Time | Hours | Format |
 |:--:|:--|:--|:--:|:--|
 | 01 | 14 Nov 2026 | 08:00 am – 12:00 pm | 4 | Lecture |
-| 02 | 21 Nov 2026 | 08:00 am – 12:00 pm | 4 | Lecture |
-| 03 | 21 Nov 2026 | 01:00 pm – 05:00 pm | 4 | **Practical** |
-| 04 | 28 Nov 2026 | 08:00 am – 12:00 pm | 4 | Lecture |
-| 05 | 05 Dec 2026 | 08:00 am – 12:00 pm | 4 | Lecture |
-| 06 | 12 Dec 2026 | 08:00 am – 12:00 pm | 4 | Lecture |
-| 07 | 02 Jan 2027 | 08:00 am – 12:00 pm | 4 | Lecture |
-| 08 | 02 Jan 2027 | 01:00 pm – 05:00 pm | 4 | **Practical** |
+| 02 | 28 Nov 2026 | 08:00 am – 12:00 pm | 4 | Lecture |
+| 03 | 28 Nov 2026 | 01:00 pm – 05:00 pm | 4 | **Practical** |
+| 04 | 05 Dec 2026 | 08:00 am – 12:00 pm | 4 | Lecture |
+| 05 | 12 Dec 2026 | 08:00 am – 12:00 pm | 4 | Lecture |
+| 06 | 02 Jan 2027 | 08:00 am – 12:00 pm | 4 | Lecture |
+| 07 | 02 Jan 2027 | 01:00 pm – 05:00 pm | 4 | **Practical** |
+| 08 | 09 Jan 2027 | 08:00 am – 12:00 pm | 4 | Discussion |
 
 ## Weekly lessons {#weekly-lessons}
 
@@ -172,11 +172,11 @@ Probability review, prior distributions, likelihoods, and posterior distribution
 ::: week-card
 [SESSION 02 · 21 NOV 2026 · LECTURE]{.week-no}
 
-### Posterior Computation and Simulation
+### [Posterior Computation and Simulation](week2/week2.html)
 
 Grid approximation, Monte Carlo ideas, posterior simulation, and an introduction to MCMC.
 
-[Materials forthcoming]{.lesson-pending}
+[Open lecture notes](week2/week2.html){.lesson-link}
 :::
 
 ::: {.week-card .week-practical}
