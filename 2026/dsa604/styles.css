@@ -13,3 +13,89 @@ body{color:var(--ink);background:var(--paper);font-family:Inter,system-ui,-apple
 table{background:white;box-shadow:0 7px 22px rgba(25,51,91,.035);border:1px solid var(--border);border-radius:12px;overflow:hidden}table thead{background:#172f54;color:white}table th{color:inherit}table td,table th{padding:12px 13px!important}.reference-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}.reference-card h3{margin:0 0 12px}.reference-card p:last-child{margin-bottom:0}pre{border-radius:12px!important}
 @media(max-width:950px){.course-facts,.ilo-grid{grid-template-columns:repeat(2,1fr)}.week-grid{grid-template-columns:repeat(2,1fr)}.grid-two{grid-template-columns:1fr}}
 @media(max-width:620px){main.content{padding:0 16px 40px}.hero{padding:56px 24px 60px}.hero h1{font-size:2.55rem}.hero p{font-size:1rem}.course-facts,.ilo-grid,.week-grid,.reference-grid{grid-template-columns:1fr}.fact-card{min-height:0}.week-card{min-height:210px}.panel,.reference-card{padding:22px}.hero-actions .btn{width:100%;text-align:center}}
+
+
+/* Week 1 lecture notes, visually aligned with the course homepage */
+body.week-notes #quarto-content{max-width:100%}
+body.week-notes main.content{max-width:1120px;padding-bottom:90px}
+body.week-notes .hero{padding-top:58px;padding-bottom:58px;margin-bottom:26px}
+body.week-notes .hero h1{font-size:clamp(2.35rem,5.2vw,4.05rem);max-width:840px}
+body.week-notes .hero p{font-size:1.03rem;max-width:820px}
+body.week-notes .hero .eyebrow{margin-bottom:12px}
+body.week-notes .course-facts{margin:18px 0 44px}
+body.week-notes .fact-card strong{font-size:1.03rem}
+body.week-notes h1:not(.hero h1){font-size:2.02rem;letter-spacing:-.04em;color:#152e52;margin:4.2rem 0 1.4rem;padding:17px 20px;border-left:5px solid #4079db;background:#eaf2fd;border-radius:0 12px 12px 0}
+body.week-notes h2{font-size:1.45rem;margin:2.7rem 0 1rem}
+body.week-notes h3{font-size:1.18rem;margin-top:1.8rem}
+body.week-notes h1 a.anchorjs-link,body.week-notes h2 a.anchorjs-link{background:none}
+body.week-notes p,body.week-notes li{line-height:1.8}
+body.week-notes .callout{border-radius:12px;border-color:#cdddf2;box-shadow:0 6px 20px rgba(25,51,91,.035)}
+body.week-notes blockquote{border-left:4px solid #4e83d3;background:#edf5ff;padding:13px 22px;border-radius:0 12px 12px 0;color:#244366}
+body.week-notes .panel-tabset{margin:22px 0 32px;padding:15px 20px 0;border:1px solid var(--border);background:#fff;border-radius:16px;box-shadow:0 7px 22px rgba(25,51,91,.035)}
+body.week-notes .panel-tabset .nav-tabs{border-bottom-color:#dce5ef}
+body.week-notes .panel-tabset .nav-link.active{font-weight:750;color:#205bc8;border-bottom:3px solid #316ce1}
+body.week-notes pre.sourceCode,body.week-notes div.sourceCode{border:1px solid #d9e5f3;border-radius:11px;background:#f8faff}
+body.week-notes details.answer{margin:22px 0 28px;padding:0;border:1px solid #bad7d8;border-radius:13px;background:#f2fbfa;overflow:hidden}
+body.week-notes details.answer summary{background:#e1f4f1;color:#0e575b;padding:15px 19px;font-weight:800;cursor:pointer}
+body.week-notes details.answer[open]{padding-bottom:18px}
+body.week-notes details.answer[open]>:not(summary){margin-left:22px;margin-right:22px}
+body.week-notes details.answer summary:hover{background:#d1edeb}
+body.week-notes .lecture-tag{font-size:.76rem;font-weight:850;letter-spacing:.1em;color:#1a669d;text-transform:uppercase;margin-top:0}
+body.week-notes .quicknav{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 28px}
+body.week-notes .quicknav a{display:inline-block;padding:9px 14px;background:#fff;border:1px solid #d4e2f2;border-radius:9px;font-weight:700;font-size:.86rem;text-decoration:none}
+body.week-notes .quicknav a:hover{background:#eaf2fd}
+body.week-notes .version-note{background:#e9f3ff;border:1px solid #c5ddf7;border-radius:13px;padding:15px 20px;margin:20px 0 27px}
+body.week-notes .version-note.lecturer{background:#e9f8f3;border-color:#bddfd3}
+body.week-notes .version-note p{margin:0}
+body.week-notes .lecture-end{margin-top:55px;border-top:1px solid #dbe6f2;padding-top:24px;color:#51677e}
+body.week-notes .lecture-end a{font-weight:750}
+@media(max-width:620px){body.week-notes .hero{padding:42px 23px 46px}body.week-notes h1:not(.hero h1){font-size:1.6rem}body.week-notes .panel-tabset{padding:10px 12px 0}}
+
+
+/* Week 1 layout repair (13 Nov 2026). Keep the hero inside Quarto's article column. */
+body.week-notes #quarto-content { max-width: 100%; }
+body.week-notes #quarto-content main.content {
+  width: 100%; max-width: 100%; min-width: 0; padding: 0 12px 75px;
+}
+body.week-notes .hero {
+  box-sizing: border-box; width: 100%; max-width: 100%;
+  margin: 0 0 28px; padding: clamp(32px, 4vw, 62px) clamp(22px, 4vw, 62px);
+  border-radius: 18px; overflow: hidden;
+}
+body.week-notes .hero-inner { max-width: 100%; min-width: 0; }
+body.week-notes .hero h1 {
+  font-size: clamp(2rem, 3.5vw, 3.3rem);
+  line-height: 1.14; max-width: 100%; overflow-wrap: break-word;
+  letter-spacing: -0.04em;
+}
+body.week-notes .hero p { max-width: 100%; font-size: clamp(1rem, 1.3vw, 1.1rem); }
+body.week-notes .hero .eyebrow { overflow-wrap: anywhere; }
+body.week-notes .hero-actions { max-width: 100%; }
+body.week-notes .course-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+body.week-notes #TOC, body.week-notes #quarto-margin-sidebar {
+  background: transparent; color: var(--ink);
+}
+body.week-notes #TOC a, body.week-notes #quarto-margin-sidebar a { color: #304b73; }
+body.week-notes #TOC a.active, body.week-notes #quarto-margin-sidebar a.active { color: #2362c9; }
+@media (min-width: 992px) {
+  body.week-notes #quarto-margin-sidebar { padding-left: 15px; }
+}
+@media (max-width: 767px) {
+  body.week-notes #quarto-content main.content { padding: 0 13px 45px; }
+  body.week-notes .hero { padding: 35px 22px; border-radius: 15px; }
+  body.week-notes .hero h1 { font-size: clamp(1.8rem, 8vw, 2.65rem); }
+  body.week-notes .course-facts { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+}
+
+/* Week 2: interactive browser R code editors. Keep in the article column. */
+body.week-notes .r-live-example, body.week-notes .live-practice {
+  min-width:0; max-width:100%; margin:24px 0; padding:16px 18px;
+  background:#f5f9ff; border:1px solid #d8e5f5; border-radius:14px;
+}
+body.week-notes .r-live-example pre, body.week-notes .live-practice pre {max-width:100%;}
+body.week-notes .cell-output-display, body.week-notes .webr-output,
+body.week-notes .webr-container, body.week-notes .cm-editor {max-width:100%;}
+body.week-notes .r-live-example .callout {margin-top:18px;}
+@media(max-width:767px){
+ body.week-notes .r-live-example, body.week-notes .live-practice {padding:12px;}
+}

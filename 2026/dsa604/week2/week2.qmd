@@ -1,10 +1,19 @@
-# ---
+---
 title: "DSA 604 | Week 2 (Student)"
 subtitle: "Posterior computation, grid approximation, Monte Carlo and introduction to MCMC"
 author: "Dr. R. M. Silva"
-date: "21 November 2026"
+date: "28 November 2026"
 format:
   live-html:
+    webr:
+      cell-options:
+        edit: true
+        runbutton: true
+        startover: true
+        autorun: false
+        output: true
+        include: true
+        min-lines: 5
     theme: cosmo
     css: ../styles.css
     page-layout: article
@@ -45,7 +54,7 @@ Week **02**
 Lecture **4 hours**
 :::
 ::: fact-card
-Teaching date **21 Nov 2026**
+Teaching date **28 Nov 2026**
 :::
 ::: fact-card
 Notes **Student · Interactive R**
@@ -57,9 +66,9 @@ Notes **Student · Interactive R**
 :::
 
 ::: {.callout-tip}
-## Interactive R directly in this webpage
+## Interactive R: edit the code and click Run Code
 
-Choose **R (Run in browser)** in a code panel and select **Run Code**. Change input values to explore the posterior, simulation error and MCMC behaviour. Results and plots are generated on your computer, not on the university server. R cells use **base R** and do not require RStudio. For MCMC, change the proposal step and compare mixing, not just the acceptance rate.
+The R editors are displayed directly beneath each computational example. Change the code and select **Run Code**. Change input values to explore the posterior, simulation error and MCMC behaviour. Results and plots are generated in your browser. On first use, the webR runtime must download over the internet. R cells use **base R** and do not require RStudio. For MCMC, change the proposal step and compare mixing, not just the acceptance rate.
 :::
 
 **Guiding question:** When the posterior distribution is difficult to calculate exactly, how can we estimate its probabilities, summaries, and predictions without confusing a numerical approximation with the statistical model itself?
@@ -83,7 +92,7 @@ By the end of the lecture, you should be able to:
 ::: {.callout-note}
 ## How to use these notes
 
-Read each problem before its equations. Select the **R (Run in browser)** tab, click **Run Code**, modify the values and rerun. The output appears under the editor. The Python tab remains a reference implementation. Browser-based R requires JavaScript and an internet connection on first load. A *grid approximation* and an *MCMC sample* are different computational objects. Neither changes the likelihood or prior that defines the posterior.
+Read each problem before its equations. Find an **Editable R code** panel, modify its values, and click **Run Code**. The output appears under the editor. The Python tab remains a reference implementation. Browser-based R requires JavaScript and an internet connection on first load. A *grid approximation* and an *MCMC sample* are different computational objects. Neither changes the likelihood or prior that defines the posterior.
 :::
 
 # Block 1 — From a posterior formula to a numerical grid {#block-1}
@@ -166,13 +175,17 @@ The width correction matters because a grid with more closely packed points shou
 
 ## 1.4 The grid calculation in R and Python
 
-:::: {.panel-tabset}
-### R (Run in browser)
+::: {.r-live-example}
+
+**Editable R code.** Change the input values, select **Run Code**, and inspect the numerical output or plot directly beneath the editor.
+
 ```{webr}
 #| edit: true
-#| autorun: false
 #| runbutton: true
-#| timelimit: 45
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
 y <- 9; n <- 20; a <- 2; b <- 2
 K <- 401
 theta_grid <- seq(0, 1, length.out = K)
@@ -190,7 +203,9 @@ plot(theta_grid, grid_prob, type = "h", col = "steelblue",
      main = "Discrete grid approximation")
 ```
 
-### Python
+::: {.callout-note collapse="true"}
+## Python equivalent (reference only)
+
 ```{.python}
 import numpy as np
 import matplotlib.pyplot as plt
@@ -208,7 +223,9 @@ plt.plot(theta_grid, grid_prob)
 plt.xlabel("theta"); plt.ylabel("Approximate grid probability")
 plt.show()
 ```
-::::
+:::
+
+:::
 
 **Interpretation.** The exact posterior mean is $11/24\approx0.4583$. A sufficiently fine grid should give a nearby value. Small differences reflect *numerical discretization*, not additional sampling uncertainty.
 
@@ -216,13 +233,17 @@ plt.show()
 
 **Resolution** means how densely the parameter space is covered. A coarse grid can miss a narrow posterior peak. A **boundary** is an endpoint of the allowed parameter range, here $0$ and $1$. An incorrectly truncated grid can omit relevant posterior mass.
 
-:::: {.panel-tabset}
-### R (Run in browser)
+::: {.r-live-example}
+
+**Editable R code.** Change the input values, select **Run Code**, and inspect the numerical output or plot directly beneath the editor.
+
 ```{webr}
 #| edit: true
-#| autorun: false
 #| runbutton: true
-#| timelimit: 45
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
 grid_estimate <- function(K) {
   th <- seq(0, 1, length.out = K)
   lw <- dbinom(9, 20, th, log = TRUE) + dbeta(th, 2, 2, log = TRUE)
@@ -235,7 +256,9 @@ data.frame(grid_points = K_values,
            exact_mean = 11/24)
 ```
 
-### Python
+::: {.callout-note collapse="true"}
+## Python equivalent (reference only)
+
 ```{.python}
 def grid_estimate(K):
     th = np.linspace(0, 1, K)
@@ -246,7 +269,9 @@ def grid_estimate(K):
 for K in [5, 11, 21, 51, 101, 401]:
     print(K, round(grid_estimate(K), 6))
 ```
-::::
+:::
+
+:::
 
 For this smooth one-dimensional posterior, agreement improves as the grid becomes finer. It does not follow that grids are computationally practical for high-dimensional models. If each of $d$ parameters has $K$ grid points, the full grid contains $K^d$ combinations. This rapid growth is called the **curse of dimensionality**.
 
@@ -260,7 +285,11 @@ Using $y=9$, $n=20$, and a Beta$(2,2)$ prior: (a) calculate the posterior mean e
 ```{webr}
 #| label: webr-exercise-grid
 #| edit: true
+#| runbutton: true
+#| startover: true
 #| autorun: false
+#| output: true
+#| timelimit: 60
 y <- 9; n <- 20; prior_a <- 2; prior_b <- 2
 K <- 11
 th <- seq(0, 1, length.out = K)
@@ -296,13 +325,17 @@ The **law of large numbers** says that averages of independent draws approach th
 
 ## 2.2 Simulating from the known Beta posterior
 
-:::: {.panel-tabset}
-### R (Run in browser)
+::: {.r-live-example}
+
+**Editable R code.** Change the input values, select **Run Code**, and inspect the numerical output or plot directly beneath the editor.
+
 ```{webr}
 #| edit: true
-#| autorun: false
 #| runbutton: true
-#| timelimit: 45
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
 set.seed(60402)                       # reproducible random sequence
 M <- 10000
 posterior_draws <- rbeta(M, 11, 13)
@@ -318,7 +351,9 @@ hist(posterior_draws, breaks = 45, probability = TRUE,
 curve(dbeta(x, 11, 13), add = TRUE, col = "navy", lwd = 2)
 ```
 
-### Python
+::: {.callout-note collapse="true"}
+## Python equivalent (reference only)
+
 ```{.python}
 rng = np.random.default_rng(60402)
 M = 10000
@@ -329,7 +364,9 @@ interval_est = np.quantile(posterior_draws, [0.025, 0.975])
 exact_prob = 1 - beta.cdf(0.5, 11, 13)
 print(mean_est, 11/24, prob_est, exact_prob, interval_est)
 ```
-::::
+:::
+
+:::
 
 A **credible interval** contains a specified proportion of the posterior probability under the chosen model and prior. The displayed interval is an **equal-tailed interval**: 2.5% of posterior mass is below the lower endpoint and 2.5% is above the upper endpoint. The interval endpoints are approximated by sample **quantiles**, the values below which specified fractions of the draws fall.
 
@@ -346,13 +383,17 @@ $$
 
 Two stages reproduce this idea computationally: draw $\theta^{(m)}$ from the posterior, then draw $Y_{\mathrm{new}}^{(m)}$ from Binomial$(10,\theta^{(m)})$. Posterior parameter uncertainty and random variability in future outcomes are both represented.
 
-:::: {.panel-tabset}
-### R (Run in browser)
+::: {.r-live-example}
+
+**Editable R code.** Change the input values, select **Run Code**, and inspect the numerical output or plot directly beneath the editor.
+
 ```{webr}
 #| edit: true
-#| autorun: false
 #| runbutton: true
-#| timelimit: 45
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
 set.seed(60403)
 theta_sim <- rbeta(10000, 11, 13)
 future_y <- rbinom(length(theta_sim), size = 10, prob = theta_sim)
@@ -361,7 +402,9 @@ mean(future_y >= 6)          # predictive probability of at least 6
 quantile(future_y, c(0.05, 0.95))
 ```
 
-### Python
+::: {.callout-note collapse="true"}
+## Python equivalent (reference only)
+
 ```{.python}
 rng = np.random.default_rng(60403)
 theta_sim = rng.beta(11, 13, 10000)
@@ -369,7 +412,9 @@ future_y = rng.binomial(10, theta_sim)
 print(future_y.mean(), np.mean(future_y >= 6),
       np.quantile(future_y, [0.05, 0.95]))
 ```
-::::
+:::
+
+:::
 
 ::: {.callout-important}
 ## Avoid a common confusion
@@ -398,13 +443,17 @@ $$
 \approx \sqrt{\frac{\hat p(1-\hat p)}{M}}.
 $$
 
-:::: {.panel-tabset}
-### R (Run in browser)
+::: {.r-live-example}
+
+**Editable R code.** Change the input values, select **Run Code**, and inspect the numerical output or plot directly beneath the editor.
+
 ```{webr}
 #| edit: true
-#| autorun: false
 #| runbutton: true
-#| timelimit: 45
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
 set.seed(204)
 M_values <- c(100, 1000, 10000, 40000)
 results <- do.call(rbind, lapply(M_values, function(M) {
@@ -414,14 +463,18 @@ results <- do.call(rbind, lapply(M_values, function(M) {
 print(round(results, 5))
 ```
 
-### Python
+::: {.callout-note collapse="true"}
+## Python equivalent (reference only)
+
 ```{.python}
 rng = np.random.default_rng(204)
 for M in [100, 1000, 10000, 40000]:
     x = rng.beta(11, 13, M)
     print(M, round(x.mean(), 5), round(x.std(ddof=1)/np.sqrt(M), 5))
 ```
-::::
+:::
+
+:::
 
 ### Exercise 2 — Posterior simulation versus predictive simulation
 
@@ -433,7 +486,11 @@ for M in [100, 1000, 10000, 40000]:
 ```{webr}
 #| label: webr-exercise-predictive
 #| edit: true
+#| runbutton: true
+#| startover: true
 #| autorun: false
+#| output: true
+#| timelimit: 60
 set.seed(60422)
 M <- 5000
 future_n <- 10
@@ -461,7 +518,11 @@ If the MCSE of a posterior mean estimated from 2,500 independent draws is approx
 ```{webr}
 #| label: webr-exercise-mcse
 #| edit: true
+#| runbutton: true
+#| startover: true
 #| autorun: false
+#| output: true
+#| timelimit: 60
 set.seed(60423)
 M <- 2500
 x <- rbeta(M, 11, 13)
@@ -521,13 +582,17 @@ For a parameter restricted to $(0,1)$, a proposal outside this interval has zero
 
 We deliberately apply MCMC to our familiar Beta$(11,13)$ posterior so we can check whether the algorithm behaves sensibly. This is for teaching. In practice, direct Beta sampling is preferable for this particular model.
 
-:::: {.panel-tabset}
-### R (Run in browser)
+::: {.r-live-example}
+
+**Editable R code.** Change the input values, select **Run Code**, and inspect the numerical output or plot directly beneath the editor.
+
 ```{webr}
 #| edit: true
-#| autorun: false
 #| runbutton: true
-#| timelimit: 45
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
 set.seed(60404)
 log_target <- function(theta) {
   if (theta <= 0 || theta >= 1) return(-Inf)
@@ -561,7 +626,9 @@ hist(kept, breaks = 35, probability = TRUE, main = "Retained draws",
 curve(dbeta(x, 11, 13), add = TRUE, col = "navy", lwd = 2)
 ```
 
-### Python
+::: {.callout-note collapse="true"}
+## Python equivalent (reference only)
+
 ```{.python}
 rng = np.random.default_rng(60404)
 def log_target(theta):
@@ -592,7 +659,9 @@ plt.hist(kept, bins=35, density=True)
 x = np.linspace(0, 1, 300)
 plt.plot(x, beta.pdf(x, 11, 13)); plt.show()
 ```
-::::
+:::
+
+:::
 
 ::: {.callout-warning}
 ## Numerical and statistical cautions
@@ -636,7 +705,11 @@ Run the Metropolis algorithm with `step = 0.01`, `0.12`, and `1.0` (keeping the 
 ```{webr}
 #| label: webr-exercise-metropolis
 #| edit: true
+#| runbutton: true
+#| startover: true
 #| autorun: false
+#| output: true
+#| timelimit: 60
 set.seed(60424)
 iterations <- 5000
 step <- 0.12
@@ -706,24 +779,28 @@ A small service team records $y=12$ successful requests in $n=30$ trials. For a 
 
 
 ::: {.live-practice}
-**Optional computation check for the integrated exercise.** Complete the mathematical reasoning first. Then run the code, and modify `M` to check simulation accuracy.
+**Independent practice: complete the simulation.** The code runs and sets up the posterior distribution. Add your own lines to estimate the probability, interval, Monte Carlo standard error and prediction requested above. Compare your numerical results with the derivation.
 
 ```{webr}
 #| label: webr-exercise-integrated
 #| edit: true
+#| runbutton: true
+#| startover: true
 #| autorun: false
+#| output: true
+#| timelimit: 60
 set.seed(60425)
 y <- 12; n <- 30; a <- 3; b <- 5
-a_post <- a + y; b_post <- b + n - y
+a_post <- a + y
+b_post <- b + n - y
 M <- 10000
 posterior <- rbeta(M, a_post, b_post)
-future <- rbinom(M, size = 15, prob = posterior)
-print(c(exact_posterior_mean = a_post/(a_post+b_post),
-        simulated_mean = mean(posterior),
-        prob_above_0_4 = mean(posterior > 0.4),
-        MCSE_mean = sd(posterior)/sqrt(M),
-        expected_future_successes = mean(future)))
-print(quantile(posterior, c(0.025, 0.975)))
+
+# TODO 1: Calculate Pr(theta > 0.4 | data).
+# TODO 2: Estimate the 95% equal-tailed credible interval.
+# TODO 3: Estimate the MCSE of the sample posterior mean.
+# TODO 4: Simulate the number of successes in 15 future trials.
+cat("Posterior sample generated. Complete TODO 1–4.\n")
 ```
 :::
 
@@ -772,7 +849,7 @@ Answer without computing: (a) Why is dividing grid weights by their sum necessar
 
 # Preparation for the practical and next lecture {#preparation}
 
-For the afternoon R practical on 21 November, bring a laptop with R and RStudio. Confirm that base R can run `dbeta()`, `rbeta()`, `dbinom()`, `pbeta()`, and `quantile()`. Be prepared to explain the difference between **independent posterior sampling** and **MCMC**. The next lecture develops MCMC methods and diagnostics in greater detail.
+For the afternoon R practical on 28 November, bring a laptop with R and RStudio. Confirm that base R can run `dbeta()`, `rbeta()`, `dbinom()`, `pbeta()`, and `quantile()`. Be prepared to explain the difference between **independent posterior sampling** and **MCMC**. The next lecture develops MCMC methods and diagnostics in greater detail.
 
 # References {#references}
 

@@ -2,12 +2,14 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.18">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Dr.&nbsp;R. M. Silva">
+<meta name="dcterms.date" content="2026-11-28">
 
-<title>week2</title>
+<title>DSA 604 | Week 2 (Student)</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -67,14 +69,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="week2_files/libs/clipboard/clipboard.min.js"></script>
 <script src="week2_files/libs/quarto-html/quarto.js" type="module"></script>
 <script src="week2_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="week2_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="week2_files/libs/quarto-html/popper.min.js"></script>
 <script src="week2_files/libs/quarto-html/tippy.umd.min.js"></script>
 <script src="week2_files/libs/quarto-html/anchor.min.js"></script>
 <link href="week2_files/libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="week2_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="week2_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="week2_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="week2_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="week2_files/libs/bootstrap/bootstrap-215b371544c282197b31c8aa00ce3677.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="week2_files/libs/bootstrap/bootstrap-0b0500b9fe27f402f13627029f18617b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="week2_files/libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="week2_files/libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<style>html{ scroll-behavior: smooth; }</style>
+<script type="module" src="week2_files/libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="week2_files/libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -106,20 +114,89 @@ window.Quarto = {
 };
 </script>
 
+<link rel="stylesheet" href="../styles.css">
 </head>
 
-<body class="fullcontent quarto-light">
+<body class="week-notes quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
 
 <div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#learning-outcomes" id="toc-learning-outcomes" class="nav-link active" data-scroll-target="#learning-outcomes">Learning outcomes</a></li>
+  <li><a href="#block-1" id="toc-block-1" class="nav-link" data-scroll-target="#block-1">Block 1 — From a posterior formula to a numerical grid</a>
+  <ul class="collapse">
+  <li><a href="#why-is-computation-needed" id="toc-why-is-computation-needed" class="nav-link" data-scroll-target="#why-is-computation-needed">1.1 Why is computation needed?</a></li>
+  <li><a href="#a-running-example-an-unfamiliar-conversion-rate" id="toc-a-running-example-an-unfamiliar-conversion-rate" class="nav-link" data-scroll-target="#a-running-example-an-unfamiliar-conversion-rate">1.2 A running example: an unfamiliar conversion rate</a></li>
+  <li><a href="#constructing-a-grid-approximation" id="toc-constructing-a-grid-approximation" class="nav-link" data-scroll-target="#constructing-a-grid-approximation">1.3 Constructing a grid approximation</a></li>
+  <li><a href="#the-grid-calculation-in-r-and-python" id="toc-the-grid-calculation-in-r-and-python" class="nav-link" data-scroll-target="#the-grid-calculation-in-r-and-python">1.4 The grid calculation in R and Python</a></li>
+  <li><a href="#grid-resolution-boundaries-and-convergence-of-the-approximation" id="toc-grid-resolution-boundaries-and-convergence-of-the-approximation" class="nav-link" data-scroll-target="#grid-resolution-boundaries-and-convergence-of-the-approximation">1.5 Grid resolution, boundaries, and convergence of the approximation</a></li>
+  </ul></li>
+  <li><a href="#block-2" id="toc-block-2" class="nav-link" data-scroll-target="#block-2">Block 2 — Monte Carlo simulation from a posterior</a>
+  <ul class="collapse">
+  <li><a href="#from-numerical-grids-to-random-draws" id="toc-from-numerical-grids-to-random-draws" class="nav-link" data-scroll-target="#from-numerical-grids-to-random-draws">2.1 From numerical grids to random draws</a></li>
+  <li><a href="#simulating-from-the-known-beta-posterior" id="toc-simulating-from-the-known-beta-posterior" class="nav-link" data-scroll-target="#simulating-from-the-known-beta-posterior">2.2 Simulating from the known Beta posterior</a></li>
+  <li><a href="#posterior-draws-and-predictions-answer-different-questions" id="toc-posterior-draws-and-predictions-answer-different-questions" class="nav-link" data-scroll-target="#posterior-draws-and-predictions-answer-different-questions">2.3 Posterior draws and predictions answer different questions</a></li>
+  <li><a href="#how-accurate-is-a-monte-carlo-estimate" id="toc-how-accurate-is-a-monte-carlo-estimate" class="nav-link" data-scroll-target="#how-accurate-is-a-monte-carlo-estimate">2.4 How accurate is a Monte Carlo estimate?</a></li>
+  </ul></li>
+  <li><a href="#block-3" id="toc-block-3" class="nav-link" data-scroll-target="#block-3">Block 3 — Sampling when the posterior is not easy to simulate</a>
+  <ul class="collapse">
+  <li><a href="#an-unnormalized-posterior-is-often-all-we-have" id="toc-an-unnormalized-posterior-is-often-all-we-have" class="nav-link" data-scroll-target="#an-unnormalized-posterior-is-often-all-we-have">3.1 An unnormalized posterior is often all we have</a></li>
+  <li><a href="#what-is-a-markov-chain" id="toc-what-is-a-markov-chain" class="nav-link" data-scroll-target="#what-is-a-markov-chain">3.2 What is a Markov chain?</a></li>
+  <li><a href="#the-random-walk-metropolis-algorithm" id="toc-the-random-walk-metropolis-algorithm" class="nav-link" data-scroll-target="#the-random-walk-metropolis-algorithm">3.3 The random-walk Metropolis algorithm</a></li>
+  <li><a href="#a-transparent-metropolis-sampler-for-the-running-example" id="toc-a-transparent-metropolis-sampler-for-the-running-example" class="nav-link" data-scroll-target="#a-transparent-metropolis-sampler-for-the-running-example">3.4 A transparent Metropolis sampler for the running example</a></li>
+  <li><a href="#interpreting-tuning-burn-in-and-mixing" id="toc-interpreting-tuning-burn-in-and-mixing" class="nav-link" data-scroll-target="#interpreting-tuning-burn-in-and-mixing">3.5 Interpreting tuning, burn-in, and mixing</a></li>
+  <li><a href="#effective-sample-size-and-convergence-diagnostics" id="toc-effective-sample-size-and-convergence-diagnostics" class="nav-link" data-scroll-target="#effective-sample-size-and-convergence-diagnostics">3.6 Effective sample size and convergence diagnostics</a></li>
+  </ul></li>
+  <li><a href="#block-4" id="toc-block-4" class="nav-link" data-scroll-target="#block-4">Block 4 — Putting the computational methods together</a>
+  <ul class="collapse">
+  <li><a href="#one-inferential-target-different-computations" id="toc-one-inferential-target-different-computations" class="nav-link" data-scroll-target="#one-inferential-target-different-computations">4.1 One inferential target, different computations</a></li>
+  <li><a href="#an-end-to-end-workflow" id="toc-an-end-to-end-workflow" class="nav-link" data-scroll-target="#an-end-to-end-workflow">4.2 An end-to-end workflow</a></li>
+  <li><a href="#integrated-exercise" id="toc-integrated-exercise" class="nav-link" data-scroll-target="#integrated-exercise">4.3 Integrated classroom exercise</a></li>
+  <li><a href="#exit-exercise" id="toc-exit-exercise" class="nav-link" data-scroll-target="#exit-exercise">4.4 Exit exercise</a></li>
+  </ul></li>
+  <li><a href="#technical-terms" id="toc-technical-terms" class="nav-link" data-scroll-target="#technical-terms">Technical terms explained</a></li>
+  <li><a href="#preparation" id="toc-preparation" class="nav-link" data-scroll-target="#preparation">Preparation for the practical and next lecture</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content" tabindex="-1">
 
-<main class="content" id="quarto-document-content">
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">DSA 604 | Week 2 (Student)</h1>
+<p class="subtitle lead">Posterior computation, grid approximation, Monte Carlo and introduction to MCMC</p>
+</div>
 
 
 
+<div class="quarto-title-meta">
 
-<section id="section" class="level1">
-<h1>—</h1>
-<p>title: “DSA 604 | Week 2 (Student)” subtitle: “Posterior computation, grid approximation, Monte Carlo and introduction to MCMC” author: “Dr.&nbsp;R. M. Silva” date: “21 November 2026” format: live-html: theme: cosmo css: ../styles.css page-layout: article toc: true toc-depth: 2 toc-location: right number-sections: false smooth-scroll: true code-copy: true code-overflow: wrap link-external-newwindow: true engine: knitr body-classes: week-notes title-block-banner: false —</p>
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Dr.&nbsp;R. M. Silva </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">November 28, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
 <div class="hero">
 <div class="hero-inner">
 <p><span class="eyebrow">DSA 604 2.0 · Bayesian Computation · Week 02</span></p>
@@ -140,7 +217,7 @@ window.Quarto = {
 <p>Lecture <strong>4 hours</strong></p>
 </div>
 <div class="fact-card">
-<p>Teaching date <strong>21 Nov 2026</strong></p>
+<p>Teaching date <strong>28 Nov 2026</strong></p>
 </div>
 <div class="fact-card">
 <p>Notes <strong>Student · Interactive R</strong></p>
@@ -155,11 +232,11 @@ window.Quarto = {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Interactive R directly in this webpage
+<span class="screen-reader-only">Tip</span>Interactive R: edit the code and click Run Code
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Choose <strong>R (Run in browser)</strong> in a code panel and select <strong>Run Code</strong>. Change input values to explore the posterior, simulation error and MCMC behaviour. Results and plots are generated on your computer, not on the university server. R cells use <strong>base R</strong> and do not require RStudio. For MCMC, change the proposal step and compare mixing, not just the acceptance rate.</p>
+<p>The R editors are displayed directly beneath each computational example. Change the code and select <strong>Run Code</strong>. Change input values to explore the posterior, simulation error and MCMC behaviour. Results and plots are generated in your browser. On first use, the webR runtime must download over the internet. R cells use <strong>base R</strong> and do not require RStudio. For MCMC, change the proposal step and compare mixing, not just the acceptance rate.</p>
 </div>
 </div>
 <p><strong>Guiding question:</strong> When the posterior distribution is difficult to calculate exactly, how can we estimate its probabilities, summaries, and predictions without confusing a numerical approximation with the statistical model itself?</p>
@@ -188,10 +265,9 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Read each problem before its equations. Select the <strong>R (Run in browser)</strong> tab, click <strong>Run Code</strong>, modify the values and rerun. The output appears under the editor. The Python tab remains a reference implementation. Browser-based R requires JavaScript and an internet connection on first load. A <em>grid approximation</em> and an <em>MCMC sample</em> are different computational objects. Neither changes the likelihood or prior that defines the posterior.</p>
+<p>Read each problem before its equations. Find an <strong>Editable R code</strong> panel, modify its values, and click <strong>Run Code</strong>. The output appears under the editor. The Python tab remains a reference implementation. Browser-based R requires JavaScript and an internet connection on first load. A <em>grid approximation</em> and an <em>MCMC sample</em> are different computational objects. Neither changes the likelihood or prior that defines the posterior.</p>
 </div>
 </div>
-</section>
 </section>
 <section id="block-1" class="level1">
 <h1>Block 1 — From a posterior formula to a numerical grid</h1>
@@ -269,48 +345,46 @@ p_k=\frac{f(y\mid\theta_k)f(\theta_k)\Delta_k}{\sum_j f(y\mid\theta_j)f(\theta_j
 </section>
 <section id="the-grid-calculation-in-r-and-python" class="level2">
 <h2 class="anchored" data-anchor-id="the-grid-calculation-in-r-and-python">1.4 The grid calculation in R and Python</h2>
-<div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">R (Run in browser)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Python</a></li></ul>
-<div class="tab-content">
-<div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
-<div class="cell" data-edit="true" data-autorun="false" data-runbutton="true" data-timelimit="45">
-<pre class="{webr}"><code>#| edit: true
-#| autorun: false
-#| runbutton: true
-#| timelimit: 45
-y &lt;- 9; n &lt;- 20; a &lt;- 2; b &lt;- 2
-K &lt;- 401
-theta_grid &lt;- seq(0, 1, length.out = K)
-log_weight &lt;- dbinom(y, size = n, prob = theta_grid, log = TRUE) +
-              dbeta(theta_grid, shape1 = a, shape2 = b, log = TRUE)
-# Subtract the maximum finite log weight for numerical stability.
-weight &lt;- exp(log_weight - max(log_weight))
-grid_prob &lt;- weight / sum(weight)
-stopifnot(abs(sum(grid_prob) - 1) &lt; 1e-12)
-grid_mean &lt;- sum(theta_grid * grid_prob)
-exact_mean &lt;- (a + y) / (a + b + n)
-round(c(grid_mean = grid_mean, exact_mean = exact_mean), 5)
-plot(theta_grid, grid_prob, type = "h", col = "steelblue",
-     xlab = expression(theta), ylab = "Approximate grid probability",
-     main = "Discrete grid approximation")</code></pre>
+<div class="r-live-example">
+<p><strong>Editable R code.</strong> Change the input values, select <strong>Run Code</strong>, and inspect the numerical output or plot directly beneath the editor.</p>
+<div class="cell" data-edit="true" data-runbutton="true" data-startover="true" data-autorun="false" data-timelimit="60">
+<div>
+<div id="webr-1" class="exercise-cell">
+
+</div>
+<script type="webr-1-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJpbmNsdWRlIjp0cnVlLCJtaW4tbGluZXMiOiI1Iiwib3V0cHV0Ijp0cnVlLCJydW5idXR0b24iOnRydWUsInN0YXJ0b3ZlciI6dHJ1ZSwidGltZWxpbWl0Ijo2MH0sImNvZGUiOiJ5IDwtIDk7IG4gPC0gMjA7IGEgPC0gMjsgYiA8LSAyXG5LIDwtIDQwMVxudGhldGFfZ3JpZCA8LSBzZXEoMCwgMSwgbGVuZ3RoLm91dCA9IEspXG5sb2dfd2VpZ2h0IDwtIGRiaW5vbSh5LCBzaXplID0gbiwgcHJvYiA9IHRoZXRhX2dyaWQsIGxvZyA9IFRSVUUpICtcbiAgICAgICAgICAgICAgZGJldGEodGhldGFfZ3JpZCwgc2hhcGUxID0gYSwgc2hhcGUyID0gYiwgbG9nID0gVFJVRSlcbiMgU3VidHJhY3QgdGhlIG1heGltdW0gZmluaXRlIGxvZyB3ZWlnaHQgZm9yIG51bWVyaWNhbCBzdGFiaWxpdHkuXG53ZWlnaHQgPC0gZXhwKGxvZ193ZWlnaHQgLSBtYXgobG9nX3dlaWdodCkpXG5ncmlkX3Byb2IgPC0gd2VpZ2h0IC8gc3VtKHdlaWdodClcbnN0b3BpZm5vdChhYnMoc3VtKGdyaWRfcHJvYikgLSAxKSA8IDFlLTEyKVxuZ3JpZF9tZWFuIDwtIHN1bSh0aGV0YV9ncmlkICogZ3JpZF9wcm9iKVxuZXhhY3RfbWVhbiA8LSAoYSArIHkpIC8gKGEgKyBiICsgbilcbnJvdW5kKGMoZ3JpZF9tZWFuID0gZ3JpZF9tZWFuLCBleGFjdF9tZWFuID0gZXhhY3RfbWVhbiksIDUpXG5wbG90KHRoZXRhX2dyaWQsIGdyaWRfcHJvYiwgdHlwZSA9IFwiaFwiLCBjb2wgPSBcInN0ZWVsYmx1ZVwiLFxuICAgICB4bGFiID0gZXhwcmVzc2lvbih0aGV0YSksIHlsYWIgPSBcIkFwcHJveGltYXRlIGdyaWQgcHJvYmFiaWxpdHlcIixcbiAgICAgbWFpbiA9IFwiRGlzY3JldGUgZ3JpZCBhcHByb3hpbWF0aW9uXCIpIn0=
+</script>
 </div>
 </div>
-<div id="tabset-1-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-1-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> binom, beta</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>y, n, a, b <span class="op">=</span> <span class="dv">9</span>, <span class="dv">20</span>, <span class="dv">2</span>, <span class="dv">2</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>theta_grid <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">401</span>)</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>log_weight <span class="op">=</span> binom.logpmf(y, n, theta_grid) <span class="op">+</span> beta.logpdf(theta_grid, a, b)</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>weight <span class="op">=</span> np.exp(log_weight <span class="op">-</span> np.<span class="bu">max</span>(log_weight))</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>grid_prob <span class="op">=</span> weight <span class="op">/</span> weight.<span class="bu">sum</span>()</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>grid_mean <span class="op">=</span> np.<span class="bu">sum</span>(theta_grid <span class="op">*</span> grid_prob)</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>exact_mean <span class="op">=</span> (a <span class="op">+</span> y) <span class="op">/</span> (a <span class="op">+</span> b <span class="op">+</span> n)</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>({<span class="st">"grid_mean"</span>: <span class="bu">round</span>(grid_mean, <span class="dv">5</span>), <span class="st">"exact_mean"</span>: <span class="bu">round</span>(exact_mean, <span class="dv">5</span>)})</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>plt.plot(theta_grid, grid_prob)</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"theta"</span>)<span class="op">;</span> plt.ylabel(<span class="st">"Approximate grid probability"</span>)</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Python equivalent (reference only)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> binom, beta</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>y, n, a, b <span class="op">=</span> <span class="dv">9</span>, <span class="dv">20</span>, <span class="dv">2</span>, <span class="dv">2</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>theta_grid <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">401</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>log_weight <span class="op">=</span> binom.logpmf(y, n, theta_grid) <span class="op">+</span> beta.logpdf(theta_grid, a, b)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>weight <span class="op">=</span> np.exp(log_weight <span class="op">-</span> np.<span class="bu">max</span>(log_weight))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>grid_prob <span class="op">=</span> weight <span class="op">/</span> weight.<span class="bu">sum</span>()</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>grid_mean <span class="op">=</span> np.<span class="bu">sum</span>(theta_grid <span class="op">*</span> grid_prob)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>exact_mean <span class="op">=</span> (a <span class="op">+</span> y) <span class="op">/</span> (a <span class="op">+</span> b <span class="op">+</span> n)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>({<span class="st">"grid_mean"</span>: <span class="bu">round</span>(grid_mean, <span class="dv">5</span>), <span class="st">"exact_mean"</span>: <span class="bu">round</span>(exact_mean, <span class="dv">5</span>)})</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>plt.plot(theta_grid, grid_prob)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"theta"</span>)<span class="op">;</span> plt.ylabel(<span class="st">"Approximate grid probability"</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </div>
 </div>
 </div>
@@ -319,36 +393,39 @@ plot(theta_grid, grid_prob, type = "h", col = "steelblue",
 <section id="grid-resolution-boundaries-and-convergence-of-the-approximation" class="level2">
 <h2 class="anchored" data-anchor-id="grid-resolution-boundaries-and-convergence-of-the-approximation">1.5 Grid resolution, boundaries, and convergence of the approximation</h2>
 <p><strong>Resolution</strong> means how densely the parameter space is covered. A coarse grid can miss a narrow posterior peak. A <strong>boundary</strong> is an endpoint of the allowed parameter range, here <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>. An incorrectly truncated grid can omit relevant posterior mass.</p>
-<div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">R (Run in browser)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">Python</a></li></ul>
-<div class="tab-content">
-<div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
-<div class="cell" data-edit="true" data-autorun="false" data-runbutton="true" data-timelimit="45">
-<pre class="{webr}"><code>#| edit: true
-#| autorun: false
-#| runbutton: true
-#| timelimit: 45
-grid_estimate &lt;- function(K) {
-  th &lt;- seq(0, 1, length.out = K)
-  lw &lt;- dbinom(9, 20, th, log = TRUE) + dbeta(th, 2, 2, log = TRUE)
-  w &lt;- exp(lw - max(lw))
-  sum(th * w) / sum(w)
-}
-K_values &lt;- c(5, 11, 21, 51, 101, 401)
-data.frame(grid_points = K_values,
-           posterior_mean = sapply(K_values, grid_estimate),
-           exact_mean = 11/24)</code></pre>
+<div class="r-live-example">
+<p><strong>Editable R code.</strong> Change the input values, select <strong>Run Code</strong>, and inspect the numerical output or plot directly beneath the editor.</p>
+<div class="cell" data-edit="true" data-runbutton="true" data-startover="true" data-autorun="false" data-timelimit="60">
+<div>
+<div id="webr-2" class="exercise-cell">
+
+</div>
+<script type="webr-2-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJpbmNsdWRlIjp0cnVlLCJtaW4tbGluZXMiOiI1Iiwib3V0cHV0Ijp0cnVlLCJydW5idXR0b24iOnRydWUsInN0YXJ0b3ZlciI6dHJ1ZSwidGltZWxpbWl0Ijo2MH0sImNvZGUiOiJncmlkX2VzdGltYXRlIDwtIGZ1bmN0aW9uKEspIHtcbiAgdGggPC0gc2VxKDAsIDEsIGxlbmd0aC5vdXQgPSBLKVxuICBsdyA8LSBkYmlub20oOSwgMjAsIHRoLCBsb2cgPSBUUlVFKSArIGRiZXRhKHRoLCAyLCAyLCBsb2cgPSBUUlVFKVxuICB3IDwtIGV4cChsdyAtIG1heChsdykpXG4gIHN1bSh0aCAqIHcpIC8gc3VtKHcpXG59XG5LX3ZhbHVlcyA8LSBjKDUsIDExLCAyMSwgNTEsIDEwMSwgNDAxKVxuZGF0YS5mcmFtZShncmlkX3BvaW50cyA9IEtfdmFsdWVzLFxuICAgICAgICAgICBwb3N0ZXJpb3JfbWVhbiA9IHNhcHBseShLX3ZhbHVlcywgZ3JpZF9lc3RpbWF0ZSksXG4gICAgICAgICAgIGV4YWN0X21lYW4gPSAxMS8yNCkifQ==
+</script>
 </div>
 </div>
-<div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> grid_estimate(K):</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    th <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, K)</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    lw <span class="op">=</span> binom.logpmf(<span class="dv">9</span>, <span class="dv">20</span>, th) <span class="op">+</span> beta.logpdf(th, <span class="dv">2</span>, <span class="dv">2</span>)</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> np.exp(lw <span class="op">-</span> np.<span class="bu">max</span>(lw))</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.<span class="bu">sum</span>(th<span class="op">*</span>w) <span class="op">/</span> w.<span class="bu">sum</span>()</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> K <span class="kw">in</span> [<span class="dv">5</span>, <span class="dv">11</span>, <span class="dv">21</span>, <span class="dv">51</span>, <span class="dv">101</span>, <span class="dv">401</span>]:</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(K, <span class="bu">round</span>(grid_estimate(K), <span class="dv">6</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Python equivalent (reference only)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> grid_estimate(K):</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    th <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, K)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    lw <span class="op">=</span> binom.logpmf(<span class="dv">9</span>, <span class="dv">20</span>, th) <span class="op">+</span> beta.logpdf(th, <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    w <span class="op">=</span> np.exp(lw <span class="op">-</span> np.<span class="bu">max</span>(lw))</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.<span class="bu">sum</span>(th<span class="op">*</span>w) <span class="op">/</span> w.<span class="bu">sum</span>()</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> K <span class="kw">in</span> [<span class="dv">5</span>, <span class="dv">11</span>, <span class="dv">21</span>, <span class="dv">51</span>, <span class="dv">101</span>, <span class="dv">401</span>]:</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(K, <span class="bu">round</span>(grid_estimate(K), <span class="dv">6</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </div>
 </div>
 </div>
@@ -358,20 +435,15 @@ data.frame(grid_points = K_values,
 <p>Using <span class="math inline">\(y=9\)</span>, <span class="math inline">\(n=20\)</span>, and a Beta<span class="math inline">\((2,2)\)</span> prior: (a) calculate the posterior mean exactly, (b) estimate it using 11 and 401 grid points, (c) estimate <span class="math inline">\(\Pr(\theta&gt;0.5\mid y)\)</span> by summing grid probabilities, and (d) explain why a poorly chosen grid might give a misleading result.</p>
 <div class="live-practice">
 <p><strong>Run and modify: Grid precision.</strong> Change <code>K</code> to 11, then 401. Compare the grid mean with the exact mean and inspect the probability above 0.5.</p>
-<div class="cell" data-edit="true" data-autorun="false">
-<pre class="{webr}"><code>#| label: webr-exercise-grid
-#| edit: true
-#| autorun: false
-y &lt;- 9; n &lt;- 20; prior_a &lt;- 2; prior_b &lt;- 2
-K &lt;- 11
-th &lt;- seq(0, 1, length.out = K)
-lw &lt;- dbinom(y, n, th, log = TRUE) +
-      dbeta(th, prior_a, prior_b, log = TRUE)
-w &lt;- exp(lw - max(lw))
-p &lt;- w / sum(w)
-cat("Grid mean:", sum(th * p), "\n")
-cat("Exact mean:", (prior_a + y)/(prior_a + prior_b + n), "\n")
-cat("P(theta &gt; 0.5) from grid:", sum(p[th &gt; 0.5]), "\n")</code></pre>
+<div class="cell" data-edit="true" data-runbutton="true" data-startover="true" data-autorun="false" data-timelimit="60">
+<div>
+<div id="webr-3" class="exercise-cell">
+
+</div>
+<script type="webr-3-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJpbmNsdWRlIjp0cnVlLCJsYWJlbCI6IndlYnItZXhlcmNpc2UtZ3JpZCIsIm1pbi1saW5lcyI6IjUiLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlLCJ0aW1lbGltaXQiOjYwfSwiY29kZSI6InkgPC0gOTsgbiA8LSAyMDsgcHJpb3JfYSA8LSAyOyBwcmlvcl9iIDwtIDJcbksgPC0gMTFcbnRoIDwtIHNlcSgwLCAxLCBsZW5ndGgub3V0ID0gSylcbmx3IDwtIGRiaW5vbSh5LCBuLCB0aCwgbG9nID0gVFJVRSkgK1xuICAgICAgZGJldGEodGgsIHByaW9yX2EsIHByaW9yX2IsIGxvZyA9IFRSVUUpXG53IDwtIGV4cChsdyAtIG1heChsdykpXG5wIDwtIHcgLyBzdW0odylcbmNhdChcIkdyaWQgbWVhbjpcIiwgc3VtKHRoICogcCksIFwiXFxuXCIpXG5jYXQoXCJFeGFjdCBtZWFuOlwiLCAocHJpb3JfYSArIHkpLyhwcmlvcl9hICsgcHJpb3JfYiArIG4pLCBcIlxcblwiKVxuY2F0KFwiUCh0aGV0YSA+IDAuNSkgZnJvbSBncmlkOlwiLCBzdW0ocFt0aCA+IDAuNV0pLCBcIlxcblwiKSJ9
+</script>
+</div>
 </div>
 </div>
 </section>
@@ -392,39 +464,39 @@ cat("P(theta &gt; 0.5) from grid:", sum(p[th &gt; 0.5]), "\n")</code></pre>
 </section>
 <section id="simulating-from-the-known-beta-posterior" class="level2">
 <h2 class="anchored" data-anchor-id="simulating-from-the-known-beta-posterior">2.2 Simulating from the known Beta posterior</h2>
-<div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">R (Run in browser)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">Python</a></li></ul>
-<div class="tab-content">
-<div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
-<div class="cell" data-edit="true" data-autorun="false" data-runbutton="true" data-timelimit="45">
-<pre class="{webr}"><code>#| edit: true
-#| autorun: false
-#| runbutton: true
-#| timelimit: 45
-set.seed(60402)                       # reproducible random sequence
-M &lt;- 10000
-posterior_draws &lt;- rbeta(M, 11, 13)
-mean_est &lt;- mean(posterior_draws)
-prob_est &lt;- mean(posterior_draws &gt; 0.5)
-interval_est &lt;- quantile(posterior_draws, c(0.025, 0.975))
-exact_prob &lt;- 1 - pbeta(0.5, 11, 13)
-round(c(mean_MC = mean_est, mean_exact = 11/24,
-        prob_MC = prob_est, prob_exact = exact_prob), 4)
-interval_est
-hist(posterior_draws, breaks = 45, probability = TRUE,
-     main = "Beta(11, 13) posterior simulation", xlab = expression(theta))
-curve(dbeta(x, 11, 13), add = TRUE, col = "navy", lwd = 2)</code></pre>
+<div class="r-live-example">
+<p><strong>Editable R code.</strong> Change the input values, select <strong>Run Code</strong>, and inspect the numerical output or plot directly beneath the editor.</p>
+<div class="cell" data-edit="true" data-runbutton="true" data-startover="true" data-autorun="false" data-timelimit="60">
+<div>
+<div id="webr-4" class="exercise-cell">
+
+</div>
+<script type="webr-4-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJpbmNsdWRlIjp0cnVlLCJtaW4tbGluZXMiOiI1Iiwib3V0cHV0Ijp0cnVlLCJydW5idXR0b24iOnRydWUsInN0YXJ0b3ZlciI6dHJ1ZSwidGltZWxpbWl0Ijo2MH0sImNvZGUiOiJzZXQuc2VlZCg2MDQwMikgICAgICAgICAgICAgICAgICAgICAgICMgcmVwcm9kdWNpYmxlIHJhbmRvbSBzZXF1ZW5jZVxuTSA8LSAxMDAwMFxucG9zdGVyaW9yX2RyYXdzIDwtIHJiZXRhKE0sIDExLCAxMylcbm1lYW5fZXN0IDwtIG1lYW4ocG9zdGVyaW9yX2RyYXdzKVxucHJvYl9lc3QgPC0gbWVhbihwb3N0ZXJpb3JfZHJhd3MgPiAwLjUpXG5pbnRlcnZhbF9lc3QgPC0gcXVhbnRpbGUocG9zdGVyaW9yX2RyYXdzLCBjKDAuMDI1LCAwLjk3NSkpXG5leGFjdF9wcm9iIDwtIDEgLSBwYmV0YSgwLjUsIDExLCAxMylcbnJvdW5kKGMobWVhbl9NQyA9IG1lYW5fZXN0LCBtZWFuX2V4YWN0ID0gMTEvMjQsXG4gICAgICAgIHByb2JfTUMgPSBwcm9iX2VzdCwgcHJvYl9leGFjdCA9IGV4YWN0X3Byb2IpLCA0KVxuaW50ZXJ2YWxfZXN0XG5oaXN0KHBvc3Rlcmlvcl9kcmF3cywgYnJlYWtzID0gNDUsIHByb2JhYmlsaXR5ID0gVFJVRSxcbiAgICAgbWFpbiA9IFwiQmV0YSgxMSwgMTMpIHBvc3RlcmlvciBzaW11bGF0aW9uXCIsIHhsYWIgPSBleHByZXNzaW9uKHRoZXRhKSlcbmN1cnZlKGRiZXRhKHgsIDExLCAxMyksIGFkZCA9IFRSVUUsIGNvbCA9IFwibmF2eVwiLCBsd2QgPSAyKSJ9
+</script>
 </div>
 </div>
-<div id="tabset-3-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-3-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">60402</span>)</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> <span class="dv">10000</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>posterior_draws <span class="op">=</span> rng.beta(<span class="dv">11</span>, <span class="dv">13</span>, size<span class="op">=</span>M)</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>mean_est <span class="op">=</span> posterior_draws.mean()</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>prob_est <span class="op">=</span> np.mean(posterior_draws <span class="op">&gt;</span> <span class="fl">0.5</span>)</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>interval_est <span class="op">=</span> np.quantile(posterior_draws, [<span class="fl">0.025</span>, <span class="fl">0.975</span>])</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>exact_prob <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> beta.cdf(<span class="fl">0.5</span>, <span class="dv">11</span>, <span class="dv">13</span>)</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(mean_est, <span class="dv">11</span><span class="op">/</span><span class="dv">24</span>, prob_est, exact_prob, interval_est)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Python equivalent (reference only)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">60402</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>M <span class="op">=</span> <span class="dv">10000</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>posterior_draws <span class="op">=</span> rng.beta(<span class="dv">11</span>, <span class="dv">13</span>, size<span class="op">=</span>M)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>mean_est <span class="op">=</span> posterior_draws.mean()</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>prob_est <span class="op">=</span> np.mean(posterior_draws <span class="op">&gt;</span> <span class="fl">0.5</span>)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>interval_est <span class="op">=</span> np.quantile(posterior_draws, [<span class="fl">0.025</span>, <span class="fl">0.975</span>])</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>exact_prob <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> beta.cdf(<span class="fl">0.5</span>, <span class="dv">11</span>, <span class="dv">13</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(mean_est, <span class="dv">11</span><span class="op">/</span><span class="dv">24</span>, prob_est, exact_prob, interval_est)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </div>
 </div>
 </div>
@@ -439,29 +511,36 @@ curve(dbeta(x, 11, 13), add = TRUE, col = "navy", lwd = 2)</code></pre>
 \Pr(Y_{\mathrm{new}}=k\mid\theta)f(\theta\mid y)\,d\theta.
 \]</span></p>
 <p>Two stages reproduce this idea computationally: draw <span class="math inline">\(\theta^{(m)}\)</span> from the posterior, then draw <span class="math inline">\(Y_{\mathrm{new}}^{(m)}\)</span> from Binomial<span class="math inline">\((10,\theta^{(m)})\)</span>. Posterior parameter uncertainty and random variability in future outcomes are both represented.</p>
-<div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-4-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-1" role="tab" aria-controls="tabset-4-1" aria-selected="true" href="">R (Run in browser)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-4-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-4-2" role="tab" aria-controls="tabset-4-2" aria-selected="false" href="">Python</a></li></ul>
-<div class="tab-content">
-<div id="tabset-4-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-4-1-tab">
-<div class="cell" data-edit="true" data-autorun="false" data-runbutton="true" data-timelimit="45">
-<pre class="{webr}"><code>#| edit: true
-#| autorun: false
-#| runbutton: true
-#| timelimit: 45
-set.seed(60403)
-theta_sim &lt;- rbeta(10000, 11, 13)
-future_y &lt;- rbinom(length(theta_sim), size = 10, prob = theta_sim)
-mean(future_y)               # predictive expected number of conversions
-mean(future_y &gt;= 6)          # predictive probability of at least 6
-quantile(future_y, c(0.05, 0.95))</code></pre>
+<div class="r-live-example">
+<p><strong>Editable R code.</strong> Change the input values, select <strong>Run Code</strong>, and inspect the numerical output or plot directly beneath the editor.</p>
+<div class="cell" data-edit="true" data-runbutton="true" data-startover="true" data-autorun="false" data-timelimit="60">
+<div>
+<div id="webr-5" class="exercise-cell">
+
+</div>
+<script type="webr-5-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJpbmNsdWRlIjp0cnVlLCJtaW4tbGluZXMiOiI1Iiwib3V0cHV0Ijp0cnVlLCJydW5idXR0b24iOnRydWUsInN0YXJ0b3ZlciI6dHJ1ZSwidGltZWxpbWl0Ijo2MH0sImNvZGUiOiJzZXQuc2VlZCg2MDQwMylcbnRoZXRhX3NpbSA8LSByYmV0YSgxMDAwMCwgMTEsIDEzKVxuZnV0dXJlX3kgPC0gcmJpbm9tKGxlbmd0aCh0aGV0YV9zaW0pLCBzaXplID0gMTAsIHByb2IgPSB0aGV0YV9zaW0pXG5tZWFuKGZ1dHVyZV95KSAgICAgICAgICAgICAgICMgcHJlZGljdGl2ZSBleHBlY3RlZCBudW1iZXIgb2YgY29udmVyc2lvbnNcbm1lYW4oZnV0dXJlX3kgPj0gNikgICAgICAgICAgIyBwcmVkaWN0aXZlIHByb2JhYmlsaXR5IG9mIGF0IGxlYXN0IDZcbnF1YW50aWxlKGZ1dHVyZV95LCBjKDAuMDUsIDAuOTUpKSJ9
+</script>
 </div>
 </div>
-<div id="tabset-4-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-4-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">60403</span>)</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>theta_sim <span class="op">=</span> rng.beta(<span class="dv">11</span>, <span class="dv">13</span>, <span class="dv">10000</span>)</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>future_y <span class="op">=</span> rng.binomial(<span class="dv">10</span>, theta_sim)</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(future_y.mean(), np.mean(future_y <span class="op">&gt;=</span> <span class="dv">6</span>),</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>      np.quantile(future_y, [<span class="fl">0.05</span>, <span class="fl">0.95</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Python equivalent (reference only)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">60403</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>theta_sim <span class="op">=</span> rng.beta(<span class="dv">11</span>, <span class="dv">13</span>, <span class="dv">10000</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>future_y <span class="op">=</span> rng.binomial(<span class="dv">10</span>, theta_sim)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(future_y.mean(), np.mean(future_y <span class="op">&gt;=</span> <span class="dv">6</span>),</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>      np.quantile(future_y, [<span class="fl">0.05</span>, <span class="fl">0.95</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </div>
 </div>
 </div>
@@ -494,29 +573,35 @@ quantile(future_y, c(0.05, 0.95))</code></pre>
 \widehat{\operatorname{MCSE}}(\hat p)
 \approx \sqrt{\frac{\hat p(1-\hat p)}{M}}.
 \]</span></p>
-<div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-5-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-1" role="tab" aria-controls="tabset-5-1" aria-selected="true" href="">R (Run in browser)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-5-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-5-2" role="tab" aria-controls="tabset-5-2" aria-selected="false" href="">Python</a></li></ul>
-<div class="tab-content">
-<div id="tabset-5-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-5-1-tab">
-<div class="cell" data-edit="true" data-autorun="false" data-runbutton="true" data-timelimit="45">
-<pre class="{webr}"><code>#| edit: true
-#| autorun: false
-#| runbutton: true
-#| timelimit: 45
-set.seed(204)
-M_values &lt;- c(100, 1000, 10000, 40000)
-results &lt;- do.call(rbind, lapply(M_values, function(M) {
-  x &lt;- rbeta(M, 11, 13)
-  c(M = M, mean = mean(x), MCSE = sd(x) / sqrt(M))
-}))
-print(round(results, 5))</code></pre>
+<div class="r-live-example">
+<p><strong>Editable R code.</strong> Change the input values, select <strong>Run Code</strong>, and inspect the numerical output or plot directly beneath the editor.</p>
+<div class="cell" data-edit="true" data-runbutton="true" data-startover="true" data-autorun="false" data-timelimit="60">
+<div>
+<div id="webr-6" class="exercise-cell">
+
+</div>
+<script type="webr-6-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJpbmNsdWRlIjp0cnVlLCJtaW4tbGluZXMiOiI1Iiwib3V0cHV0Ijp0cnVlLCJydW5idXR0b24iOnRydWUsInN0YXJ0b3ZlciI6dHJ1ZSwidGltZWxpbWl0Ijo2MH0sImNvZGUiOiJzZXQuc2VlZCgyMDQpXG5NX3ZhbHVlcyA8LSBjKDEwMCwgMTAwMCwgMTAwMDAsIDQwMDAwKVxucmVzdWx0cyA8LSBkby5jYWxsKHJiaW5kLCBsYXBwbHkoTV92YWx1ZXMsIGZ1bmN0aW9uKE0pIHtcbiAgeCA8LSByYmV0YShNLCAxMSwgMTMpXG4gIGMoTSA9IE0sIG1lYW4gPSBtZWFuKHgpLCBNQ1NFID0gc2QoeCkgLyBzcXJ0KE0pKVxufSkpXG5wcmludChyb3VuZChyZXN1bHRzLCA1KSkifQ==
+</script>
 </div>
 </div>
-<div id="tabset-5-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-5-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">204</span>)</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> M <span class="kw">in</span> [<span class="dv">100</span>, <span class="dv">1000</span>, <span class="dv">10000</span>, <span class="dv">40000</span>]:</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> rng.beta(<span class="dv">11</span>, <span class="dv">13</span>, M)</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(M, <span class="bu">round</span>(x.mean(), <span class="dv">5</span>), <span class="bu">round</span>(x.std(ddof<span class="op">=</span><span class="dv">1</span>)<span class="op">/</span>np.sqrt(M), <span class="dv">5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Python equivalent (reference only)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">204</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> M <span class="kw">in</span> [<span class="dv">100</span>, <span class="dv">1000</span>, <span class="dv">10000</span>, <span class="dv">40000</span>]:</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> rng.beta(<span class="dv">11</span>, <span class="dv">13</span>, M)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(M, <span class="bu">round</span>(x.mean(), <span class="dv">5</span>), <span class="bu">round</span>(x.std(ddof<span class="op">=</span><span class="dv">1</span>)<span class="op">/</span>np.sqrt(M), <span class="dv">5</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </div>
 </div>
 </div>
@@ -527,21 +612,15 @@ print(round(results, 5))</code></pre>
 </ol>
 <div class="live-practice">
 <p><strong>Run and modify: Two different probabilities.</strong> Change <code>M</code> or <code>future_n</code>, then explain what each estimated probability describes.</p>
-<div class="cell" data-edit="true" data-autorun="false">
-<pre class="{webr}"><code>#| label: webr-exercise-predictive
-#| edit: true
-#| autorun: false
-set.seed(60422)
-M &lt;- 5000
-future_n &lt;- 10
-theta &lt;- rbeta(M, 11, 13)
-future &lt;- rbinom(M, size = future_n, prob = theta)
-p_theta &lt;- mean(theta &gt; 0.5)
-p_future &lt;- mean(future &gt;= 6)
-mcse_theta &lt;- sqrt(p_theta * (1 - p_theta)/M)
-print(c(prob_theta_above_half = p_theta,
-        prob_future_at_least_six = p_future,
-        mcse_for_first_probability = mcse_theta))</code></pre>
+<div class="cell" data-edit="true" data-runbutton="true" data-startover="true" data-autorun="false" data-timelimit="60">
+<div>
+<div id="webr-7" class="exercise-cell">
+
+</div>
+<script type="webr-7-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJpbmNsdWRlIjp0cnVlLCJsYWJlbCI6IndlYnItZXhlcmNpc2UtcHJlZGljdGl2ZSIsIm1pbi1saW5lcyI6IjUiLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlLCJ0aW1lbGltaXQiOjYwfSwiY29kZSI6InNldC5zZWVkKDYwNDIyKVxuTSA8LSA1MDAwXG5mdXR1cmVfbiA8LSAxMFxudGhldGEgPC0gcmJldGEoTSwgMTEsIDEzKVxuZnV0dXJlIDwtIHJiaW5vbShNLCBzaXplID0gZnV0dXJlX24sIHByb2IgPSB0aGV0YSlcbnBfdGhldGEgPC0gbWVhbih0aGV0YSA+IDAuNSlcbnBfZnV0dXJlIDwtIG1lYW4oZnV0dXJlID49IDYpXG5tY3NlX3RoZXRhIDwtIHNxcnQocF90aGV0YSAqICgxIC0gcF90aGV0YSkvTSlcbnByaW50KGMocHJvYl90aGV0YV9hYm92ZV9oYWxmID0gcF90aGV0YSxcbiAgICAgICAgcHJvYl9mdXR1cmVfYXRfbGVhc3Rfc2l4ID0gcF9mdXR1cmUsXG4gICAgICAgIG1jc2VfZm9yX2ZpcnN0X3Byb2JhYmlsaXR5ID0gbWNzZV90aGV0YSkpIn0=
+</script>
+</div>
 </div>
 </div>
 </section>
@@ -550,16 +629,15 @@ print(c(prob_theta_above_half = p_theta,
 <p>If the MCSE of a posterior mean estimated from 2,500 independent draws is approximately 0.002, how many independent draws would be needed for MCSE approximately 0.001? Explain your reasoning and identify one thing a lower MCSE does <em>not</em> guarantee.</p>
 <div class="live-practice">
 <p><strong>Run and modify: Fourfold sample size.</strong> Change <code>M</code> to 10,000 and compare the estimated MCSE. The result varies slightly across simulations.</p>
-<div class="cell" data-edit="true" data-autorun="false">
-<pre class="{webr}"><code>#| label: webr-exercise-mcse
-#| edit: true
-#| autorun: false
-set.seed(60423)
-M &lt;- 2500
-x &lt;- rbeta(M, 11, 13)
-cat("Sample size:", M, "\n")
-cat("Posterior mean estimate:", mean(x), "\n")
-cat("Estimated MCSE:", sd(x)/sqrt(M), "\n")</code></pre>
+<div class="cell" data-edit="true" data-runbutton="true" data-startover="true" data-autorun="false" data-timelimit="60">
+<div>
+<div id="webr-8" class="exercise-cell">
+
+</div>
+<script type="webr-8-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJpbmNsdWRlIjp0cnVlLCJsYWJlbCI6IndlYnItZXhlcmNpc2UtbWNzZSIsIm1pbi1saW5lcyI6IjUiLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlLCJ0aW1lbGltaXQiOjYwfSwiY29kZSI6InNldC5zZWVkKDYwNDIzKVxuTSA8LSAyNTAwXG54IDwtIHJiZXRhKE0sIDExLCAxMylcbmNhdChcIlNhbXBsZSBzaXplOlwiLCBNLCBcIlxcblwiKVxuY2F0KFwiUG9zdGVyaW9yIG1lYW4gZXN0aW1hdGU6XCIsIG1lYW4oeCksIFwiXFxuXCIpXG5jYXQoXCJFc3RpbWF0ZWQgTUNTRTpcIiwgc2QoeCkvc3FydChNKSwgXCJcXG5cIikifQ==
+</script>
+</div>
 </div>
 </div>
 </section>
@@ -602,77 +680,59 @@ cat("Estimated MCSE:", sd(x)/sqrt(M), "\n")</code></pre>
 <section id="a-transparent-metropolis-sampler-for-the-running-example" class="level2">
 <h2 class="anchored" data-anchor-id="a-transparent-metropolis-sampler-for-the-running-example">3.4 A transparent Metropolis sampler for the running example</h2>
 <p>We deliberately apply MCMC to our familiar Beta<span class="math inline">\((11,13)\)</span> posterior so we can check whether the algorithm behaves sensibly. This is for teaching. In practice, direct Beta sampling is preferable for this particular model.</p>
-<div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-6-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-1" role="tab" aria-controls="tabset-6-1" aria-selected="true" href="">R (Run in browser)</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-6-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-6-2" role="tab" aria-controls="tabset-6-2" aria-selected="false" href="">Python</a></li></ul>
-<div class="tab-content">
-<div id="tabset-6-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-6-1-tab">
-<div class="cell" data-edit="true" data-autorun="false" data-runbutton="true" data-timelimit="45">
-<pre class="{webr}"><code>#| edit: true
-#| autorun: false
-#| runbutton: true
-#| timelimit: 45
-set.seed(60404)
-log_target &lt;- function(theta) {
-  if (theta &lt;= 0 || theta &gt;= 1) return(-Inf)
-  # Equivalent to Beta(11,13), up to a normalizing constant.
-  10 * log(theta) + 12 * log1p(-theta)
-}
+<div class="r-live-example">
+<p><strong>Editable R code.</strong> Change the input values, select <strong>Run Code</strong>, and inspect the numerical output or plot directly beneath the editor.</p>
+<div class="cell" data-edit="true" data-runbutton="true" data-startover="true" data-autorun="false" data-timelimit="60">
+<div>
+<div id="webr-9" class="exercise-cell">
 
-metropolis &lt;- function(iterations = 12000, step = 0.12, start = 0.5) {
-  x &lt;- numeric(iterations)
-  x[1] &lt;- start
-  accepted &lt;- 0L
-  for (t in 2:iterations) {
-    candidate &lt;- x[t-1] + rnorm(1, 0, step)
-    log_ratio &lt;- log_target(candidate) - log_target(x[t-1])
-    if (log(runif(1)) &lt; min(0, log_ratio)) {
-      x[t] &lt;- candidate
-      accepted &lt;- accepted + 1L
-    } else x[t] &lt;- x[t-1]
-  }
-  list(draws = x, acceptance = accepted/(iterations-1))
-}
-fit &lt;- metropolis()
-burn &lt;- 2000
-kept &lt;- fit$draws[(burn+1):length(fit$draws)]
-round(c(acceptance = fit$acceptance, mean_MCMC = mean(kept),
-        mean_exact = 11/24), 4)
-plot(fit$draws, type = "l", xlab = "Iteration", ylab = expression(theta),
-     main = "Metropolis trace")
-hist(kept, breaks = 35, probability = TRUE, main = "Retained draws",
-     xlab = expression(theta))
-curve(dbeta(x, 11, 13), add = TRUE, col = "navy", lwd = 2)</code></pre>
+</div>
+<script type="webr-9-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJpbmNsdWRlIjp0cnVlLCJtaW4tbGluZXMiOiI1Iiwib3V0cHV0Ijp0cnVlLCJydW5idXR0b24iOnRydWUsInN0YXJ0b3ZlciI6dHJ1ZSwidGltZWxpbWl0Ijo2MH0sImNvZGUiOiJzZXQuc2VlZCg2MDQwNClcbmxvZ190YXJnZXQgPC0gZnVuY3Rpb24odGhldGEpIHtcbiAgaWYgKHRoZXRhIDw9IDAgfHwgdGhldGEgPj0gMSkgcmV0dXJuKC1JbmYpXG4gICMgRXF1aXZhbGVudCB0byBCZXRhKDExLDEzKSwgdXAgdG8gYSBub3JtYWxpemluZyBjb25zdGFudC5cbiAgMTAgKiBsb2codGhldGEpICsgMTIgKiBsb2cxcCgtdGhldGEpXG59XG5cbm1ldHJvcG9saXMgPC0gZnVuY3Rpb24oaXRlcmF0aW9ucyA9IDEyMDAwLCBzdGVwID0gMC4xMiwgc3RhcnQgPSAwLjUpIHtcbiAgeCA8LSBudW1lcmljKGl0ZXJhdGlvbnMpXG4gIHhbMV0gPC0gc3RhcnRcbiAgYWNjZXB0ZWQgPC0gMExcbiAgZm9yICh0IGluIDI6aXRlcmF0aW9ucykge1xuICAgIGNhbmRpZGF0ZSA8LSB4W3QtMV0gKyBybm9ybSgxLCAwLCBzdGVwKVxuICAgIGxvZ19yYXRpbyA8LSBsb2dfdGFyZ2V0KGNhbmRpZGF0ZSkgLSBsb2dfdGFyZ2V0KHhbdC0xXSlcbiAgICBpZiAobG9nKHJ1bmlmKDEpKSA8IG1pbigwLCBsb2dfcmF0aW8pKSB7XG4gICAgICB4W3RdIDwtIGNhbmRpZGF0ZVxuICAgICAgYWNjZXB0ZWQgPC0gYWNjZXB0ZWQgKyAxTFxuICAgIH0gZWxzZSB4W3RdIDwtIHhbdC0xXVxuICB9XG4gIGxpc3QoZHJhd3MgPSB4LCBhY2NlcHRhbmNlID0gYWNjZXB0ZWQvKGl0ZXJhdGlvbnMtMSkpXG59XG5maXQgPC0gbWV0cm9wb2xpcygpXG5idXJuIDwtIDIwMDBcbmtlcHQgPC0gZml0JGRyYXdzWyhidXJuKzEpOmxlbmd0aChmaXQkZHJhd3MpXVxucm91bmQoYyhhY2NlcHRhbmNlID0gZml0JGFjY2VwdGFuY2UsIG1lYW5fTUNNQyA9IG1lYW4oa2VwdCksXG4gICAgICAgIG1lYW5fZXhhY3QgPSAxMS8yNCksIDQpXG5wbG90KGZpdCRkcmF3cywgdHlwZSA9IFwibFwiLCB4bGFiID0gXCJJdGVyYXRpb25cIiwgeWxhYiA9IGV4cHJlc3Npb24odGhldGEpLFxuICAgICBtYWluID0gXCJNZXRyb3BvbGlzIHRyYWNlXCIpXG5oaXN0KGtlcHQsIGJyZWFrcyA9IDM1LCBwcm9iYWJpbGl0eSA9IFRSVUUsIG1haW4gPSBcIlJldGFpbmVkIGRyYXdzXCIsXG4gICAgIHhsYWIgPSBleHByZXNzaW9uKHRoZXRhKSlcbmN1cnZlKGRiZXRhKHgsIDExLCAxMyksIGFkZCA9IFRSVUUsIGNvbCA9IFwibmF2eVwiLCBsd2QgPSAyKSJ9
+</script>
 </div>
 </div>
-<div id="tabset-6-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-6-2-tab">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">60404</span>)</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> log_target(theta):</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> theta <span class="op">&lt;=</span> <span class="dv">0</span> <span class="kw">or</span> theta <span class="op">&gt;=</span> <span class="dv">1</span>:</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span>np.inf</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">10</span> <span class="op">*</span> np.log(theta) <span class="op">+</span> <span class="dv">12</span> <span class="op">*</span> np.log1p(<span class="op">-</span>theta)</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> metropolis(iterations<span class="op">=</span><span class="dv">12000</span>, step<span class="op">=</span><span class="fl">0.12</span>, start<span class="op">=</span><span class="fl">0.5</span>):</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> np.empty(iterations)</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    x[<span class="dv">0</span>] <span class="op">=</span> start</span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    accepted <span class="op">=</span> <span class="dv">0</span></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, iterations):</span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>        candidate <span class="op">=</span> x[t<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> rng.normal(<span class="dv">0</span>, step)</span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>        log_ratio <span class="op">=</span> log_target(candidate) <span class="op">-</span> log_target(x[t<span class="op">-</span><span class="dv">1</span>])</span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> np.log(rng.uniform()) <span class="op">&lt;</span> <span class="bu">min</span>(<span class="fl">0.0</span>, log_ratio):</span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>            x[t] <span class="op">=</span> candidate</span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>            accepted <span class="op">+=</span> <span class="dv">1</span></span>
-<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
-<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>            x[t] <span class="op">=</span> x[t<span class="op">-</span><span class="dv">1</span>]</span>
-<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x, accepted <span class="op">/</span> (iterations <span class="op">-</span> <span class="dv">1</span>)</span>
-<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>chain, acceptance <span class="op">=</span> metropolis()</span>
-<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>kept <span class="op">=</span> chain[<span class="dv">2000</span>:]</span>
-<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Acceptance:"</span>, acceptance, <span class="st">"MCMC mean:"</span>, kept.mean(),</span>
-<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Exact mean:"</span>, <span class="dv">11</span><span class="op">/</span><span class="dv">24</span>)</span>
-<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>plt.plot(chain)<span class="op">;</span> plt.xlabel(<span class="st">"Iteration"</span>)<span class="op">;</span> plt.ylabel(<span class="st">"theta"</span>)<span class="op">;</span> plt.show()</span>
-<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>plt.hist(kept, bins<span class="op">=</span><span class="dv">35</span>, density<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">300</span>)</span>
-<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>plt.plot(x, beta.pdf(x, <span class="dv">11</span>, <span class="dv">13</span>))<span class="op">;</span> plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Python equivalent (reference only)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">60404</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> log_target(theta):</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> theta <span class="op">&lt;=</span> <span class="dv">0</span> <span class="kw">or</span> theta <span class="op">&gt;=</span> <span class="dv">1</span>:</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">-</span>np.inf</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">10</span> <span class="op">*</span> np.log(theta) <span class="op">+</span> <span class="dv">12</span> <span class="op">*</span> np.log1p(<span class="op">-</span>theta)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> metropolis(iterations<span class="op">=</span><span class="dv">12000</span>, step<span class="op">=</span><span class="fl">0.12</span>, start<span class="op">=</span><span class="fl">0.5</span>):</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    x <span class="op">=</span> np.empty(iterations)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    x[<span class="dv">0</span>] <span class="op">=</span> start</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    accepted <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> t <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, iterations):</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        candidate <span class="op">=</span> x[t<span class="op">-</span><span class="dv">1</span>] <span class="op">+</span> rng.normal(<span class="dv">0</span>, step)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        log_ratio <span class="op">=</span> log_target(candidate) <span class="op">-</span> log_target(x[t<span class="op">-</span><span class="dv">1</span>])</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> np.log(rng.uniform()) <span class="op">&lt;</span> <span class="bu">min</span>(<span class="fl">0.0</span>, log_ratio):</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>            x[t] <span class="op">=</span> candidate</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>            accepted <span class="op">+=</span> <span class="dv">1</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>            x[t] <span class="op">=</span> x[t<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x, accepted <span class="op">/</span> (iterations <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>chain, acceptance <span class="op">=</span> metropolis()</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>kept <span class="op">=</span> chain[<span class="dv">2000</span>:]</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Acceptance:"</span>, acceptance, <span class="st">"MCMC mean:"</span>, kept.mean(),</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Exact mean:"</span>, <span class="dv">11</span><span class="op">/</span><span class="dv">24</span>)</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>plt.plot(chain)<span class="op">;</span> plt.xlabel(<span class="st">"Iteration"</span>)<span class="op">;</span> plt.ylabel(<span class="st">"theta"</span>)<span class="op">;</span> plt.show()</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>plt.hist(kept, bins<span class="op">=</span><span class="dv">35</span>, density<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">300</span>)</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>plt.plot(x, beta.pdf(x, <span class="dv">11</span>, <span class="dv">13</span>))<span class="op">;</span> plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </div>
 </div>
 </div>
@@ -726,31 +786,15 @@ M_{\mathrm{eff}}\approx\frac{M}{1+2\sum_{k=1}^{\infty}\rho_k},
 <p>Run the Metropolis algorithm with <code>step = 0.01</code>, <code>0.12</code>, and <code>1.0</code> (keeping the same total iterations). Compare acceptance rates, trace plots, and estimated posterior means. Which chain explores poorly, and why? Does a high acceptance rate automatically mean a good chain?</p>
 <div class="live-practice">
 <p><strong>Run and modify: Proposal step size.</strong> Try <code>step = 0.01</code>, <code>0.12</code>, and <code>1.0</code>. Observe accepted proposals and the trace. This single-chain plot is educational, not sufficient to establish convergence.</p>
-<div class="cell" data-edit="true" data-autorun="false">
-<pre class="{webr}"><code>#| label: webr-exercise-metropolis
-#| edit: true
-#| autorun: false
-set.seed(60424)
-iterations &lt;- 5000
-step &lt;- 0.12
-log_target &lt;- function(z) {
-  if (z &lt;= 0 || z &gt;= 1) return(-Inf)
-  10*log(z) + 12*log1p(-z)
-}
-x &lt;- numeric(iterations); x[1] &lt;- 0.5
-accepted &lt;- 0L
-for (t in 2:iterations) {
-  cand &lt;- x[t-1] + rnorm(1, 0, step)
-  log_ratio &lt;- log_target(cand) - log_target(x[t-1])
-  if (log(runif(1)) &lt; min(0, log_ratio)) {
-    x[t] &lt;- cand; accepted &lt;- accepted + 1L
-  } else x[t] &lt;- x[t-1]
-}
-print(c(acceptance = accepted/(iterations-1),
-        retained_mean = mean(x[1001:iterations]),
-        exact_mean = 11/24))
-plot(x, type="l", xlab="Iteration", ylab="theta",
-     main=paste("Metropolis trace, step =", step))</code></pre>
+<div class="cell" data-edit="true" data-runbutton="true" data-startover="true" data-autorun="false" data-timelimit="60">
+<div>
+<div id="webr-10" class="exercise-cell">
+
+</div>
+<script type="webr-10-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJpbmNsdWRlIjp0cnVlLCJsYWJlbCI6IndlYnItZXhlcmNpc2UtbWV0cm9wb2xpcyIsIm1pbi1saW5lcyI6IjUiLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlLCJ0aW1lbGltaXQiOjYwfSwiY29kZSI6InNldC5zZWVkKDYwNDI0KVxuaXRlcmF0aW9ucyA8LSA1MDAwXG5zdGVwIDwtIDAuMTJcbmxvZ190YXJnZXQgPC0gZnVuY3Rpb24oeikge1xuICBpZiAoeiA8PSAwIHx8IHogPj0gMSkgcmV0dXJuKC1JbmYpXG4gIDEwKmxvZyh6KSArIDEyKmxvZzFwKC16KVxufVxueCA8LSBudW1lcmljKGl0ZXJhdGlvbnMpOyB4WzFdIDwtIDAuNVxuYWNjZXB0ZWQgPC0gMExcbmZvciAodCBpbiAyOml0ZXJhdGlvbnMpIHtcbiAgY2FuZCA8LSB4W3QtMV0gKyBybm9ybSgxLCAwLCBzdGVwKVxuICBsb2dfcmF0aW8gPC0gbG9nX3RhcmdldChjYW5kKSAtIGxvZ190YXJnZXQoeFt0LTFdKVxuICBpZiAobG9nKHJ1bmlmKDEpKSA8IG1pbigwLCBsb2dfcmF0aW8pKSB7XG4gICAgeFt0XSA8LSBjYW5kOyBhY2NlcHRlZCA8LSBhY2NlcHRlZCArIDFMXG4gIH0gZWxzZSB4W3RdIDwtIHhbdC0xXVxufVxucHJpbnQoYyhhY2NlcHRhbmNlID0gYWNjZXB0ZWQvKGl0ZXJhdGlvbnMtMSksXG4gICAgICAgIHJldGFpbmVkX21lYW4gPSBtZWFuKHhbMTAwMTppdGVyYXRpb25zXSksXG4gICAgICAgIGV4YWN0X21lYW4gPSAxMS8yNCkpXG5wbG90KHgsIHR5cGU9XCJsXCIsIHhsYWI9XCJJdGVyYXRpb25cIiwgeWxhYj1cInRoZXRhXCIsXG4gICAgIG1haW49cGFzdGUoXCJNZXRyb3BvbGlzIHRyYWNlLCBzdGVwID1cIiwgc3RlcCkpIn0=
+</script>
+</div>
 </div>
 </div>
 </section>
@@ -830,23 +874,16 @@ plot(x, type="l", xlab="Iteration", ylab="theta",
 <li>Identify which numerical approximations can be checked against an exact result in this exercise.</li>
 </ol>
 <div class="live-practice">
-<p><strong>Optional computation check for the integrated exercise.</strong> Complete the mathematical reasoning first. Then run the code, and modify <code>M</code> to check simulation accuracy.</p>
-<div class="cell" data-edit="true" data-autorun="false">
-<pre class="{webr}"><code>#| label: webr-exercise-integrated
-#| edit: true
-#| autorun: false
-set.seed(60425)
-y &lt;- 12; n &lt;- 30; a &lt;- 3; b &lt;- 5
-a_post &lt;- a + y; b_post &lt;- b + n - y
-M &lt;- 10000
-posterior &lt;- rbeta(M, a_post, b_post)
-future &lt;- rbinom(M, size = 15, prob = posterior)
-print(c(exact_posterior_mean = a_post/(a_post+b_post),
-        simulated_mean = mean(posterior),
-        prob_above_0_4 = mean(posterior &gt; 0.4),
-        MCSE_mean = sd(posterior)/sqrt(M),
-        expected_future_successes = mean(future)))
-print(quantile(posterior, c(0.025, 0.975)))</code></pre>
+<p><strong>Independent practice: complete the simulation.</strong> The code runs and sets up the posterior distribution. Add your own lines to estimate the probability, interval, Monte Carlo standard error and prediction requested above. Compare your numerical results with the derivation.</p>
+<div class="cell" data-edit="true" data-runbutton="true" data-startover="true" data-autorun="false" data-timelimit="60">
+<div>
+<div id="webr-11" class="exercise-cell">
+
+</div>
+<script type="webr-11-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJpbmNsdWRlIjp0cnVlLCJsYWJlbCI6IndlYnItZXhlcmNpc2UtaW50ZWdyYXRlZCIsIm1pbi1saW5lcyI6IjUiLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlLCJ0aW1lbGltaXQiOjYwfSwiY29kZSI6InNldC5zZWVkKDYwNDI1KVxueSA8LSAxMjsgbiA8LSAzMDsgYSA8LSAzOyBiIDwtIDVcbmFfcG9zdCA8LSBhICsgeVxuYl9wb3N0IDwtIGIgKyBuIC0geVxuTSA8LSAxMDAwMFxucG9zdGVyaW9yIDwtIHJiZXRhKE0sIGFfcG9zdCwgYl9wb3N0KVxuXG4jIFRPRE8gMTogQ2FsY3VsYXRlIFByKHRoZXRhID4gMC40IHwgZGF0YSkuXG4jIFRPRE8gMjogRXN0aW1hdGUgdGhlIDk1JSBlcXVhbC10YWlsZWQgY3JlZGlibGUgaW50ZXJ2YWwuXG4jIFRPRE8gMzogRXN0aW1hdGUgdGhlIE1DU0Ugb2YgdGhlIHNhbXBsZSBwb3N0ZXJpb3IgbWVhbi5cbiMgVE9ETyA0OiBTaW11bGF0ZSB0aGUgbnVtYmVyIG9mIHN1Y2Nlc3NlcyBpbiAxNSBmdXR1cmUgdHJpYWxzLlxuY2F0KFwiUG9zdGVyaW9yIHNhbXBsZSBnZW5lcmF0ZWQuIENvbXBsZXRlIFRPRE8gMeKAkzQuXFxuXCIpIn0=
+</script>
+</div>
 </div>
 </div>
 </section>
@@ -1002,7 +1039,7 @@ print(quantile(posterior, c(0.025, 0.975)))</code></pre>
 </section>
 <section id="preparation" class="level1">
 <h1>Preparation for the practical and next lecture</h1>
-<p>For the afternoon R practical on 21 November, bring a laptop with R and RStudio. Confirm that base R can run <code>dbeta()</code>, <code>rbeta()</code>, <code>dbinom()</code>, <code>pbeta()</code>, and <code>quantile()</code>. Be prepared to explain the difference between <strong>independent posterior sampling</strong> and <strong>MCMC</strong>. The next lecture develops MCMC methods and diagnostics in greater detail.</p>
+<p>For the afternoon R practical on 28 November, bring a laptop with R and RStudio. Confirm that base R can run <code>dbeta()</code>, <code>rbeta()</code>, <code>dbinom()</code>, <code>pbeta()</code>, and <code>quantile()</code>. Be prepared to explain the difference between <strong>independent posterior sampling</strong> and <strong>MCMC</strong>. The next lecture develops MCMC methods and diagnostics in greater detail.</p>
 </section>
 <section id="references" class="level1">
 <h1>References</h1>
@@ -1014,10 +1051,38 @@ print(quantile(posterior, c(0.025, 0.975)))</code></pre>
 <div class="lecture-end">
 <p><a href="../index.html">Course homepage</a> · <a href="../week1/week1.html">Week 1 student notes</a> · Week 2: Posterior Computation and Simulation</p>
 </div>
+<script type="webr-data">
+eyJvcHRpb25zIjp7ImJhc2VVcmwiOiJodHRwczovL3dlYnIuci13YXNtLm9yZy92MC42LjAvIn0sInBhY2thZ2VzIjp7InBrZ3MiOlsiZXZhbHVhdGUiLCJrbml0ciIsImh0bWx0b29scyJdLCJyZXBvcyI6W119LCJyZW5kZXJfZGYiOiJkZWZhdWx0In0=
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3siY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzExID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTEsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTA7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xMCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEwID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTAtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMC1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTAsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC05IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV85O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItOSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzkgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici05LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItOS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV85ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl85LCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtOCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfODtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTgiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl84ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItOC1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTgtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfOCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfOCwge30pO1xuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTciLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzc7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici03IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNyA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTctY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici03LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzcgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzcsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC02IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV82O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItNiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzYgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici02LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItNi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV82ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl82LCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtNSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfNTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTUiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl81ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItNS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTUtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfNSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfNSwge30pO1xuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTQiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici00IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNCA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTQtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici00LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzQgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzQsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0zIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8zO1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItMyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzMgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0zLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItMy1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8zID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8zLCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTIiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl8yID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMi1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTItY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfMiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMiwge30pO1xuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTEiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMSA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xLWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzEgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzEsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXByZWx1ZGUiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ3ZWJST2pzID0ge1xuICBjb25zdCB7IFdlYlIsIENoYW5uZWxUeXBlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lLldlYlI7XG4gIGNvbnN0IHtcbiAgICBXZWJSRXZhbHVhdG9yLFxuICAgIFdlYlJFbnZpcm9ubWVudE1hbmFnZXIsXG4gICAgc2V0dXBSLFxuICAgIGI2NERlY29kZSxcbiAgICBjb2xsYXBzZVBhdGhcbiAgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG5cbiAgY29uc3Qgc3RhdHVzQ29udGFpbmVyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJleGVyY2lzZS1sb2FkaW5nLXN0YXR1c1wiKTtcbiAgY29uc3QgaW5kaWNhdG9yQ29udGFpbmVyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJleGVyY2lzZS1sb2FkaW5nLWluZGljYXRvclwiKTtcbiAgaW5kaWNhdG9yQ29udGFpbmVyLmNsYXNzTGlzdC5yZW1vdmUoXCJkLW5vbmVcIik7XG5cbiAgbGV0IHN0YXR1c1RleHQgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpXG4gIHN0YXR1c1RleHQuY2xhc3NMaXN0ID0gXCJleGVyY2lzZS1sb2FkaW5nLWRldGFpbHNcIjtcbiAgc3RhdHVzVGV4dCA9IHN0YXR1c0NvbnRhaW5lci5hcHBlbmRDaGlsZChzdGF0dXNUZXh0KTtcbiAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBJbml0aWFsaXNlYDtcblxuICAvLyBIb2lzdCBpbmRpY2F0b3Igb3V0IGZyb20gZmluYWwgc2xpZGUgd2hlbiBydW5uaW5nIHVuZGVyIHJldmVhbFxuICBjb25zdCByZXZlYWxTdGF0dXMgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKFwiLnJldmVhbCAuZXhlcmNpc2UtbG9hZGluZy1pbmRpY2F0b3JcIik7XG4gIGlmIChyZXZlYWxTdGF0dXMpIHtcbiAgICByZXZlYWxTdGF0dXMucmVtb3ZlKCk7XG4gICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvcihcIi5yZXZlYWwgPiAuc2xpZGVzXCIpLmFwcGVuZENoaWxkKHJldmVhbFN0YXR1cyk7XG4gIH1cblxuICAvLyBNYWtlIGFueSByZXZlYWwgc2xpZGVzIHdpdGggbGl2ZSBjZWxscyBzY3JvbGxhYmxlXG4gIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoXCIucmV2ZWFsIC5leGVyY2lzZS1jZWxsXCIpLmZvckVhY2goKGVsKSA9PiB7XG4gICAgZWwuY2xvc2VzdCgnc2VjdGlvbi5zbGlkZScpLmNsYXNzTGlzdC5hZGQoXCJzY3JvbGxhYmxlXCIpO1xuICB9KVxuXG4gIC8vIHdlYlIgc3VwcGxlbWVudGFsIGRhdGEgYW5kIG9wdGlvbnNcbiAgY29uc3QgZGF0YUNvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici1kYXRhXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgZGF0YSA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKGRhdGFDb250ZW50KSk7XG5cbiAgLy8gR3JhYiBsaXN0IG9mIHJlc291cmNlcyB0byBiZSBkb3dubG9hZGVkXG4gIGNvbnN0IGZpbGVzQ29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ2ZnMtZmlsZVxcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGZpbGVzID0gSlNPTi5wYXJzZShiNjREZWNvZGUoZmlsZXNDb250ZW50KSk7XG5cbiAgLy8gSW5pdGlhbGlzZSB3ZWJSIGFuZCBzZXR1cCBmb3IgUiBjb2RlIGV2YWx1YXRpb25cbiAgbGV0IHdlYlJQcm9taXNlID0gKGFzeW5jICh3ZWJSKSA9PiB7XG4gICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyB3ZWJSYDtcbiAgICBhd2FpdCB3ZWJSLmluaXQoKTtcblxuICAgIC8vIEluc3RhbGwgcHJvdmlkZWQgbGlzdCBvZiBwYWNrYWdlc1xuICAgIC8vIEVuc3VyZSB3ZWJSIGRlZmF1bHQgcmVwbyBpcyBpbmNsdWRlZFxuICAgIGRhdGEucGFja2FnZXMucmVwb3MucHVzaChcImh0dHBzOi8vcmVwby5yLXdhc20ub3JnXCIpXG4gICAgYXdhaXQgZGF0YS5wYWNrYWdlcy5wa2dzLm1hcCgocGtnKSA9PiAoKSA9PiB7XG4gICAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYERvd25sb2FkaW5nIHBhY2thZ2U6ICR7cGtnfWA7XG4gICAgICByZXR1cm4gd2ViUi5ldmFsUlZvaWQoYFxuICAgICAgICB3ZWJyOjppbnN0YWxsKHBrZywgcmVwb3MgPSByZXBvcylcbiAgICAgICAgbGlicmFyeShwa2csIGNoYXJhY3Rlci5vbmx5ID0gVFJVRSlcbiAgICAgIGAsIHsgZW52OiB7XG4gICAgICAgIHBrZzogcGtnLFxuICAgICAgICByZXBvczogZGF0YS5wYWNrYWdlcy5yZXBvcyxcbiAgICAgIH19KTtcbiAgICB9KS5yZWR1Y2UoKGN1ciwgbmV4dCkgPT4gY3VyLnRoZW4obmV4dCksIFByb21pc2UucmVzb2x2ZSgpKTtcblxuICAgIC8vIERvd25sb2FkIGFuZCBpbnN0YWxsIHJlc291cmNlc1xuICAgIGF3YWl0IGZpbGVzLm1hcCgoZmlsZSkgPT4gYXN5bmMgKCkgPT4ge1xuICAgICAgY29uc3QgbmFtZSA9IGZpbGUuc3Vic3RyaW5nKGZpbGUubGFzdEluZGV4T2YoJy8nKSArIDEpO1xuICAgICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyByZXNvdXJjZTogJHtuYW1lfWA7XG4gICAgICBjb25zdCByZXNwb25zZSA9IGF3YWl0IGZldGNoKGZpbGUpO1xuICAgICAgaWYgKCFyZXNwb25zZS5vaykge1xuICAgICAgICB0aHJvdyBuZXcgRXJyb3IoYENhbid0IGRvd25sb2FkIFxcYCR7ZmlsZX1cXGAuIEVycm9yICR7cmVzcG9uc2Uuc3RhdHVzfTogXCIke3Jlc3BvbnNlLnN0YXR1c1RleHR9XCIuYCk7XG4gICAgICB9XG4gICAgICBjb25zdCBkYXRhID0gYXdhaXQgcmVzcG9uc2UuYXJyYXlCdWZmZXIoKTtcblxuICAgICAgLy8gU3RvcmUgVVJMcyBpbiB0aGUgY3dkIHdpdGhvdXQgYW55IHN1YmRpcmVjdG9yeSBzdHJ1Y3R1cmVcbiAgICAgIGlmIChmaWxlLmluY2x1ZGVzKFwiOi8vXCIpKSB7XG4gICAgICAgIGZpbGUgPSBuYW1lO1xuICAgICAgfVxuXG4gICAgICAvLyBDb2xsYXBzZSBoaWdoZXIgZGlyZWN0b3J5IHN0cnVjdHVyZVxuICAgICAgZmlsZSA9IGNvbGxhcHNlUGF0aChmaWxlKTtcblxuICAgICAgLy8gQ3JlYXRlIGRpcmVjdG9yeSB0cmVlLCBpZ25vcmluZyBcImRpcmVjdG9yeSBleGlzdHNcIiBWRlMgZXJyb3JzXG4gICAgICBjb25zdCBwYXJ0cyA9IGZpbGUuc3BsaXQoJy8nKS5zbGljZSgwLCAtMSk7XG4gICAgICBsZXQgcGF0aCA9ICcnO1xuICAgICAgd2hpbGUgKHBhcnRzLmxlbmd0aCA+IDApIHtcbiAgICAgICAgcGF0aCArPSBwYXJ0cy5zaGlmdCgpICsgJy8nO1xuICAgICAgICBjb25zdCBhbmFseXNpcyA9IGF3YWl0IHdlYlIuRlMuYW5hbHl6ZVBhdGgocGF0aCk7XG4gICAgICAgIGlmICghYW5hbHlzaXMuZXhpc3RzKSB7XG4gICAgICAgICAgdHJ5IHtcbiAgICAgICAgICAgIGF3YWl0IHdlYlIuRlMubWtkaXIocGF0aCk7XG4gICAgICAgICAgfSBjYXRjaCAoZSkge1xuICAgICAgICAgICAgdGhyb3cgbmV3IEVycm9yKGBGaWxlc3lzdGVtIEVycm9yOiBcIiR7ZS5tZXNzYWdlfVwiLmApO1xuICAgICAgICAgIH1cbiAgICAgICAgfVxuICAgICAgfVxuXG4gICAgICAvLyBXcml0ZSB0aGlzIGZpbGUgdG8gdGhlIFZGU1xuICAgICAgcmV0dXJuIGF3YWl0IHdlYlIuRlMud3JpdGVGaWxlKGZpbGUsIG5ldyBVaW50OEFycmF5KGRhdGEpKTtcbiAgICB9KS5yZWR1Y2UoKGN1ciwgbmV4dCkgPT4gY3VyLnRoZW4obmV4dCksIFByb21pc2UucmVzb2x2ZSgpKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgSW5zdGFsbGluZyB3ZWJSIHNoaW1zYDtcbiAgICBhd2FpdCB3ZWJSLmV2YWxSVm9pZChgd2Vicjo6c2hpbV9pbnN0YWxsKClgKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgV2ViUiBlbnZpcm9ubWVudCBzZXR1cGA7XG4gICAgYXdhaXQgc2V0dXBSKHdlYlIsIGRhdGEpO1xuXG4gICAgc3RhdHVzVGV4dC5yZW1vdmUoKTtcbiAgICBpZiAoc3RhdHVzQ29udGFpbmVyLmNoaWxkcmVuLmxlbmd0aCA9PSAwKSB7XG4gICAgICBzdGF0dXNDb250YWluZXIucGFyZW50Tm9kZS5yZW1vdmUoKTtcbiAgICB9XG4gICAgcmV0dXJuIHdlYlI7XG4gIH0pKG5ldyBXZWJSKGRhdGEub3B0aW9ucykpO1xuXG4gIC8vIEtlZXAgdHJhY2sgb2YgaW5pdGlhbCBPSlMgYmxvY2sgcmVuZGVyXG4gIGNvbnN0IHJlbmRlcmVkT2pzID0ge307XG5cbiAgY29uc3QgcHJvY2VzcyA9IGFzeW5jIChjb250ZXh0LCBpbnB1dHMpID0+IHtcbiAgICBjb25zdCB3ZWJSID0gYXdhaXQgd2ViUlByb21pc2U7XG4gICAgY29uc3QgZXZhbHVhdG9yID0gbmV3IFdlYlJFdmFsdWF0b3Iod2ViUiwgY29udGV4dClcbiAgICBhd2FpdCBldmFsdWF0b3IucHJvY2VzcyhpbnB1dHMpO1xuICAgIHJldHVybiBldmFsdWF0b3IuY29udGFpbmVyO1xuICB9XG5cbiAgcmV0dXJuIHtcbiAgICBwcm9jZXNzLFxuICAgIHdlYlJQcm9taXNlLFxuICAgIHJlbmRlcmVkT2pzLFxuICB9O1xufVxuIn1dfQ==
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
 </section>
 
 </main>
 <!-- /main column -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../..";
+window._ojs.paths.runtimeToRoot = "../../../..";
+window._ojs.paths.docToRoot = "..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
@@ -1092,11 +1157,30 @@ print(quantile(posterior, c(0.025, 0.975)))</code></pre>
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
         var filterRegex = new RegExp('/' + window.location.host + '/');
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -1105,8 +1189,75 @@ print(quantile(posterior, c(0.025, 0.975)))</code></pre>
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -1120,6 +1271,7 @@ print(quantile(posterior, c(0.025, 0.975)))</code></pre>
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1282,44 +1434,54 @@ print(quantile(posterior, c(0.025, 0.975)))</code></pre>
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1418,9 +1580,13 @@ print(quantile(posterior, c(0.025, 0.975)))</code></pre>
     }
   });
   </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
 </div> <!-- /content -->
 
 
 
 
+<script src="week2_files/libs/quarto-html/zenscroll-min.js"></script>
 </body></html>

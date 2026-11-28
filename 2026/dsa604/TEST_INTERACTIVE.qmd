@@ -1,0 +1,23 @@
+---
+title: "DSA 604 | Test Interactive R"
+format: live-html
+engine: knitr
+---
+
+{{< include ./_extensions/r-wasm/live/_knitr.qmd >}}
+
+## Test editable R code
+
+Change `y` to another number and select **Run Code**. The sum and plot should appear beneath the editor.
+
+```{webr}
+#| edit: true
+#| runbutton: true
+#| startover: true
+#| autorun: false
+#| output: true
+x <- 8
+y <- 10
+print(x + y)
+plot(1:10, (1:10)^2, type = "b", col = "steelblue")
+```

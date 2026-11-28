@@ -1,0 +1,944 @@
+---
+title: "DSA 604 | Week 2 (Lecturer)"
+subtitle: "Posterior computation, grid approximation, Monte Carlo and introduction to MCMC"
+author: "Dr. R. M. Silva"
+date: "28 November 2026"
+format:
+  live-html:
+    webr:
+      cell-options:
+        edit: true
+        runbutton: true
+        startover: true
+        autorun: false
+        output: true
+        include: true
+        min-lines: 5
+    theme: cosmo
+    css: ../styles.css
+    page-layout: article
+    toc: true
+    toc-depth: 2
+    toc-location: right
+    number-sections: false
+    smooth-scroll: true
+    code-copy: true
+    code-overflow: wrap
+    link-external-newwindow: true
+engine: knitr
+body-classes: week-notes
+title-block-banner: false
+---
+
+{{< include ../_extensions/r-wasm/live/_knitr.qmd >}}
+
+::::: hero
+:::: hero-inner
+[DSA 604 2.0 · Bayesian Computation · Week 02]{.eyebrow}
+
+# Posterior Computation and Simulation
+
+Move from a posterior expression to numerical inference through **grid approximation**, **Monte Carlo simulation**, and an introduction to **Markov chain Monte Carlo**. Worked examples use **R** with parallel **Python** code.
+
+::: hero-actions
+[Course homepage](../index.html){.btn .btn-secondary} [Start learning](#learning-outcomes){.btn .btn-primary}
+:::
+::::
+:::::
+
+::::: course-facts
+::: fact-card
+Week **02**
+:::
+::: fact-card
+Lecture **4 hours**
+:::
+::: fact-card
+Teaching date **28 Nov 2026**
+:::
+::: fact-card
+Notes **Lecturer · Interactive R**
+:::
+:::::
+
+::: {.version-note .lecturer}
+**Lecturer edition.** Contains worked solutions and teaching prompts in expandable sections. Do not distribute this file as student notes.
+:::
+
+::: {.callout-tip}
+## Interactive R: edit the code and click Run Code
+
+The R editors are displayed directly beneath each computational example. Change the code and select **Run Code**. Change input values to explore the posterior, simulation error and MCMC behaviour. Results and plots are generated in your browser. On first use, the webR runtime must download over the internet. R cells use **base R** and do not require RStudio. For MCMC, change the proposal step and compare mixing, not just the acceptance rate.
+:::
+
+**Guiding question:** When the posterior distribution is difficult to calculate exactly, how can we estimate its probabilities, summaries, and predictions without confusing a numerical approximation with the statistical model itself?
+
+**Previous knowledge:** The Beta-Binomial update, posterior mean, credible intervals, and simulation from a known Beta posterior (Week 1). **Main reference:** *Bayes Rules!* (Johnson, Ott, and Dogucu), supplemented with the independently developed computational examples below.
+
+## Learning outcomes {#learning-outcomes}
+
+By the end of the lecture, you should be able to:
+
+1. distinguish an exact posterior calculation from a numerical approximation;
+2. construct and normalize a discrete grid approximation to a continuous posterior;
+3. explain why grid resolution and parameter bounds matter;
+4. draw posterior samples and approximate probabilities, means, and credible intervals;
+5. distinguish a Monte Carlo estimate from its Monte Carlo standard error;
+6. explain the law of large numbers and the $1/\sqrt{M}$ accuracy principle;
+7. define a Markov chain, stationary distribution, burn-in, and autocorrelation;
+8. describe a random-walk Metropolis sampler and why it may be needed;
+9. explain why MCMC output requires convergence and mixing checks before interpretation.
+
+::: {.callout-note}
+## How to use these notes
+
+Read each problem before its equations. Find an **Editable R code** panel, modify its values, and click **Run Code**. The output appears under the editor. The Python tab remains a reference implementation. Browser-based R requires JavaScript and an internet connection on first load. A *grid approximation* and an *MCMC sample* are different computational objects. Neither changes the likelihood or prior that defines the posterior.
+:::
+
+# Block 1 — From a posterior formula to a numerical grid {#block-1}
+
+## 1.1 Why is computation needed?
+
+Bayes' rule for a continuous unknown parameter $\theta$ is
+
+$$
+f(\theta\mid y)=\frac{f(y\mid\theta)f(\theta)}{\int f(y\mid u)f(u)\,du}.
+$$
+
+The **prior** $f(\theta)$ is the distribution representing uncertainty before the current data. The **likelihood** $f(y\mid\theta)$ is the sampling model considered as a function of $\theta$ after observing $y$. The **posterior** $f(\theta\mid y)$ is the updated uncertainty distribution.
+
+The denominator is the **marginal likelihood** (also called model evidence). It sums or integrates the numerator across every possible parameter value, producing the constant needed for a posterior density to integrate to one. It may be difficult to calculate.
+
+We often write
+
+$$
+f(\theta\mid y)\propto f(y\mid\theta)f(\theta),
+$$
+
+where $\propto$ means **proportional to**. The expression on the right gives the relative posterior density but is not yet normalized.
+
+::: {.callout-important}
+## Density is not probability
+
+For a continuous parameter, the density $f(\theta\mid y)$ at one precise point is not a point probability. An interval probability is an *area*:
+
+$$
+\Pr(a<\theta<b\mid y)=\int_a^b f(\theta\mid y)\,d\theta.
+$$
+:::
+
+## 1.2 A running example: an unfamiliar conversion rate
+
+A website records $y=9$ conversions among $n=20$ independent visits. Let $\theta$ be the probability of conversion for a visit under the sampling assumptions.
+
+We use
+
+$$
+Y\mid\theta\sim\operatorname{Binomial}(20,\theta),\qquad
+\theta\sim\operatorname{Beta}(2,2).
+$$
+
+The Binomial model counts successes out of a fixed number of independent trials with a common success probability. The Beta distribution is supported on $0<\theta<1$, so it is suitable as a prior for a probability. The chosen prior is illustrative, not an elicited belief.
+
+Because Beta and Binomial are **conjugate**, the posterior belongs to the same family:
+
+$$
+\theta\mid y\sim\operatorname{Beta}(2+9,\;2+20-9)=\operatorname{Beta}(11,13).
+$$
+
+We know the exact answer for this example. This lets us assess a numerical approximation against a known benchmark. In more complicated models, the exact answer may not be available.
+
+## 1.3 Constructing a grid approximation
+
+A **grid** is a finite collection of candidate parameter values $\theta_1,\ldots,\theta_K$. The simplest procedure evaluates the unnormalized posterior at each value:
+
+$$
+w_k=f(y\mid\theta_k)f(\theta_k),\qquad
+p_k=\frac{w_k}{\sum_{j=1}^K w_j}.
+$$
+
+When the grid points are equally spaced, the normalized $p_k$ values approximate probability masses assigned to those grid points. A larger $p_k$ means more posterior mass at that grid location relative to other locations.
+
+For a nonuniform grid, each weight must also account for its cell width $\Delta_k$:
+
+$$
+p_k=\frac{f(y\mid\theta_k)f(\theta_k)\Delta_k}{\sum_j f(y\mid\theta_j)f(\theta_j)\Delta_j}.
+$$
+
+The width correction matters because a grid with more closely packed points should not receive more probability simply because it contains more points.
+
+::: {.callout-tip}
+## What does normalization mean?
+
+**Normalization** divides nonnegative weights by their total so that $\sum_k p_k=1$. The original weights need not add to one. When working with very small numbers, programmers often use **log weights** to avoid numerical underflow (numbers rounded to zero by the computer).
+:::
+
+## 1.4 The grid calculation in R and Python
+
+::: {.r-live-example}
+
+**Editable R code.** Change the input values, select **Run Code**, and inspect the numerical output or plot directly beneath the editor.
+
+```{webr}
+#| edit: true
+#| runbutton: true
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
+y <- 9; n <- 20; a <- 2; b <- 2
+K <- 401
+theta_grid <- seq(0, 1, length.out = K)
+log_weight <- dbinom(y, size = n, prob = theta_grid, log = TRUE) +
+              dbeta(theta_grid, shape1 = a, shape2 = b, log = TRUE)
+# Subtract the maximum finite log weight for numerical stability.
+weight <- exp(log_weight - max(log_weight))
+grid_prob <- weight / sum(weight)
+stopifnot(abs(sum(grid_prob) - 1) < 1e-12)
+grid_mean <- sum(theta_grid * grid_prob)
+exact_mean <- (a + y) / (a + b + n)
+round(c(grid_mean = grid_mean, exact_mean = exact_mean), 5)
+plot(theta_grid, grid_prob, type = "h", col = "steelblue",
+     xlab = expression(theta), ylab = "Approximate grid probability",
+     main = "Discrete grid approximation")
+```
+
+::: {.callout-note collapse="true"}
+## Python equivalent (reference only)
+
+```{.python}
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.stats import binom, beta
+
+y, n, a, b = 9, 20, 2, 2
+theta_grid = np.linspace(0, 1, 401)
+log_weight = binom.logpmf(y, n, theta_grid) + beta.logpdf(theta_grid, a, b)
+weight = np.exp(log_weight - np.max(log_weight))
+grid_prob = weight / weight.sum()
+grid_mean = np.sum(theta_grid * grid_prob)
+exact_mean = (a + y) / (a + b + n)
+print({"grid_mean": round(grid_mean, 5), "exact_mean": round(exact_mean, 5)})
+plt.plot(theta_grid, grid_prob)
+plt.xlabel("theta"); plt.ylabel("Approximate grid probability")
+plt.show()
+```
+:::
+
+:::
+
+**Interpretation.** The exact posterior mean is $11/24\approx0.4583$. A sufficiently fine grid should give a nearby value. Small differences reflect *numerical discretization*, not additional sampling uncertainty.
+
+## 1.5 Grid resolution, boundaries, and convergence of the approximation
+
+**Resolution** means how densely the parameter space is covered. A coarse grid can miss a narrow posterior peak. A **boundary** is an endpoint of the allowed parameter range, here $0$ and $1$. An incorrectly truncated grid can omit relevant posterior mass.
+
+::: {.r-live-example}
+
+**Editable R code.** Change the input values, select **Run Code**, and inspect the numerical output or plot directly beneath the editor.
+
+```{webr}
+#| edit: true
+#| runbutton: true
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
+grid_estimate <- function(K) {
+  th <- seq(0, 1, length.out = K)
+  lw <- dbinom(9, 20, th, log = TRUE) + dbeta(th, 2, 2, log = TRUE)
+  w <- exp(lw - max(lw))
+  sum(th * w) / sum(w)
+}
+K_values <- c(5, 11, 21, 51, 101, 401)
+data.frame(grid_points = K_values,
+           posterior_mean = sapply(K_values, grid_estimate),
+           exact_mean = 11/24)
+```
+
+::: {.callout-note collapse="true"}
+## Python equivalent (reference only)
+
+```{.python}
+def grid_estimate(K):
+    th = np.linspace(0, 1, K)
+    lw = binom.logpmf(9, 20, th) + beta.logpdf(th, 2, 2)
+    w = np.exp(lw - np.max(lw))
+    return np.sum(th*w) / w.sum()
+
+for K in [5, 11, 21, 51, 101, 401]:
+    print(K, round(grid_estimate(K), 6))
+```
+:::
+
+:::
+
+For this smooth one-dimensional posterior, agreement improves as the grid becomes finer. It does not follow that grids are computationally practical for high-dimensional models. If each of $d$ parameters has $K$ grid points, the full grid contains $K^d$ combinations. This rapid growth is called the **curse of dimensionality**.
+
+### Exercise 1 — Check the grid
+
+Using $y=9$, $n=20$, and a Beta$(2,2)$ prior: (a) calculate the posterior mean exactly, (b) estimate it using 11 and 401 grid points, (c) estimate $\Pr(\theta>0.5\mid y)$ by summing grid probabilities, and (d) explain why a poorly chosen grid might give a misleading result.
+
+::: {.live-practice}
+**Run and modify: Grid precision.** Change `K` to 11, then 401. Compare the grid mean with the exact mean and inspect the probability above 0.5.
+
+```{webr}
+#| label: webr-exercise-grid
+#| edit: true
+#| runbutton: true
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
+y <- 9; n <- 20; prior_a <- 2; prior_b <- 2
+K <- 11
+th <- seq(0, 1, length.out = K)
+lw <- dbinom(y, n, th, log = TRUE) +
+      dbeta(th, prior_a, prior_b, log = TRUE)
+w <- exp(lw - max(lw))
+p <- w / sum(w)
+cat("Grid mean:", sum(th * p), "\n")
+cat("Exact mean:", (prior_a + y)/(prior_a + prior_b + n), "\n")
+cat("P(theta > 0.5) from grid:", sum(p[th > 0.5]), "\n")
+```
+:::
+
+
+::: {.callout-tip collapse="true"}
+## Lecturer solution 1 and teaching guidance
+
+::: {.callout-tip}
+## Lecturer guidance and solution 1
+
+The conjugate posterior is Beta$(11,13)$, so the exact mean is $11/24\approx0.45833$. Grid estimates should approach this number as resolution increases. For the probability, the exact benchmark is $1-F_{\mathrm{Beta}(11,13)}(0.5)$, where $F$ is a cumulative distribution function. In R use `1-pbeta(0.5,11,13)` and in Python `1-beta.cdf(0.5,11,13)`. For the grid, compute `sum(grid_prob[theta_grid > 0.5])` in R or `grid_prob[theta_grid > 0.5].sum()` in Python. A coarse grid or a grid missing relevant parameter values can distort the estimated mass. Clarify that a strict $>$ versus $\ge$ makes no difference for the continuous true posterior, but may change a finite grid sum at exactly 0.5.
+:::
+:::
+
+# Block 2 — Monte Carlo simulation from a posterior {#block-2}
+
+## 2.1 From numerical grids to random draws
+
+A **Monte Carlo method** uses generated random values to approximate a quantity that can be expressed as a probability or expectation. A **posterior draw** is a simulated possible value of a parameter distributed according to its posterior. It is not a newly observed individual or a repeated dataset.
+
+If $\theta^{(1)},\ldots,\theta^{(M)}$ are independent draws from the posterior, then for a function $h$,
+
+$$
+\operatorname{E}[h(\theta)\mid y]\approx
+\widehat{\mu}_M=\frac{1}{M}\sum_{m=1}^{M}h(\theta^{(m)}).
+$$
+
+The function $h$ identifies the scientific question. Set $h(\theta)=\theta$ for the posterior mean or $h(\theta)=\mathbb{1}(\theta>0.5)$ for a posterior probability. The symbol $\mathbb{1}(A)$ is an **indicator** equal to 1 when event $A$ occurs and 0 otherwise.
+
+The **law of large numbers** says that averages of independent draws approach their expected value as the number of draws grows, under appropriate conditions. It does not guarantee that every finite simulation is accurate.
+
+## 2.2 Simulating from the known Beta posterior
+
+::: {.r-live-example}
+
+**Editable R code.** Change the input values, select **Run Code**, and inspect the numerical output or plot directly beneath the editor.
+
+```{webr}
+#| edit: true
+#| runbutton: true
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
+set.seed(60402)                       # reproducible random sequence
+M <- 10000
+posterior_draws <- rbeta(M, 11, 13)
+mean_est <- mean(posterior_draws)
+prob_est <- mean(posterior_draws > 0.5)
+interval_est <- quantile(posterior_draws, c(0.025, 0.975))
+exact_prob <- 1 - pbeta(0.5, 11, 13)
+round(c(mean_MC = mean_est, mean_exact = 11/24,
+        prob_MC = prob_est, prob_exact = exact_prob), 4)
+interval_est
+hist(posterior_draws, breaks = 45, probability = TRUE,
+     main = "Beta(11, 13) posterior simulation", xlab = expression(theta))
+curve(dbeta(x, 11, 13), add = TRUE, col = "navy", lwd = 2)
+```
+
+::: {.callout-note collapse="true"}
+## Python equivalent (reference only)
+
+```{.python}
+rng = np.random.default_rng(60402)
+M = 10000
+posterior_draws = rng.beta(11, 13, size=M)
+mean_est = posterior_draws.mean()
+prob_est = np.mean(posterior_draws > 0.5)
+interval_est = np.quantile(posterior_draws, [0.025, 0.975])
+exact_prob = 1 - beta.cdf(0.5, 11, 13)
+print(mean_est, 11/24, prob_est, exact_prob, interval_est)
+```
+:::
+
+:::
+
+A **credible interval** contains a specified proportion of the posterior probability under the chosen model and prior. The displayed interval is an **equal-tailed interval**: 2.5% of posterior mass is below the lower endpoint and 2.5% is above the upper endpoint. The interval endpoints are approximated by sample **quantiles**, the values below which specified fractions of the draws fall.
+
+## 2.3 Posterior draws and predictions answer different questions
+
+Suppose the next dataset consists of $n_{\mathrm{new}}=10$ visits. The unknown future number of conversions is $Y_{\mathrm{new}}$.
+
+The **posterior predictive distribution** averages the future sampling model over our posterior uncertainty:
+
+$$
+\Pr(Y_{\mathrm{new}}=k\mid y)=\int
+\Pr(Y_{\mathrm{new}}=k\mid\theta)f(\theta\mid y)\,d\theta.
+$$
+
+Two stages reproduce this idea computationally: draw $\theta^{(m)}$ from the posterior, then draw $Y_{\mathrm{new}}^{(m)}$ from Binomial$(10,\theta^{(m)})$. Posterior parameter uncertainty and random variability in future outcomes are both represented.
+
+::: {.r-live-example}
+
+**Editable R code.** Change the input values, select **Run Code**, and inspect the numerical output or plot directly beneath the editor.
+
+```{webr}
+#| edit: true
+#| runbutton: true
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
+set.seed(60403)
+theta_sim <- rbeta(10000, 11, 13)
+future_y <- rbinom(length(theta_sim), size = 10, prob = theta_sim)
+mean(future_y)               # predictive expected number of conversions
+mean(future_y >= 6)          # predictive probability of at least 6
+quantile(future_y, c(0.05, 0.95))
+```
+
+::: {.callout-note collapse="true"}
+## Python equivalent (reference only)
+
+```{.python}
+rng = np.random.default_rng(60403)
+theta_sim = rng.beta(11, 13, 10000)
+future_y = rng.binomial(10, theta_sim)
+print(future_y.mean(), np.mean(future_y >= 6),
+      np.quantile(future_y, [0.05, 0.95]))
+```
+:::
+
+:::
+
+::: {.callout-important}
+## Avoid a common confusion
+
+The distribution of $\theta\mid y$ describes uncertainty about the conversion probability. The distribution of $Y_{\mathrm{new}}\mid y$ describes potential future counts. Their units, supports, and interpretations differ.
+:::
+
+## 2.4 How accurate is a Monte Carlo estimate?
+
+When independent posterior draws have finite variance,
+
+$$
+\operatorname{SE}_{\mathrm{MC}}(\widehat{\mu}_M)
+=\sqrt{\frac{\operatorname{Var}(h(\theta)\mid y)}{M}}
+\approx\frac{s_h}{\sqrt M},
+$$
+
+where $s_h$ is the sample standard deviation of the simulated $h(\theta^{(m)})$ values. The **Monte Carlo standard error** (MCSE) measures uncertainty due to using a finite simulation, conditional on the target posterior. It is not the posterior standard deviation, which represents uncertainty about the parameter itself.
+
+To cut MCSE approximately in half, multiply $M$ by four. This $1/\sqrt{M}$ relationship assumes independent draws and a finite variance.
+
+For a probability estimate with $h$ an indicator,
+
+$$
+\widehat{\operatorname{MCSE}}(\hat p)
+\approx \sqrt{\frac{\hat p(1-\hat p)}{M}}.
+$$
+
+::: {.r-live-example}
+
+**Editable R code.** Change the input values, select **Run Code**, and inspect the numerical output or plot directly beneath the editor.
+
+```{webr}
+#| edit: true
+#| runbutton: true
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
+set.seed(204)
+M_values <- c(100, 1000, 10000, 40000)
+results <- do.call(rbind, lapply(M_values, function(M) {
+  x <- rbeta(M, 11, 13)
+  c(M = M, mean = mean(x), MCSE = sd(x) / sqrt(M))
+}))
+print(round(results, 5))
+```
+
+::: {.callout-note collapse="true"}
+## Python equivalent (reference only)
+
+```{.python}
+rng = np.random.default_rng(204)
+for M in [100, 1000, 10000, 40000]:
+    x = rng.beta(11, 13, M)
+    print(M, round(x.mean(), 5), round(x.std(ddof=1)/np.sqrt(M), 5))
+```
+:::
+
+:::
+
+### Exercise 2 — Posterior simulation versus predictive simulation
+
+(a) Generate 5,000 draws from Beta$(11,13)$. Estimate $\Pr(\theta>0.5\mid y)$. (b) Use a separate two-stage simulation to estimate $\Pr(Y_{\mathrm{new}}\geq6\mid y)$ for 10 new visits. (c) Explain why the two probabilities are not identical. (d) Estimate the MCSE of the probability in part (a).
+
+::: {.live-practice}
+**Run and modify: Two different probabilities.** Change `M` or `future_n`, then explain what each estimated probability describes.
+
+```{webr}
+#| label: webr-exercise-predictive
+#| edit: true
+#| runbutton: true
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
+set.seed(60422)
+M <- 5000
+future_n <- 10
+theta <- rbeta(M, 11, 13)
+future <- rbinom(M, size = future_n, prob = theta)
+p_theta <- mean(theta > 0.5)
+p_future <- mean(future >= 6)
+mcse_theta <- sqrt(p_theta * (1 - p_theta)/M)
+print(c(prob_theta_above_half = p_theta,
+        prob_future_at_least_six = p_future,
+        mcse_for_first_probability = mcse_theta))
+```
+:::
+
+
+::: {.callout-tip collapse="true"}
+## Lecturer solution 2 and teaching guidance
+
+::: {.callout-tip}
+## Lecturer guidance and solution 2
+
+**R reference calculation:**
+
+```{.r}
+set.seed(221)
+M <- 5000
+th <- rbeta(M, 11, 13)
+phat <- mean(th > 0.5)
+mcse <- sqrt(phat * (1 - phat)/M)
+yfuture <- rbinom(M, 10, th)
+c(parameter_probability = phat, predictive_probability = mean(yfuture >= 6),
+  mcse_parameter_probability = mcse)
+```
+
+Students should obtain approximate, not identical, Monte Carlo values. The first probability concerns uncertainty in the parameter $\theta$. The second also includes Binomial variation in 10 future visits. Compare with exact `1-pbeta(0.5,11,13)` for the first. For the second, one exact expression is `sum(dbetabinom(...))` if a suitable library is used, or integrate the Beta-Binomial predictive probabilities manually. The displayed MCSE approximation relies on independent draws and treats the indicator draws as Bernoulli.
+:::
+:::
+
+### Exercise 3 — Simulation accuracy
+
+If the MCSE of a posterior mean estimated from 2,500 independent draws is approximately 0.002, how many independent draws would be needed for MCSE approximately 0.001? Explain your reasoning and identify one thing a lower MCSE does *not* guarantee.
+
+::: {.live-practice}
+**Run and modify: Fourfold sample size.** Change `M` to 10,000 and compare the estimated MCSE. The result varies slightly across simulations.
+
+```{webr}
+#| label: webr-exercise-mcse
+#| edit: true
+#| runbutton: true
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
+set.seed(60423)
+M <- 2500
+x <- rbeta(M, 11, 13)
+cat("Sample size:", M, "\n")
+cat("Posterior mean estimate:", mean(x), "\n")
+cat("Estimated MCSE:", sd(x)/sqrt(M), "\n")
+```
+:::
+
+
+::: {.callout-tip collapse="true"}
+## Lecturer solution 3 and teaching guidance
+
+::: {.callout-tip}
+## Lecturer guidance and solution 3
+
+To halve MCSE, quadruple independent sample size: $4\times 2500=10{,}000$ draws. Smaller Monte Carlo error does **not** fix a misspecified likelihood, a poorly motivated prior, or a coding mistake. If students answer that four times the samples give four times the accuracy, explain why the improvement is a factor of two rather than four.
+:::
+:::
+
+# Block 3 — Sampling when the posterior is not easy to simulate {#block-3}
+
+## 3.1 An unnormalized posterior is often all we have
+
+For a simple conjugate model we can use `rbeta()` or `rng.beta()`. For models with many parameters or nonstandard likelihoods, there may be no built-in sampler for $f(\theta\mid y)$. We might be able to evaluate only an expression proportional to it.
+
+This is enough for certain sampling algorithms. In particular, the **Metropolis algorithm** compares relative posterior density values and does not need the marginal likelihood denominator.
+
+## 3.2 What is a Markov chain?
+
+A **Markov chain** is a sequence $\theta^{(0)},\theta^{(1)},\ldots$ in which the distribution of the next state depends on the current state, not on the entire earlier path, once the current state is known:
+
+$$
+\Pr(\theta^{(t+1)}\in A\mid\theta^{(t)},\ldots,\theta^{(0)})
+=\Pr(\theta^{(t+1)}\in A\mid\theta^{(t)}).
+$$
+
+A **state** is the current parameter value. A **transition rule** is the mechanism for proposing or choosing the next state. A **stationary distribution** is a distribution that remains unchanged after applying the transition rule. MCMC algorithms are constructed so that the desired posterior is stationary, under suitable conditions.
+
+**Markov chain Monte Carlo (MCMC)** uses a dependent sequence of draws to approximate posterior quantities. The dependence means that formulas for independent Monte Carlo draws cannot automatically be used without adjustment.
+
+## 3.3 The random-walk Metropolis algorithm
+
+For a parameter $\theta$ on the real line and current state $\theta^{(t)}$, propose a candidate
+
+$$
+\theta^* = \theta^{(t)}+\varepsilon,\qquad
+\varepsilon\sim N(0,s^2).
+$$
+
+The **proposal distribution** generates a candidate for the next state. The **tuning scale** $s$ controls typical proposal size. If the proposal is symmetric, the acceptance probability is
+
+$$
+\alpha(\theta^{(t)},\theta^*)=
+\min\left\{1,\;
+\frac{f(y\mid\theta^*)f(\theta^*)}{f(y\mid\theta^{(t)})f(\theta^{(t)})}
+\right\}.
+$$
+
+Here $\min\{1,r\}$ means the smaller of $1$ and $r$. Accept the proposal with probability $\alpha$. Otherwise keep the current state: repeated values are legitimate MCMC output.
+
+For a parameter restricted to $(0,1)$, a proposal outside this interval has zero posterior density and should be rejected. The example below uses a simple bounded random walk for transparency. More advanced samplers handle constraints differently.
+
+## 3.4 A transparent Metropolis sampler for the running example
+
+We deliberately apply MCMC to our familiar Beta$(11,13)$ posterior so we can check whether the algorithm behaves sensibly. This is for teaching. In practice, direct Beta sampling is preferable for this particular model.
+
+::: {.r-live-example}
+
+**Editable R code.** Change the input values, select **Run Code**, and inspect the numerical output or plot directly beneath the editor.
+
+```{webr}
+#| edit: true
+#| runbutton: true
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
+set.seed(60404)
+log_target <- function(theta) {
+  if (theta <= 0 || theta >= 1) return(-Inf)
+  # Equivalent to Beta(11,13), up to a normalizing constant.
+  10 * log(theta) + 12 * log1p(-theta)
+}
+
+metropolis <- function(iterations = 12000, step = 0.12, start = 0.5) {
+  x <- numeric(iterations)
+  x[1] <- start
+  accepted <- 0L
+  for (t in 2:iterations) {
+    candidate <- x[t-1] + rnorm(1, 0, step)
+    log_ratio <- log_target(candidate) - log_target(x[t-1])
+    if (log(runif(1)) < min(0, log_ratio)) {
+      x[t] <- candidate
+      accepted <- accepted + 1L
+    } else x[t] <- x[t-1]
+  }
+  list(draws = x, acceptance = accepted/(iterations-1))
+}
+fit <- metropolis()
+burn <- 2000
+kept <- fit$draws[(burn+1):length(fit$draws)]
+round(c(acceptance = fit$acceptance, mean_MCMC = mean(kept),
+        mean_exact = 11/24), 4)
+plot(fit$draws, type = "l", xlab = "Iteration", ylab = expression(theta),
+     main = "Metropolis trace")
+hist(kept, breaks = 35, probability = TRUE, main = "Retained draws",
+     xlab = expression(theta))
+curve(dbeta(x, 11, 13), add = TRUE, col = "navy", lwd = 2)
+```
+
+::: {.callout-note collapse="true"}
+## Python equivalent (reference only)
+
+```{.python}
+rng = np.random.default_rng(60404)
+def log_target(theta):
+    if theta <= 0 or theta >= 1:
+        return -np.inf
+    return 10 * np.log(theta) + 12 * np.log1p(-theta)
+
+def metropolis(iterations=12000, step=0.12, start=0.5):
+    x = np.empty(iterations)
+    x[0] = start
+    accepted = 0
+    for t in range(1, iterations):
+        candidate = x[t-1] + rng.normal(0, step)
+        log_ratio = log_target(candidate) - log_target(x[t-1])
+        if np.log(rng.uniform()) < min(0.0, log_ratio):
+            x[t] = candidate
+            accepted += 1
+        else:
+            x[t] = x[t-1]
+    return x, accepted / (iterations - 1)
+
+chain, acceptance = metropolis()
+kept = chain[2000:]
+print("Acceptance:", acceptance, "MCMC mean:", kept.mean(),
+      "Exact mean:", 11/24)
+plt.plot(chain); plt.xlabel("Iteration"); plt.ylabel("theta"); plt.show()
+plt.hist(kept, bins=35, density=True)
+x = np.linspace(0, 1, 300)
+plt.plot(x, beta.pdf(x, 11, 13)); plt.show()
+```
+:::
+
+:::
+
+::: {.callout-warning}
+## Numerical and statistical cautions
+
+A chain may produce numbers without adequately exploring the target distribution. An acceptance rate by itself is not proof of convergence. Also, discarding an arbitrary number of early iterations does not establish stationarity. For serious inference, multiple chains and additional diagnostics are needed.
+:::
+
+## 3.5 Interpreting tuning, burn-in, and mixing
+
+- **Acceptance rate:** fraction of proposed moves that are accepted. Very high acceptance can indicate tiny steps, while very low acceptance can indicate excessively large proposals. Neither extreme is generally desirable, but there is no universal threshold for every algorithm and problem.
+- **Warm-up or burn-in:** early iterations that may be discarded while the chain approaches its target region or while an algorithm adapts its tuning. Discarding early iterations cannot repair a chain that is not exploring properly.
+- **Mixing:** how effectively a chain moves among regions of appreciable posterior probability. Poor mixing produces long stretches of similar draws.
+- **Trace plot:** a plot of simulated parameter values against iteration, useful for identifying trends, stickiness, or major differences among chains.
+- **Autocorrelation:** correlation between values of the same chain separated by some number of iterations (a **lag**). Strong autocorrelation reduces the information obtained from a given number of iterations.
+
+## 3.6 Effective sample size and convergence diagnostics
+
+The **effective sample size (ESS)** is a measure of how much independent-draw information is contained in correlated draws for a particular quantity. An idealized expression is
+
+$$
+M_{\mathrm{eff}}\approx\frac{M}{1+2\sum_{k=1}^{\infty}\rho_k},
+$$
+
+where $\rho_k$ is lag-$k$ autocorrelation. In actual practice ESS estimation requires care, especially with short or poorly converged chains. Modern software uses more specialized estimators.
+
+The **potential scale reduction statistic**, often written $\widehat R$, compares within-chain and between-chain behavior using multiple chains. Values near one may be consistent with convergence, but are not proof of convergence. It is not meaningful to report a conventional multi-chain $\widehat R$ from just one chain.
+
+::: {.callout-tip}
+## Modern tools
+
+Later sessions will use tools such as Stan and `posterior` in R or PyMC and ArviZ in Python. Modern samplers such as Hamiltonian Monte Carlo use gradients to explore complex posterior distributions more efficiently than this classroom random walk in many settings. Gradient means the vector of rates at which a function changes with its parameters.
+:::
+
+### Exercise 4 — Diagnose the sampler
+
+Run the Metropolis algorithm with `step = 0.01`, `0.12`, and `1.0` (keeping the same total iterations). Compare acceptance rates, trace plots, and estimated posterior means. Which chain explores poorly, and why? Does a high acceptance rate automatically mean a good chain?
+
+::: {.live-practice}
+**Run and modify: Proposal step size.** Try `step = 0.01`, `0.12`, and `1.0`. Observe accepted proposals and the trace. This single-chain plot is educational, not sufficient to establish convergence.
+
+```{webr}
+#| label: webr-exercise-metropolis
+#| edit: true
+#| runbutton: true
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
+set.seed(60424)
+iterations <- 5000
+step <- 0.12
+log_target <- function(z) {
+  if (z <= 0 || z >= 1) return(-Inf)
+  10*log(z) + 12*log1p(-z)
+}
+x <- numeric(iterations); x[1] <- 0.5
+accepted <- 0L
+for (t in 2:iterations) {
+  cand <- x[t-1] + rnorm(1, 0, step)
+  log_ratio <- log_target(cand) - log_target(x[t-1])
+  if (log(runif(1)) < min(0, log_ratio)) {
+    x[t] <- cand; accepted <- accepted + 1L
+  } else x[t] <- x[t-1]
+}
+print(c(acceptance = accepted/(iterations-1),
+        retained_mean = mean(x[1001:iterations]),
+        exact_mean = 11/24))
+plot(x, type="l", xlab="Iteration", ylab="theta",
+     main=paste("Metropolis trace, step =", step))
+```
+:::
+
+
+::: {.callout-tip collapse="true"}
+## Lecturer solution 4 and teaching guidance
+
+::: {.callout-tip}
+## Lecturer guidance and solution 4
+
+The small proposal scale `0.01` typically gives many accepted moves but moves slowly, creating high autocorrelation. At `1.0`, proposals frequently land outside $(0,1)$ and are rejected, producing repeated states. The intermediate scale `0.12` generally explores the Beta$(11,13)$ region more effectively in this demonstration. Outcomes depend on the random seed and chain length. Avoid a universal claim about an ideal acceptance rate, and show students that a nearly constant chain can still have a seemingly plausible average by accident.
+:::
+:::
+
+# Block 4 — Putting the computational methods together {#block-4}
+
+## 4.1 One inferential target, different computations
+
+| Method | What it produces | Main limitation | Best suited here |
+|---|---|---|---|
+| Analytic Beta-Binomial posterior | Exact posterior family | Rarely available for complex models | Benchmark |
+| Grid approximation | Approximate discrete posterior masses | Cost grows rapidly with dimension | One or two parameters |
+| Independent posterior simulation | Independent draws | Requires a way to sample directly | Known distribution |
+| MCMC | Dependent posterior-oriented draws | Needs diagnostics and careful tuning | Complicated posterior |
+
+All four target the **same posterior** when the same model and data are used. Differences among their numerical answers arise from approximation or simulation, not from four different statistical conclusions.
+
+## 4.2 An end-to-end workflow
+
+1. State the scientific question and define unknown parameter(s).
+2. Specify the sampling model, prior, and observed data.
+3. Obtain a posterior expression, exact if possible and otherwise up to proportionality.
+4. Select a computational method appropriate to model complexity.
+5. Check numerical quality: grid resolution, independent-draw MCSE, or MCMC diagnostics.
+6. Report parameter summaries, interval probabilities, and relevant predictions in their proper units.
+7. State the model assumptions and distinguish numerical error from inferential uncertainty.
+
+## 4.3 Integrated classroom exercise {#integrated-exercise}
+
+A small service team records $y=12$ successful requests in $n=30$ trials. For a success probability $\theta$ use the illustrative prior $\theta\sim\operatorname{Beta}(3,5)$.
+
+**Tasks**
+
+1. Derive the exact posterior and its mean.
+2. Construct a 501-point grid approximation on $[0,1]$ and check its mean against the exact value.
+3. Generate 10,000 independent posterior draws and estimate $\Pr(\theta>0.4\mid y)$.
+4. Estimate a 95% equal-tailed credible interval and the MCSE of the simulated posterior mean.
+5. Explain how a Metropolis algorithm could approximate this posterior without knowing its normalizing constant.
+6. Predict the number of successes among 15 future trials using a two-stage posterior predictive simulation.
+7. Identify which numerical approximations can be checked against an exact result in this exercise.
+
+::: {.callout-tip collapse="true"}
+## Lecturer solution 5 and teaching guidance
+
+::: {.callout-tip}
+## Lecturer guidance and worked solution 5
+
+The posterior is Beta$(3+12,5+30-12)=\operatorname{Beta}(15,23)$, with mean $15/38\approx0.39474$.
+
+**Reproducible R solution:**
+
+```{.r}
+set.seed(60425)
+th <- seq(0, 1, length.out = 501)
+lw <- dbinom(12, 30, th, log=TRUE) + dbeta(th,3,5,log=TRUE)
+w <- exp(lw-max(lw)); p <- w/sum(w)
+grid_mean <- sum(th*p)
+sim <- rbeta(10000,15,23)
+answer <- list(exact_mean=15/38, grid_mean=grid_mean,
+  Pr_theta_gt_04=mean(sim>0.4),
+  exact_Pr_theta_gt_04=1-pbeta(0.4,15,23),
+  CI_95=quantile(sim,c(0.025,0.975)),
+  MCSE_mean=sd(sim)/sqrt(length(sim)))
+print(answer)
+future <- rbinom(length(sim),15,sim)
+c(predictive_mean=mean(future), Pr_future_ge_7=mean(future>=7))
+```
+
+Students should explain the two-stage predictive generation. For Metropolis the unnormalized log target on $(0,1)$ is $14\log\theta+22\log(1-\theta)$, with $-\infty$ outside this interval. Grid, Monte Carlo and MCMC estimates can be compared with the known Beta posterior benchmark, but matching one numerical summary alone is not enough to validate an MCMC chain. A predicted future count lies in $\{0,\ldots,15\}$, not in $(0,1)$.
+:::
+:::
+
+
+
+::: {.live-practice}
+**Optional computation check for the integrated exercise.** Complete the mathematical reasoning first. Then run the code, and modify `M` to check simulation accuracy.
+
+```{webr}
+#| label: webr-exercise-integrated
+#| edit: true
+#| runbutton: true
+#| startover: true
+#| autorun: false
+#| output: true
+#| timelimit: 60
+set.seed(60425)
+y <- 12; n <- 30; a <- 3; b <- 5
+a_post <- a + y; b_post <- b + n - y
+M <- 10000
+posterior <- rbeta(M, a_post, b_post)
+future <- rbinom(M, size = 15, prob = posterior)
+print(c(exact_posterior_mean = a_post/(a_post+b_post),
+        simulated_mean = mean(posterior),
+        prob_above_0_4 = mean(posterior > 0.4),
+        MCSE_mean = sd(posterior)/sqrt(M),
+        expected_future_successes = mean(future)))
+print(quantile(posterior, c(0.025, 0.975)))
+```
+:::
+
+## 4.4 Exit exercise {#exit-exercise}
+
+Answer without computing: (a) Why is dividing grid weights by their sum necessary? (b) What changes when the number of independent posterior draws increases from 1,000 to 4,000? (c) Why can't 10,000 correlated MCMC draws automatically be treated as 10,000 independent draws? (d) What is the difference between a credible interval and MCSE?
+
+::: {.callout-tip collapse="true"}
+## Lecturer solution 6 and teaching guidance
+
+::: {.callout-tip}
+## Lecturer guidance and solution 6
+
+(a) Normalization forces the discrete masses to sum to one. (b) Independent-draw MCSE is approximately halved because $\sqrt{1000/4000}=1/2$. (c) Correlation reduces effective information, and a chain may also not yet be stationary. (d) A credible interval quantifies posterior uncertainty in the parameter, whereas MCSE quantifies numerical uncertainty in an estimated posterior summary. Have students give one sentence in the context of the website conversion rate for each distinction.
+:::
+:::
+
+# Technical terms explained {#technical-terms}
+
+| Term | Meaning in this lecture |
+|---|---|
+| Analytic posterior | Posterior expressed in a recognized mathematical form |
+| Unnormalized posterior | Prior times likelihood before dividing by its integral |
+| Marginal likelihood | Integral of the likelihood times prior over parameter values |
+| Density | A function whose area across an interval gives probability |
+| Grid | Finite set of parameter values used for approximation |
+| Grid cell width | Span of parameter values represented by one grid point |
+| Discretization error | Difference caused by approximating a continuous quantity using a finite grid |
+| Numerical underflow | Computer rounds a very small number to zero |
+| Log weight | Logarithm of an unnormalized grid or sampling weight |
+| Monte Carlo | Numerical estimation using simulated random draws |
+| Posterior draw | Generated value representing a possibility under the posterior |
+| Indicator | Function equal to one when an event occurs and zero otherwise |
+| Law of large numbers | Sample averages approach the expectation under suitable conditions |
+| Monte Carlo standard error | Simulation uncertainty in an estimated posterior summary |
+| Posterior standard deviation | Posterior uncertainty in a parameter, not numerical error |
+| Quantile | Value below which a given proportion of a distribution lies |
+| Equal-tailed credible interval | Interval leaving equal posterior mass in both tails |
+| Posterior predictive distribution | Distribution of future observations averaged over posterior parameter uncertainty |
+| Markov chain | Sequence whose next state depends on its current state |
+| MCMC | Methods using dependent draws designed to approximate a target distribution |
+| Stationary distribution | Distribution unchanged by the chain's transition rule |
+| Proposal distribution | Rule used to suggest a candidate next state |
+| Metropolis acceptance rule | Rule for accepting or rejecting a proposed state based on density ratios |
+| Tuning scale | Parameter controlling how far proposed moves typically go |
+| Trace plot | Plot of chain values against iteration |
+| Warm-up or burn-in | Initial portion of a chain treated separately or discarded |
+| Mixing | Ability of a chain to explore the important parts of its target |
+| Autocorrelation | Correlation between chain values at different time lags |
+| Effective sample size | Equivalent independent-draw information in autocorrelated output |
+| $\widehat R$ | Multi-chain diagnostic comparing between- and within-chain behavior |
+| Curse of dimensionality | Rapid growth in computation as parameter dimension increases |
+| Gradient | Rate of change of a function with respect to parameter values |
+
+# Preparation for the practical and next lecture {#preparation}
+
+For the afternoon R practical on 28 November, bring a laptop with R and RStudio. Confirm that base R can run `dbeta()`, `rbeta()`, `dbinom()`, `pbeta()`, and `quantile()`. Be prepared to explain the difference between **independent posterior sampling** and **MCMC**. The next lecture develops MCMC methods and diagnostics in greater detail.
+
+# References {#references}
+
+- Johnson, A. A., Ott, M. Q., and Dogucu, M. *Bayes Rules! An Introduction to Applied Bayesian Modeling.* [Online book](https://www.bayesrulesbook.com/).
+- McElreath, R. *Statistical Rethinking*, 2nd ed. CRC Press. (For computational thinking, grid approximation, and Bayesian models.)
+- Stan Development Team. [Stan Reference Manual](https://mc-stan.org/docs/reference-manual/) (for later MCMC study).
+
+::: lecture-end
+[Course homepage](../index.html) · [Week 1 student notes](../week1/week1.html) · Week 2: Posterior Computation and Simulation
+:::
