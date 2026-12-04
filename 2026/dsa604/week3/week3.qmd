@@ -1,0 +1,817 @@
+---
+title: "DSA 604 | Week 3: Bayesian Regression"
+author: "Department of Statistics, University of Sri Jayewardenepura"
+date: "2026-12-05"
+date-format: "D MMMM YYYY"
+format:
+  live-html:
+    theme: cosmo
+    css: ../styles.css
+    page-layout: article
+    toc: true
+    toc-depth: 2
+    toc-location: right
+    number-sections: false
+    code-copy: true
+    code-overflow: wrap
+    smooth-scroll: true
+    webr:
+      cell-options:
+        edit: true
+        autorun: false
+        runbutton: true
+engine: knitr
+body-classes: week-notes
+execute:
+  echo: true
+title-block-banner: false
+---
+
+{{< include ../_extensions/r-wasm/live/_knitr.qmd >}}
+
+::::: hero
+:::: hero-inner
+[DSA 604 · Bayesian Computation · Week 03 · Session 05]{.eyebrow}
+
+# Bayesian regression, explained through pictures
+
+**Bayes Rules! Chapters 9–11** · Understand the regression parameters, choose defensible priors, derive a posterior, interpret Stan, check predictions, and extend the model.
+
+::: hero-actions
+[Course homepage](../index.html){.btn .btn-secondary} [Start learning](#first){.btn .btn-primary}
+:::
+::::
+:::::
+
+::::: course-facts
+::: fact-card
+Class **Week 03 · Lecture**
+:::
+::: fact-card
+Date **5 December 2026**
+:::
+::: fact-card
+Duration **4 hours**
+:::
+::: fact-card
+Primary text **Bayes Rules! 9–11**
+:::
+:::::
+
+::: {.callout-important}
+## How to use these notes
+For every major idea, follow this pattern: **question → picture → explanation → mathematical justification → R interpretation**. Run the blue browser R cells by clicking **Run Code**; change one parameter at a time. The Stan code is displayed separately because it requires desktop R and a compiled Stan toolchain. Nothing in the browser exercises is represented as an actual Stan fit.
+:::
+
+::: {.version-note}
+**Student edition.** The explanations and demonstrations are complete. End-of-section exercises are left for you to solve. The lecturer edition includes worked solutions and teaching suggestions.
+:::
+
+## Reading, case study, and learning targets
+
+The principal source is Johnson, Ott and Dogucu, [*Bayes Rules!*](https://www.bayesrulesbook.com/): [Chapter 9, Simple Normal Regression](https://www.bayesrulesbook.com/chapter-9.html); [Chapter 10, Evaluating Regression Models](https://www.bayesrulesbook.com/chapter-10.html); and [Chapter 11, Extending the Normal Regression Model](https://www.bayesrulesbook.com/chapter-11.html). We use the book's **Capital Bikeshare example** and its documented prior elicitation. The plots and additional explanations here are newly written teaching materials. Browser demonstrations use either the book's stated prior values or clearly labelled illustrative data. The full 500-day data are accessed using `bayesrules::bikes` in RStudio.
+
+By the end, you should understand **what** the intercept, slope, and residual standard deviation measure; **why** they each need a prior; **how** past knowledge becomes numerical priors; **where** the posterior comes from; **what** Stan produces and how its quality is checked; and **how** to interpret predicted means, individual predictions, model checks, categorical predictors and interactions.
+
+| Part | Time guide | Main emphasis |
+|:--|:--|:--|
+| 1–3 | 55 min | Data, regression parameters, mathematical model |
+| 4–5 | 60 min | Prior elicitation and predictive checking |
+| 6–8 | 65 min | Posterior mathematics, Stan output and interpretation |
+| 9–12 | 60 min | Predictions, checking, regression extensions and exercises |
+
+## 1. Begin with a research question {#first}
+
+**Research question.** Is bicycle ridership related to how warm the day feels? The book's `bikes` dataset records the number of rides and the *feels-like temperature* in degrees Fahrenheit for **500 days**. Each dot in our graph represents one day. A predictor is an observed characteristic we use to explain an outcome. Here the predictor is temperature, and the response is rides.
+
+The goal is initially an **association**, not a causal claim. An increase in rides on warmer days does not prove that raising temperature would cause more rides. Weekends, season and other conditions may also affect demand.
+
+### 1.1 What does a regression line tell us?
+
+Start with an **illustrative** dataset generated to resemble a positive relationship. This is deliberately not a reproduction of the 500-day dataset. Change `noise_sd` and click **Run Code**.
+
+```{webr}
+#| label: w3-scatter
+set.seed(604301)
+x <- seq(45, 90, length.out = 70)
+noise_sd <- 800                 # Try 300 and 1600
+rides <- -2000 + 100*x + rnorm(length(x), sd = noise_sd)
+plot(x, rides, pch = 16, col = adjustcolor("steelblue4", .55),
+     xlab = "Feels-like temperature (degrees F)", ylab = "Daily rides",
+     main = "Dots = observed days; red line = mean relationship")
+abline(a = -2000, b = 100, col = "firebrick", lwd = 3)
+```
+
+**Interpret the picture.** The red line gives the average response expected at a chosen temperature. The vertical scatter represents day-to-day differences even at similar temperatures. Increasing `noise_sd` spreads the dots while leaving the underlying line unchanged. This is why the direction of a relationship and the precision of predictions are different questions.
+
+### 1.2 Three unknowns, three jobs
+
+A simple Normal regression has **three types of unknown parameters**.
+
+| Parameter | Meaning in this application | Units | Visual clue |
+|:--|:--|:--|:--|
+| $\beta_0$ | Mean rides at temperature 0°F, after extrapolating the line | rides | Where the line crosses the vertical axis |
+| $\beta_1$ | Change in **mean** rides for a 1°F increase | rides per °F | How steep the line is |
+| $\sigma$ | Typical residual variation around the mean line | rides | How scattered the dots are |
+
+The slope is not the change in *every* day's rides. If $\beta_1=100$, the **conditional mean** increases by 100 rides per 1°F. Individual observations can increase by more, less, or even decrease.
+
+### 1.3 An intuitive parameter experiment
+
+Change just one parameter per run. Observe the difference between **moving the line**, **tilting the line**, and **spreading the dots**.
+
+```{webr}
+#| label: w3-parameters
+set.seed(604302)
+temp <- seq(45, 90, length.out = 65)
+intercept_at_70 <- 5000           # Try 3500 or 6500
+slope <- 100                     # Try -40 or 180
+sigma <- 700                     # Try 150 or 1700
+mu <- intercept_at_70 + slope*(temp - 70)
+obs <- rnorm(length(temp), mean = mu, sd = sigma)
+plot(temp, obs, pch = 16, col = adjustcolor("steelblue", .6),
+     xlab = "Feels-like temperature (F)", ylab = "Daily rides",
+     main = "Intercept changes height; slope changes tilt; sigma changes scatter")
+lines(temp, mu, col = "firebrick", lwd = 3)
+abline(v = 70, lty = 3, col = "gray40")
+points(70, intercept_at_70, pch = 19, cex = 1.4, col = "firebrick")
+```
+
+::: {.callout-note}
+## Why did we use 70°F instead of 0°F?
+A mean at 0°F is not especially meaningful for Washington, D.C. The *centered intercept* $\beta_{0c}$ is the expected rides at a typical temperature of 70°F (or the sample mean, depending on centering). For our teaching pictures we use 70°F explicitly. The `rstanarm` fitted intercept is internally centered using the observed predictors, which need not average to exactly 70°F.
+:::
+
+## 2. From the picture to a probability model
+
+A regression line alone does not describe the spread around it. We need a probability distribution for the response. The book introduces a **Normal sampling model**:
+
+$$
+Y_i\mid\beta_0,\beta_1,\sigma,x_i \overset{ind}{\sim}
+N(\mu_i,\sigma^2),\qquad \mu_i=\beta_0+\beta_1x_i.
+$$
+
+Read it slowly. For a day with temperature $x_i$, the model assigns a **Normal distribution** to rides, centered at the line $\mu_i$, with standard deviation $\sigma$. Conditional independence means the days are treated as independent **given the model parameters and predictors**. That may be imperfect for daily time-series observations and should be examined.
+
+We can use the centered form $\mu_i=\beta_{0c}+\beta_1(x_i-70)$ to make the intercept easier to discuss. The ordinary intercept becomes $\beta_0=\beta_{0c}-70\beta_1$. This is an exact algebraic re-expression of the same line.
+
+### 2.1 Visualising the response at one temperature
+
+```{webr}
+#| label: w3-sampling
+mu <- 5000
+sigma <- 1250                     # Try 500 or 2000
+z <- seq(0, 10000, length.out = 500)
+plot(z, dnorm(z, mu, sigma), type = "l", lwd = 3, col = "navy",
+     xlab = "Rides on a day at this temperature", ylab = "Density",
+     main = "One temperature gives a distribution, not a fixed ride count")
+abline(v = mu, col = "firebrick", lty = 2, lwd = 2)
+```
+
+The peak is around the model's mean. The distribution is wider for larger $\sigma$. Notice that a Normal approximation can assign some probability to negative counts. For the book's large average ridership this may be a useful approximation, but it is still a modeling assumption, not a law of bicycle data.
+
+### 2.2 Why does the Normal likelihood have this shape?
+
+For a single Normal observation, the density is
+
+$$
+p(y_i\mid\boldsymbol\theta,x_i)=\frac{1}{\sqrt{2\pi}\sigma}
+\exp\!\left\{-\frac{[y_i-(\beta_0+\beta_1x_i)]^2}{2\sigma^2}\right\},
+\quad\boldsymbol\theta=(\beta_0,\beta_1,\sigma).
+$$
+
+Assuming conditional independence, multiply the densities for all days:
+
+$$
+L(\boldsymbol\theta;\mathbf y,\mathbf x)
+=(2\pi\sigma^2)^{-n/2}
+\exp\!\left\{-\frac{\sum_i(y_i-\beta_0-\beta_1x_i)^2}{2\sigma^2}\right\}.
+$$
+
+**Mathematical point.** For fixed $\sigma$, a line with smaller total squared residuals has greater likelihood. The likelihood evaluates parameter values against *observed data*. It is **not** a probability distribution over the parameters until it has been combined with a prior and normalized.
+
+## 3. What is a Bayesian regression parameter?
+
+In classical regression, $\beta_0$, $\beta_1$, and $\sigma$ are unknown fixed quantities. In the Bayesian model, we represent uncertainty about their values with probability distributions. The **parameters themselves describe the same physical features of the regression model**; the difference is how we express our uncertainty about them.
+
+The essential sequence is:
+
+::: {.callout-tip}
+**Before data:** prior distributions for intercept, slope and residual SD.
+
+**Data arrive:** the likelihood tells which parameter combinations explain them well.
+
+**After data:** the posterior redistributes our uncertainty, giving more support to parameter combinations compatible with both prior and data.
+:::
+
+This means there is no single “prior for the regression”. There is a **joint prior** over all regression parameters, often constructed from priors on each parameter. Dependence between priors is possible. The introductory book example takes them as independent before observing the data.
+
+## 4. Where do regression priors come from? {#priors}
+
+**We do not choose a prior only because it gives a good-looking posterior.** We begin with subject-matter information, earlier studies, expert judgment, plausible scales, and an explicit statement of uncertainty. A weakly informative prior is also a choice, not an absence of assumptions.
+
+The book's Chapter 9 elicitation suggests the following beliefs for its bike example:
+
+- On a typical-temperature day, around **5,000 rides**, perhaps roughly 3,000–7,000.
+- About **100 extra rides per 1°F**, perhaps roughly 20–180.
+- A typical day-to-day residual standard deviation near **1,250 rides**.
+
+These are **prior judgments stated in the book**, not estimates calculated from the 500 observations. They must be specified before relying on the dataset for updating.
+
+### 4.1 Prior for the centered intercept
+
+The book specifies
+
+$$
+\beta_{0c}\sim N(5000,1000^2).
+$$
+
+**Why 5,000?** It is the anticipated mean rides at a typical temperature. **Why 1,000?** In a Normal distribution, about 95% of mass lies within 1.96 standard deviations of the mean. Thus $5000\pm1.96(1000)$ gives approximately **3,040–6,960**. This formalizes the anticipated 3,000–7,000 range. It does **not** mean we observed 5,000 rides.
+
+### 4.2 Prior for the slope
+
+$$
+\beta_1\sim N(100,40^2).
+$$
+
+The prior mean is **100 rides per degree** and the SD is **40 rides per degree**. The approximate central 95% prior range is $100\pm1.96(40)$, or **21.6–178.4**. A small amount of prior probability still permits a negative slope. The book's stated possible range is therefore not a hard constraint.
+
+### 4.3 Prior for the residual standard deviation
+
+$$
+\sigma\sim\operatorname{Exponential}(0.0008).
+$$
+
+Why not a Normal distribution? A standard deviation must be positive. The exponential distribution has support on positive numbers. If $\sigma\sim\operatorname{Exponential}(\lambda)$, then
+
+$$ E(\sigma)=1/\lambda. $$
+
+To express a **prior mean of 1,250 rides**, solve $1/\lambda=1250$ to get $\lambda=0.0008$. **Be careful:** 1,250 is the *mean of the prior distribution of* $\sigma$, not a precise known standard deviation. This exponential prior is skewed, with substantial probability above 1,250.
+
+### 4.4 Three prior distributions on one page
+
+Change the scale parameters and compare the width of the distributions. These are the book's prior centers and scales, plotted by original base R code.
+
+```{webr}
+#| label: w3-three-priors
+intercept_sd <- 1000                # Try 300 or 2500
+slope_sd <- 40                      # Try 10 or 100
+sigma_rate <- 0.0008               # Try 0.0016
+op <- par(mfrow = c(1, 3), mar = c(4,4,3,1))
+a <- seq(0, 10000, length.out = 400)
+plot(a, dnorm(a, 5000, intercept_sd), type = "l", lwd = 3, col = "navy",
+     main = "Prior: mean at typical temp", xlab = "Centered intercept (rides)", ylab = "Density")
+b <- seq(-100, 300, length.out = 400)
+plot(b, dnorm(b, 100, slope_sd), type = "l", lwd = 3, col = "firebrick",
+     main = "Prior: slope", xlab = "Rides per degree F", ylab = "Density")
+c <- seq(0, 6000, length.out = 400)
+plot(c, dexp(c, rate = sigma_rate), type = "l", lwd = 3, col = "darkgreen",
+     main = "Prior: residual SD", xlab = "Sigma (rides)", ylab = "Density")
+par(op)
+```
+
+**What is the height of a density curve?** It is a *density*, not the probability of exactly one parameter value. Probability is calculated as **area under the curve between two values**. Every density curve above has total area one.
+
+### 4.5 Mathematical justification: how verbal judgments become prior scales
+
+For a symmetric Normal prior $\theta\sim N(m,s^2)$, approximately $\Pr(m-1.96s\leq\theta\leq m+1.96s)=0.95$. If a subject expert says “there is about a 95% chance that the mean at a typical temperature lies between 3,000 and 7,000”, use midpoint $m=(3000+7000)/2=5000$ and scale $s\approx(7000-3000)/(2\times1.96)=1020.4$. Rounding to 1000 gives the book's prior. The same reasoning yields $s\approx(180-20)/3.92=40.8$ for the slope.
+
+For $\sigma$, positivity and a specified expectation give a different family and parameter. **These are elicitation rules, not data-based estimates.** Always ask whether the assumed distribution shape is itself credible.
+
+## 5. Check priors by imagining the data they would generate
+
+A prior can look reasonable on a coefficient scale but still imply implausible outcomes. A **prior predictive check** samples parameters from the priors and then samples responses from the sampling model, **before conditioning on the observed dataset**.
+
+For our centered model, repeat:
+
+1. Draw $\beta_{0c}$, $\beta_1$, and $\sigma$ from their priors.
+2. Compute the mean line $\mu(x)=\beta_{0c}+\beta_1(x-70)$.
+3. Simulate potential rides around that line.
+4. Ask whether the generated datasets are scientifically plausible.
+
+### 5.1 Interactive prior predictive lines
+
+```{webr}
+#| label: w3-prior-predictive
+set.seed(604303)
+x <- seq(45, 90, length.out = 90)
+N <- 40
+b0 <- rnorm(N, 5000, 1000)
+b1 <- rnorm(N, 100, 40)
+plot(x, rep(5000, length(x)), type = "n", ylim = c(-6000, 18000),
+     xlab = "Feels-like temperature (F)", ylab = "Prior mean daily rides",
+     main = "Prior predictive: plausible mean lines")
+for (i in seq_len(N)) lines(x, b0[i] + b1[i]*(x - 70),
+                             col = adjustcolor("steelblue4", 0.25))
+abline(h = 0, col = "firebrick", lty = 2, lwd = 2)
+```
+
+Some lines may imply negative mean counts outside the typical temperature range. That is a warning about the range of the Normal approximation, not proof that the prior is unusable in the observed range. We should check more than only the parameter density curves.
+
+### 5.2 Simulate complete possible rides, not just lines
+
+```{webr}
+#| label: w3-prior-data
+set.seed(604304)
+x <- seq(45, 90, length.out = 70)
+plot(x, rep(5000, length(x)), type = "n", ylim = c(-8000, 20000),
+     xlab = "Temperature (F)", ylab = "Possible daily rides",
+     main = "Five possible datasets before observing the real data")
+for (j in 1:5) {
+  b0 <- rnorm(1, 5000, 1000)
+  b1 <- rnorm(1, 100, 40)
+  sig <- rexp(1, rate = 0.0008)
+  y <- rnorm(length(x), b0 + b1*(x-70), sig)
+  points(x, y, pch = 16, cex = .55,
+         col = adjustcolor(c("navy","firebrick","darkgreen","purple","orange")[j], .40))
+}
+abline(h = 0, lty = 2)
+```
+
+**Interpretation.** This checks the implications of all priors **jointly**. If a plausible range of actual temperatures produces many impossible or absurd counts, reconsider the priors, the Normal likelihood, or both. Choosing priors only after seeing the observed fitted results would hide that problem.
+
+## 6. How exactly does the posterior arise? {#posterior}
+
+The Bayesian updating equation is
+
+$$
+\underbrace{\pi(\boldsymbol\theta\mid\mathbf y,\mathbf x)}_{\text{posterior}}
+=\frac{\underbrace{L(\boldsymbol\theta;\mathbf y,\mathbf x)}_{\text{likelihood}}
+\underbrace{\pi(\boldsymbol\theta)}_{\text{prior}}}
+{\underbrace{\int L(\mathbf t;\mathbf y,\mathbf x)\pi(\mathbf t)\,d\mathbf t}_{\text{normalizing constant}}},
+\quad\boldsymbol\theta=(\beta_0,\beta_1,\sigma).
+$$
+
+The denominator ensures that the posterior integrates to one. It requires an integral over the two coefficients and the positive standard deviation. For the nonconjugate joint model used in the book, we generally cannot express all needed marginal and predictive distributions as simple elementary formulas. **Stan approximates them by simulation.**
+
+### 6.1 Prove a tractable special case first
+
+To understand the mathematics without hiding the result behind software, consider **known $\sigma$** and a Normal prior for the coefficient vector $\boldsymbol\beta=(\beta_0,\beta_1)^\mathsf T$:
+
+$$
+\mathbf y\mid\boldsymbol\beta\sim N_n(X\boldsymbol\beta,\sigma^2 I),\qquad
+\boldsymbol\beta\sim N_2(m_0,V_0).
+$$
+
+The $n\times2$ **design matrix** $X$ has one column of ones and one column of predictor values (centered values can be used). $m_0$ is a two-dimensional prior mean vector. $V_0$ is a prior covariance matrix, describing uncertainty and any initial correlation between intercept and slope.
+
+Ignore constants that do not involve $\boldsymbol\beta$. The log posterior is
+
+$$
+\begin{aligned}
+\log\pi(\boldsymbol\beta\mid\mathbf y)
+&= -\frac{1}{2\sigma^2}(\mathbf y-X\boldsymbol\beta)^\mathsf T
+(\mathbf y-X\boldsymbol\beta) \\
+&\quad-\frac12(\boldsymbol\beta-m_0)^\mathsf TV_0^{-1}(\boldsymbol\beta-m_0)+C.
+\end{aligned}
+$$
+
+Expand both quadratic terms and gather the pieces involving $\boldsymbol\beta$:
+
+$$
+\log\pi(\boldsymbol\beta\mid\mathbf y)
+=-\frac12\boldsymbol\beta^\mathsf T
+\left(V_0^{-1}+\frac{X^\mathsf TX}{\sigma^2}\right)\boldsymbol\beta
++\boldsymbol\beta^\mathsf T\left(V_0^{-1}m_0+\frac{X^\mathsf T\mathbf y}{\sigma^2}\right)+C'.
+$$
+
+Define posterior precision and mean by
+
+$$
+\boxed{V_n=\left(V_0^{-1}+X^\mathsf TX/\sigma^2\right)^{-1}},\qquad
+\boxed{m_n=V_n\left(V_0^{-1}m_0+X^\mathsf T\mathbf y/\sigma^2\right)}.
+$$
+
+Completing the square gives
+
+$$
+-\frac12(\boldsymbol\beta-m_n)^\mathsf TV_n^{-1}(\boldsymbol\beta-m_n)+C'',
+$$
+
+which is the exponent of a multivariate Normal density. Therefore,
+
+$$\boxed{\boldsymbol\beta\mid\mathbf y\sim N_2(m_n,V_n)}.$$
+
+**What have we proved?** With Normal errors of **known** $\sigma$ and Normal coefficient priors, the posterior is exactly Normal. The posterior precision equals prior precision plus data precision. This is a rigorous demonstration of Bayesian updating, not a claim that the unknown-$\sigma$ Stan model has the same closed-form posterior.
+
+### 6.2 Watch posterior learning in the browser
+
+For this exercise we use a small **constructed** dataset inspired by the bike context. We temporarily assume $\sigma=800$ known. The red curve is a marginal prior for the slope; the blue curve is its exact marginal posterior.
+
+```{webr}
+#| label: w3-exact-update
+set.seed(604305)
+x <- seq(48, 88, length.out = 25)
+y <- 5000 + 105*(x-70) + rnorm(length(x), sd = 800)
+sigma <- 800                 # Known ONLY for this illustration
+X <- cbind(1, x - 70)
+m0 <- c(5000, 100)
+V0 <- diag(c(1000^2, 40^2))
+Vn <- solve(solve(V0) + crossprod(X)/sigma^2)
+mn <- Vn %*% (solve(V0)%*%m0 + crossprod(X,y)/sigma^2)
+b <- seq(-10, 220, length.out = 400)
+plot(b, dnorm(b, 100, 40), type = "l", lwd = 3,
+     col = "firebrick", xlab = "Slope (rides per degree)",
+     ylab = "Density", main = "Before data (red) and after data (blue)")
+lines(b, dnorm(b, mn[2], sqrt(Vn[2,2])), lwd = 3, col = "navy")
+legend("topright", c("Prior", "Posterior"),
+       lwd = 3, col = c("firebrick", "navy"), bty = "n")
+print(c(prior_mean=100, posterior_mean=mn[2],
+        posterior_sd=sqrt(Vn[2,2])))
+```
+
+The result depends on our **illustrative observations**, the prior, the fixed $\sigma$, and the sample size. It is not the book's full Stan output.
+
+## 7. Why Stan, and what does it actually return? {#stan}
+
+**Stan is an engine for drawing approximate samples from a posterior distribution.** `rstanarm::stan_glm()` constructs a Stan model for familiar R regression formulas. It uses Hamiltonian Monte Carlo (HMC), with the No-U-Turn Sampler (NUTS), to explore the posterior. The core output is *not* a single estimated regression equation. It is a large collection of **joint parameter draws**.
+
+For draw $s$, Stan provides one plausible triplet
+
+$$ (\beta_0^{(s)},\beta_1^{(s)},\sigma^{(s)}). $$
+
+These values should be kept **together** when calculating fitted means or predictions, because posterior parameters may be correlated. For instance, the fitted mean at 75°F in draw $s$ is $\mu_{75}^{(s)}=\beta_0^{(s)}+75\beta_1^{(s)}$ using the raw intercept parameterization.
+
+### 7.1 Actual book-model RStudio code
+
+The following is a runnable **desktop R** adaptation of the book's Chapter 9 specification. It uses `bayesrules` to obtain the data and `rstanarm` for posterior sampling. Its prior settings follow the book. The 4-chain, 2,000-iteration default here is shorter than the book's 10,000 iterations per chain for classroom efficiency, so Monte Carlo summaries will not match the book exactly.
+
+```{.r .code-copy}
+# RStudio, not browser webR
+# install.packages(c("bayesrules", "rstanarm", "bayesplot"))
+library(bayesrules)
+library(rstanarm)
+library(bayesplot)
+data("bikes", package = "bayesrules")
+
+str(bikes)
+plot(rides ~ temp_feel, data = bikes, pch = 16, cex = 0.5)
+
+fit_bikes <- stan_glm(
+  rides ~ temp_feel,
+  data = bikes,
+  family = gaussian(),
+  prior_intercept = normal(5000, 1000),
+  prior = normal(100, 40),
+  prior_aux = exponential(0.0008),
+  chains = 4, iter = 2000, seed = 604, refresh = 0
+)
+
+print(fit_bikes, digits = 2)
+posterior_interval(fit_bikes, prob = 0.95)
+plot(fit_bikes, plotfun = "trace")
+pp_check(fit_bikes, nreps = 30)
+```
+
+**Note about intercepts:** `rstanarm` applies its `prior_intercept` prior to an internally centered intercept. The reported intercept in the fitted model generally uses the original predictor coding and is not numerically the same as the centered-intercept prior mean. Also, the `autoscale` behavior should be checked if you change package versions or prior specification. Always inspect `prior_summary(fit_bikes)` to see the priors actually used.
+
+### 7.2 What does each output mean?
+
+| Stan / rstanarm output | What students should understand |
+|:--|:--|
+| Posterior draws of intercept | Plausible values of expected rides at the predictor origin. Be careful about extrapolation. |
+| Posterior draws of `temp_feel` | Plausible changes in **average rides** for a 1°F increase. |
+| Posterior draws of `sigma` | Plausible amounts of residual ride variability around the fitted mean. |
+| Posterior median / mean | A convenient one-number summary, not the entire result. |
+| 95% credible interval | Contains 95% posterior probability for a parameter conditional on the model and data. |
+| $\Pr(\beta_1>0\mid\mathrm{data})$ | Posterior probability that the temperature slope is positive, not a causal probability. |
+| $\widehat R$ | Compares the behavior of multiple chains. Values near 1 are desirable but do not alone guarantee accuracy. |
+| ESS | Effective sample size, accounting for autocorrelation of MCMC draws. Higher is usually more informative. |
+| Divergent transitions | Warnings that HMC may not have explored some regions reliably. Zero is preferable. |
+| Trace plots | Show draws in order, helping identify poor mixing and trends. |
+
+### 7.3 Extract slope draws and interpret them in everyday language
+
+```{.r .code-copy}
+# RStudio after fitting fit_bikes
+post <- as.matrix(fit_bikes)
+head(post[, c("(Intercept)", "temp_feel", "sigma")])
+
+slope <- post[, "temp_feel"]
+mean(slope)
+quantile(slope, c(0.025, 0.5, 0.975))
+mean(slope > 0)                     # Pr(slope > 0 | data, model)
+hist(slope, breaks = 35, probability = TRUE,
+     main = "Posterior temperature slope", xlab = "Rides per degree F")
+
+prior_summary(fit_bikes)
+rhat(fit_bikes)
+neff_ratio(fit_bikes)
+```
+
+The **correct substantive interpretation** of the slope might be: “Given our sampling model, priors and observed data, the posterior assigns most of its probability to an increase in mean rides as temperature rises.” To report a numerical interval or probability, you must run the model and use its actual draws. We do not invent Stan results in these notes.
+
+### 7.4 Visual model of what four MCMC chains look like
+
+This browser illustration displays **independent simulated values**, *not actual HMC chains*. It shows how four well-behaved chains might overlap. The actual diagnostic test is the RStudio trace plot above.
+
+```{webr}
+#| label: w3-chain-illustration
+set.seed(604306)
+plot(1:200, rnorm(200, 100, 8), type = "n", ylim = c(65, 135),
+     xlab = "Retained draw number", ylab = "Illustrative slope draw",
+     main = "Four overlapping chains: schematic, not a Stan diagnostic")
+cols <- c("navy", "firebrick", "darkgreen", "purple")
+for (j in 1:4) lines(1:200, rnorm(200, 100, 8), col = adjustcolor(cols[j], .55))
+legend("topright", paste("Chain", 1:4), col = cols, lwd = 2, bty = "n")
+```
+
+**Not every visually noisy trace is a good sample.** Inspect convergence, autocorrelation, ESS, $\widehat R$ and HMC warnings together. A well-sampled *wrong model* remains wrong, so computational diagnostics and model checking are separate tasks.
+
+## 8. Posterior lines and parameter uncertainty
+
+A single line from posterior mean coefficients hides uncertainty. We can instead draw many lines, one from each posterior sample. Tight lines mean the estimated **mean relationship** is relatively certain across the predictor range. Their width may change across $x$ because intercept and slope uncertainty combine.
+
+### 8.1 Browser demonstration from the exact known-variance model
+
+```{webr}
+#| label: w3-posterior-lines
+set.seed(604307)
+x <- seq(48,88,length.out=30)
+y <- 5000 + 105*(x-70) + rnorm(length(x), sd=800)
+X <- cbind(1,x-70); sigma <- 800
+m0 <- c(5000,100); V0 <- diag(c(1000^2,40^2))
+Vn <- solve(solve(V0)+crossprod(X)/sigma^2)
+mn <- as.vector(Vn%*%(solve(V0)%*%m0+crossprod(X,y)/sigma^2))
+S <- 60
+Z <- matrix(rnorm(S*2),nrow=S)
+B <- sweep(Z%*%chol(Vn),2,mn,"+")
+g <- seq(45,90,length.out=100)
+plot(x,y,pch=16,col=adjustcolor("steelblue4",.55),
+     xlim=range(g),xlab="Temperature (F)",ylab="Rides",
+     main="Posterior uncertainty: many plausible mean lines")
+for (s in 1:S) lines(g,B[s,1]+B[s,2]*(g-70),
+                      col=adjustcolor("firebrick",.13))
+lines(g,mn[1]+mn[2]*(g-70),lwd=3,col="navy")
+```
+
+**Mathematical point.** For a fixed new predictor vector $x_*=(1,x_*-70)^\mathsf T$, the conditional mean is $\mu_*=x_*^\mathsf T\boldsymbol\beta$. In the known-$\sigma$ Normal model,
+
+$$
+\mu_*\mid\mathbf y\sim N(x_*^\mathsf Tm_n,\;x_*^\mathsf TV_nx_*).
+$$
+
+This follows because a linear transformation of a multivariate Normal vector is Normal. The posterior variance $x_*^\mathsf TV_nx_*$ determines the width of the credible band for the mean.
+
+## 9. Two types of predictions, two different questions {#prediction}
+
+**Question A:** What is the **average number of rides** expected on a 75°F day? This uses posterior uncertainty in the regression mean.
+
+**Question B:** How many rides might occur on **one new 75°F day**? This also includes weather, behavior and other unmeasured variability around the mean. Hence the predictive distribution is generally wider.
+
+In each Stan draw $s$, calculate $\mu_*^{(s)}=\beta_0^{(s)}+\beta_1^{(s)}x_*$. To draw a new outcome, sample $Y_*^{(s)}\sim N(\mu_*^{(s)},(\sigma^{(s)})^2)$.
+
+### 9.1 The law of total variance proves why prediction is wider
+
+The posterior predictive variance decomposes as
+
+$$
+\begin{aligned}
+\operatorname{Var}(Y_*\mid\mathbf y)
+&=\operatorname E\!\left[\operatorname{Var}(Y_*\mid\boldsymbol\theta,\mathbf y)\mid\mathbf y\right]
++\operatorname{Var}\!\left[\operatorname E(Y_*\mid\boldsymbol\theta,\mathbf y)\mid\mathbf y\right]\\
+&=\operatorname E(\sigma^2\mid\mathbf y)+\operatorname{Var}(\mu_*\mid\mathbf y).
+\end{aligned}
+$$
+
+Both terms are nonnegative. The first term is residual variability and the second is parameter uncertainty. In the exact known-$\sigma$ model, $Y_*\mid\mathbf y\sim N(x_*^\mathsf Tm_n,\sigma^2+x_*^\mathsf TV_nx_*)$.
+
+### 9.2 Two bands on the same graph
+
+```{webr}
+#| label: w3-two-bands
+set.seed(604308)
+x <- seq(48,88,length.out=35)
+y <- 5000 + 105*(x-70) + rnorm(length(x),sd=800)
+X <- cbind(1,x-70); sigma <- 800
+m0 <- c(5000,100); V0 <- diag(c(1000^2,40^2))
+Vn <- solve(solve(V0)+crossprod(X)/sigma^2)
+mn <- as.vector(Vn%*%(solve(V0)%*%m0+crossprod(X,y)/sigma^2))
+g <- seq(45,90,length.out=160)
+Xg <- cbind(1,g-70)
+mu <- as.vector(Xg%*%mn)
+se_mean <- sqrt(rowSums((Xg%*%Vn)*Xg))
+se_future <- sqrt(se_mean^2+sigma^2)
+plot(x,y,pch=16,col=adjustcolor("steelblue4",.45),
+     xlim=range(g),ylim=range(c(y,mu+2*se_future,mu-2*se_future)),
+     xlab="Temperature (F)",ylab="Rides",
+     main="Narrow = average; wide = a future day")
+polygon(c(g,rev(g)),c(mu-1.96*se_future,rev(mu+1.96*se_future)),
+        col=adjustcolor("goldenrod2",.25),border=NA)
+polygon(c(g,rev(g)),c(mu-1.96*se_mean,rev(mu+1.96*se_mean)),
+        col=adjustcolor("steelblue",.40),border=NA)
+lines(g,mu,col="navy",lwd=3)
+legend("topleft",c("Mean credible band","Predictive band"),
+       fill=c(adjustcolor("steelblue",.40),adjustcolor("goldenrod2",.25)),bty="n")
+```
+
+The two bands shown are **exact Bayesian Normal intervals conditional on our constructed data, chosen priors and known $\sigma$**, not classical confidence bands and not outputs from the book's fitted Stan model.
+
+### 9.3 Do the same using the real Stan fit in RStudio
+
+```{.r .code-copy}
+new_days <- data.frame(temp_feel = c(55, 65, 75, 85))
+mean_draws <- posterior_linpred(fit_bikes, newdata = new_days, transform = TRUE)
+future_draws <- posterior_predict(fit_bikes, newdata = new_days)
+
+apply(mean_draws, 2, quantile, probs = c(.025,.5,.975))
+apply(future_draws, 2, quantile, probs = c(.025,.5,.975))
+
+# Check numeric scales and whether Normal predictions below zero are plausible
+mean(future_draws[,3] < 0)
+```
+
+Remember that this model is **association-based**. Predictions at temperatures outside the observed range are extrapolations and require particular caution.
+
+## 10. Checking the model, not just the sampler {#checks}
+
+**MCMC diagnostics** ask whether Stan explored the posterior adequately. **Posterior predictive checks** ask whether the fitted model can generate data that resemble what we observed. Passing the first check does not guarantee passing the second.
+
+### 10.1 Posterior predictive checking in the book
+
+The book finds that the bike model captures much of the overall location and spread of ride counts, but simulated distributions do not perfectly reproduce the shape of the observed distribution. That is useful information: the Normal one-predictor model is a starting point, not a complete explanation of daily ridership.
+
+```{.r .code-copy}
+# RStudio after fitting
+pp_check(fit_bikes, nreps = 50)
+# Read this plot: Does the dark observed curve look typical of the
+# lighter simulated curves? Where does it differ in shape or spread?
+```
+
+### 10.2 What is being simulated mathematically?
+
+For posterior draw $\boldsymbol\theta^{(s)}$, simulate one replicated value at each observed predictor $x_i$:
+
+$$
+y_i^{rep,(s)}\sim N(\beta_0^{(s)}+\beta_1^{(s)}x_i,(\sigma^{(s)})^2).
+$$
+
+Do this repeatedly. The density or scatter of the replicated data should look broadly like the observed data **if the model represents important features adequately**. Disagreement points to a possible model limitation, not automatically a software bug.
+
+### 10.3 Visual demonstration: how a model can miss two groups
+
+```{webr}
+#| label: w3-check-two-groups
+set.seed(604309)
+observed <- c(rnorm(100,2500,450), rnorm(100,5400,450))
+simulated <- rnorm(200,mean(observed),sd=sd(observed))
+hist(observed,breaks=30,probability=TRUE,
+     col=adjustcolor("steelblue",.4),border="white",
+     xlab="Daily rides",main="A single Normal shape may miss two clusters")
+lines(density(simulated),col="firebrick",lwd=3)
+legend("topright",c("Observed histogram","Single-Normal simulation"),
+       fill=c(adjustcolor("steelblue",.4),"firebrick"),bty="n")
+```
+
+This is a **constructed illustration**, not a plot of the book's 500-day dataset. The lesson: having the correct average and standard deviation can still hide a missing pattern. Think about whether a variable such as weekend status, membership type, season or another predictor might explain subgroups.
+
+### 10.4 Prediction accuracy and validation
+
+A posterior predictive distribution is not automatically accurate. We can quantify errors, interval coverage, and out-of-sample performance. The book's `bayesrules` package includes helpers such as `prediction_summary()` and `prediction_summary_cv()`. Cross-validation repeatedly holds out data, fits the model on the remaining observations, and evaluates predictions for the held-out observations. It is computationally expensive with Stan but more informative for new-data performance than only assessing the fitted observations.
+
+```{.r .code-copy}
+library(bayesrules)
+prediction_summary(fit_bikes, data = bikes)
+# Cross-validation can refit models and take substantial time.
+# Consult ?prediction_summary_cv for fold and runtime settings.
+# prediction_summary_cv(fit_bikes, data = bikes, k = 5)
+```
+
+## 11. Chapter 11: more realistic regression structures
+
+### 11.1 A categorical predictor changes the intercept
+
+A **categorical predictor** labels groups rather than measuring a continuous amount. Suppose $W=0$ for weekdays and $W=1$ for weekends. A no-interaction model is
+
+$$\mu=\beta_0+\beta_1x+\beta_2W.$$
+
+For weekdays, $\mu=\beta_0+\beta_1x$. For weekends, $\mu=(\beta_0+\beta_2)+\beta_1x$. Thus $\beta_2$ is the **difference between group intercepts**, with the same slope in both groups.
+
+```{webr}
+#| label: w3-parallel
+x <- seq(45,90,length.out=100)
+plot(x, 5000+100*(x-70),type="n",ylim=c(1000,9000),
+     xlab="Temperature (F)",ylab="Expected rides",
+     main="Category effect: same slope, different height")
+lines(x,5000+100*(x-70),col="navy",lwd=3)
+lines(x,6200+100*(x-70),col="firebrick",lwd=3)
+legend("topleft",c("Weekday","Weekend"),col=c("navy","firebrick"),lwd=3,bty="n")
+```
+
+### 11.2 Add another quantitative predictor
+
+For temperature $x_1$ and humidity $x_2$:
+
+$$\mu=\beta_0+\beta_1x_1+\beta_2x_2.$$
+
+Now $\beta_1$ is the change in mean rides for one additional degree **holding humidity fixed**. It need not equal the coefficient from a one-predictor model. A multiple regression coefficient is a **conditional association**, not automatically a causal effect.
+
+**Prior choice gets harder with multiple predictors.** Intercept, slope and interaction scales depend on coding, centering and measurement units. Prior predictive simulation remains useful. Strongly correlated predictors may make the separate slopes difficult to identify.
+
+### 11.3 Interaction: the slope itself changes by group
+
+The book discusses interactions using weather and location. With group indicator $W$, an interaction model is
+
+$$\mu=\beta_0+\beta_1x+\beta_2W+\beta_3xW.$$
+
+If $W=0$, the slope is $\beta_1$. If $W=1$, the slope becomes $\beta_1+\beta_3$. Therefore **$\beta_3$ is the difference between the two slopes**. An interaction is not merely two groups having different averages. It describes different relationships with $x$.
+
+```{webr}
+#| label: w3-interaction
+x <- seq(45,90,length.out=100)
+weekend_extra_slope <- 60      # Try 0 to remove interaction
+base <- 5000+80*(x-70)
+other <- 5700+(80+weekend_extra_slope)*(x-70)
+plot(x,base,type="l",ylim=range(c(base,other)),lwd=3,col="navy",
+     xlab="Temperature (F)",ylab="Expected rides",
+     main="Interaction: group lines are not parallel")
+lines(x,other,lwd=3,col="firebrick")
+legend("topleft",c("Weekday","Weekend"),col=c("navy","firebrick"),lwd=3,bty="n")
+```
+
+### 11.4 Fit an extended model in desktop R
+
+Chapter 11 studies multiple-variable relationships and interactions with the `bike_users` and weather examples. The `bike_users` dataset includes casual and registered riders and offers a natural way to illustrate categorical predictors.
+
+```{.r .code-copy}
+library(bayesrules)
+library(rstanarm)
+data("bike_users", package = "bayesrules")
+str(bike_users)       # Inspect actual names and factor levels first
+
+# One possible extension using the book's case-study structure:
+# Inspect str(bike_users) before running this model.
+fit_user <- stan_glm(
+  rides ~ temp_actual * weekend + user,
+  data = bike_users, family = gaussian(),
+  chains = 4, iter = 2000, seed = 604, refresh = 0
+)
+print(fit_user)
+posterior_interval(fit_user)
+pp_check(fit_user)
+```
+
+The code above is an **illustrative extension**, not an exact reproduction of a particular model result from Chapter 11. It should be run after checking the data's coding and whether the proposed response and predictors suit your research question. For a book-matching interaction, see Chapter 11's weather and location analysis.
+
+## 12. Exercises: explain first, compute second
+
+### Exercise 1: Parameter identification
+On a scatterplot of rides versus temperature, explain what changing each of $\beta_{0c}$, $\beta_1$, and $\sigma$ does. Why is a centered intercept often easier to interpret than the intercept at 0°F?
+
+### Exercise 2: Elicit a prior
+A transportation expert says that mean ridership at a typical temperature is 6,000 and gives a central 95% plausible range of 4,000–8,000. Propose a Normal prior for the centered intercept. Show how you obtained its standard deviation.
+
+### Exercise 3: Prior predictive criticism
+In the prior-predictive graph, explain how a model can imply negative ride counts. Suggest two defensible responses to this problem.
+
+### Exercise 4: Posterior derivation
+From the Normal likelihood and the $N_2(m_0,V_0)$ prior with known $\sigma$, prove the formula for posterior precision $V_n^{-1}$ and explain its statistical interpretation.
+
+### Exercise 5: Stan interpretation
+Suppose actual Stan output for a slope has a 95% credible interval that lies entirely above zero. State what this implies and what it does **not** establish. Why are $\widehat R$, ESS and divergence warnings still needed?
+
+### Exercise 6: Future prediction
+Explain why an interval for rides on **one new day** should be wider than a credible interval for the **mean on all days** at the same temperature. Use the variance decomposition in Section 9.
+
+### Exercise 7: Interactions
+Show algebraically that the slopes in a $W=0/1$ interaction model are $\beta_1$ and $\beta_1+\beta_3$. What would $\beta_3=0$ mean?
+
+### Exercise 8: Applied RStudio task
+Fit the book's bike model, show `prior_summary()`, a trace plot, posterior intervals and `pp_check()`. Explain the slope in units, describe the sampler diagnostics, and identify one pattern that the one-predictor model might miss.
+
+## 13. Glossary of technical terms
+
+| Term | Meaning in these notes |
+|:--|:--|
+| Parameter | An unknown numerical feature of the data-generating model |
+| Intercept | Model mean at a predictor reference value |
+| Centering | Re-expressing a predictor relative to a useful reference, such as its mean |
+| Slope | Change in conditional mean per one-unit change in predictor |
+| Residual SD | Typical scatter of observations around the conditional mean |
+| Sampling model | Probability distribution assumed for the observed outcome given parameters |
+| Likelihood | Observed-data density considered as a function of unknown parameters |
+| Prior | Probability distribution expressing parameter uncertainty before data updating |
+| Joint prior | Distribution for several model parameters together |
+| Prior predictive | Distribution of possible data before conditioning on the observed responses |
+| Posterior | Updated joint distribution of parameters given data and assumptions |
+| Conjugate model | Prior and likelihood combination with a familiar posterior family |
+| Precision | Inverse of variance or covariance, measuring information on an inverse scale |
+| Posterior draws | Simulated parameter values approximating the posterior |
+| Stan | A probabilistic programming and MCMC computation system |
+| HMC / NUTS | Stan sampling algorithms that use posterior geometry to explore efficiently |
+| Chain | One sequence of MCMC parameter draws |
+| Warmup | Initial sampling stage used for adaptation, normally discarded from inference |
+| $\widehat R$ | A diagnostic comparing multiple chains |
+| ESS | Effective sample size after allowing for dependence of MCMC draws |
+| Divergence | HMC warning of potentially unreliable posterior exploration |
+| Credible interval | Range containing specified posterior probability for a parameter or mean |
+| Posterior predictive | Distribution of a future response integrating parameter uncertainty and new observation variation |
+| Posterior predictive check | Comparison of observed patterns with patterns simulated from the fitted model |
+| Interaction | Dependence of one predictor's association on the level of another predictor |
+| Extrapolation | Predicting outside the range of predictor values used in fitting |
+
+## References and software
+
+**Required reading:** Johnson, A. A., Ott, M. Q., and Dogucu, M. *Bayes Rules! An Introduction to Applied Bayesian Modeling*, [Ch. 9](https://www.bayesrulesbook.com/chapter-9.html), [Ch. 10](https://www.bayesrulesbook.com/chapter-10.html), and [Ch. 11](https://www.bayesrulesbook.com/chapter-11.html).
+
+**R packages:** [`bayesrules`](https://cran.r-project.org/package=bayesrules) supplies the teaching datasets and supporting functions; [`rstanarm`](https://mc-stan.org/rstanarm/) fits Stan-based Bayesian regression models; `bayesplot` supplies visual posterior and model-checking tools. Interactive cells on this page use **base R inside Quarto Live/webR**, avoiding an unverified promise that Stan can run on GitHub Pages.

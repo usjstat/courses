@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Department of Statistics, University of Sri Jayewardenepura">
+<meta name="dcterms.date" content="2026-12-05">
+
+<title>DSA 604 | Week 3: Bayesian Regression</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="week3_files/libs/clipboard/clipboard.min.js"></script>
+<script src="week3_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="week3_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="week3_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="week3_files/libs/quarto-html/popper.min.js"></script>
+<script src="week3_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="week3_files/libs/quarto-html/anchor.min.js"></script>
+<link href="week3_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="week3_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="week3_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="week3_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="week3_files/libs/bootstrap/bootstrap-0b0500b9fe27f402f13627029f18617b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="week3_files/libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="week3_files/libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<style>html{ scroll-behavior: smooth; }</style>
+<script type="module" src="week3_files/libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="week3_files/libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="week-notes quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#reading-case-study-and-learning-targets" id="toc-reading-case-study-and-learning-targets" class="nav-link active" data-scroll-target="#reading-case-study-and-learning-targets">Reading, case study, and learning targets</a></li>
+  <li><a href="#first" id="toc-first" class="nav-link" data-scroll-target="#first">1. Begin with a research question</a></li>
+  <li><a href="#from-the-picture-to-a-probability-model" id="toc-from-the-picture-to-a-probability-model" class="nav-link" data-scroll-target="#from-the-picture-to-a-probability-model">2. From the picture to a probability model</a></li>
+  <li><a href="#what-is-a-bayesian-regression-parameter" id="toc-what-is-a-bayesian-regression-parameter" class="nav-link" data-scroll-target="#what-is-a-bayesian-regression-parameter">3. What is a Bayesian regression parameter?</a></li>
+  <li><a href="#priors" id="toc-priors" class="nav-link" data-scroll-target="#priors">4. Where do regression priors come from?</a></li>
+  <li><a href="#check-priors-by-imagining-the-data-they-would-generate" id="toc-check-priors-by-imagining-the-data-they-would-generate" class="nav-link" data-scroll-target="#check-priors-by-imagining-the-data-they-would-generate">5. Check priors by imagining the data they would generate</a></li>
+  <li><a href="#posterior" id="toc-posterior" class="nav-link" data-scroll-target="#posterior">6. How exactly does the posterior arise?</a></li>
+  <li><a href="#stan" id="toc-stan" class="nav-link" data-scroll-target="#stan">7. Why Stan, and what does it actually return?</a></li>
+  <li><a href="#posterior-lines-and-parameter-uncertainty" id="toc-posterior-lines-and-parameter-uncertainty" class="nav-link" data-scroll-target="#posterior-lines-and-parameter-uncertainty">8. Posterior lines and parameter uncertainty</a></li>
+  <li><a href="#prediction" id="toc-prediction" class="nav-link" data-scroll-target="#prediction">9. Two types of predictions, two different questions</a></li>
+  <li><a href="#checks" id="toc-checks" class="nav-link" data-scroll-target="#checks">10. Checking the model, not just the sampler</a></li>
+  <li><a href="#chapter-11-more-realistic-regression-structures" id="toc-chapter-11-more-realistic-regression-structures" class="nav-link" data-scroll-target="#chapter-11-more-realistic-regression-structures">11. Chapter 11: more realistic regression structures</a></li>
+  <li><a href="#exercises-explain-first-compute-second" id="toc-exercises-explain-first-compute-second" class="nav-link" data-scroll-target="#exercises-explain-first-compute-second">12. Exercises: explain first, compute second</a></li>
+  <li><a href="#glossary-of-technical-terms" id="toc-glossary-of-technical-terms" class="nav-link" data-scroll-target="#glossary-of-technical-terms">13. Glossary of technical terms</a></li>
+  <li><a href="#references-and-software" id="toc-references-and-software" class="nav-link" data-scroll-target="#references-and-software">References and software</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">DSA 604 | Week 3: Bayesian Regression</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Department of Statistics, University of Sri Jayewardenepura </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">5 December 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="hero">
+<div class="hero-inner">
+<p><span class="eyebrow">DSA 604 · Bayesian Computation · Week 03 · Session 05</span></p>
+<section id="bayesian-regression-explained-through-pictures" class="level1">
+<h1>Bayesian regression, explained through pictures</h1>
+<p><strong>Bayes Rules! Chapters 9–11</strong> · Understand the regression parameters, choose defensible priors, derive a posterior, interpret Stan, check predictions, and extend the model.</p>
+<div class="hero-actions">
+<p><a href="../index.html" class="btn btn-secondary">Course homepage</a> <a href="#first" class="btn btn-primary">Start learning</a></p>
+</div>
+</section>
+</div>
+</div>
+<div class="course-facts">
+<div class="fact-card">
+<p>Class <strong>Week 03 · Lecture</strong></p>
+</div>
+<div class="fact-card">
+<p>Date <strong>5 December 2026</strong></p>
+</div>
+<div class="fact-card">
+<p>Duration <strong>4 hours</strong></p>
+</div>
+<div class="fact-card">
+<p>Primary text <strong>Bayes Rules! 9–11</strong></p>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>How to use these notes
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For every major idea, follow this pattern: <strong>question → picture → explanation → mathematical justification → R interpretation</strong>. Run the blue browser R cells by clicking <strong>Run Code</strong>; change one parameter at a time. The Stan code is displayed separately because it requires desktop R and a compiled Stan toolchain. Nothing in the browser exercises is represented as an actual Stan fit.</p>
+</div>
+</div>
+<div class="version-note">
+<p><strong>Student edition.</strong> The explanations and demonstrations are complete. End-of-section exercises are left for you to solve. The lecturer edition includes worked solutions and teaching suggestions.</p>
+</div>
+<section id="reading-case-study-and-learning-targets" class="level2">
+<h2 class="anchored" data-anchor-id="reading-case-study-and-learning-targets">Reading, case study, and learning targets</h2>
+<p>The principal source is Johnson, Ott and Dogucu, <a href="https://www.bayesrulesbook.com/"><em>Bayes Rules!</em></a>: <a href="https://www.bayesrulesbook.com/chapter-9.html">Chapter 9, Simple Normal Regression</a>; <a href="https://www.bayesrulesbook.com/chapter-10.html">Chapter 10, Evaluating Regression Models</a>; and <a href="https://www.bayesrulesbook.com/chapter-11.html">Chapter 11, Extending the Normal Regression Model</a>. We use the book’s <strong>Capital Bikeshare example</strong> and its documented prior elicitation. The plots and additional explanations here are newly written teaching materials. Browser demonstrations use either the book’s stated prior values or clearly labelled illustrative data. The full 500-day data are accessed using <code>bayesrules::bikes</code> in RStudio.</p>
+<p>By the end, you should understand <strong>what</strong> the intercept, slope, and residual standard deviation measure; <strong>why</strong> they each need a prior; <strong>how</strong> past knowledge becomes numerical priors; <strong>where</strong> the posterior comes from; <strong>what</strong> Stan produces and how its quality is checked; and <strong>how</strong> to interpret predicted means, individual predictions, model checks, categorical predictors and interactions.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Part</th>
+<th style="text-align: left;">Time guide</th>
+<th style="text-align: left;">Main emphasis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">1–3</td>
+<td style="text-align: left;">55 min</td>
+<td style="text-align: left;">Data, regression parameters, mathematical model</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">4–5</td>
+<td style="text-align: left;">60 min</td>
+<td style="text-align: left;">Prior elicitation and predictive checking</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">6–8</td>
+<td style="text-align: left;">65 min</td>
+<td style="text-align: left;">Posterior mathematics, Stan output and interpretation</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">9–12</td>
+<td style="text-align: left;">60 min</td>
+<td style="text-align: left;">Predictions, checking, regression extensions and exercises</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="first" class="level2">
+<h2 class="anchored" data-anchor-id="first">1. Begin with a research question</h2>
+<p><strong>Research question.</strong> Is bicycle ridership related to how warm the day feels? The book’s <code>bikes</code> dataset records the number of rides and the <em>feels-like temperature</em> in degrees Fahrenheit for <strong>500 days</strong>. Each dot in our graph represents one day. A predictor is an observed characteristic we use to explain an outcome. Here the predictor is temperature, and the response is rides.</p>
+<p>The goal is initially an <strong>association</strong>, not a causal claim. An increase in rides on warmer days does not prove that raising temperature would cause more rides. Weekends, season and other conditions may also affect demand.</p>
+<section id="what-does-a-regression-line-tell-us" class="level3">
+<h3 class="anchored" data-anchor-id="what-does-a-regression-line-tell-us">1.1 What does a regression line tell us?</h3>
+<p>Start with an <strong>illustrative</strong> dataset generated to resemble a positive relationship. This is deliberately not a reproduction of the 500-day dataset. Change <code>noise_sd</code> and click <strong>Run Code</strong>.</p>
+<div class="cell">
+<div>
+<div id="webr-1" class="exercise-cell">
+
+</div>
+<script type="webr-1-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJsYWJlbCI6InczLXNjYXR0ZXIiLCJydW5idXR0b24iOnRydWV9LCJjb2RlIjoic2V0LnNlZWQoNjA0MzAxKVxueCA8LSBzZXEoNDUsIDkwLCBsZW5ndGgub3V0ID0gNzApXG5ub2lzZV9zZCA8LSA4MDAgICAgICAgICAgICAgICAgICMgVHJ5IDMwMCBhbmQgMTYwMFxucmlkZXMgPC0gLTIwMDAgKyAxMDAqeCArIHJub3JtKGxlbmd0aCh4KSwgc2QgPSBub2lzZV9zZClcbnBsb3QoeCwgcmlkZXMsIHBjaCA9IDE2LCBjb2wgPSBhZGp1c3Rjb2xvcihcInN0ZWVsYmx1ZTRcIiwgLjU1KSxcbiAgICAgeGxhYiA9IFwiRmVlbHMtbGlrZSB0ZW1wZXJhdHVyZSAoZGVncmVlcyBGKVwiLCB5bGFiID0gXCJEYWlseSByaWRlc1wiLFxuICAgICBtYWluID0gXCJEb3RzID0gb2JzZXJ2ZWQgZGF5czsgcmVkIGxpbmUgPSBtZWFuIHJlbGF0aW9uc2hpcFwiKVxuYWJsaW5lKGEgPSAtMjAwMCwgYiA9IDEwMCwgY29sID0gXCJmaXJlYnJpY2tcIiwgbHdkID0gMykifQ==
+</script>
+</div>
+</div>
+<p><strong>Interpret the picture.</strong> The red line gives the average response expected at a chosen temperature. The vertical scatter represents day-to-day differences even at similar temperatures. Increasing <code>noise_sd</code> spreads the dots while leaving the underlying line unchanged. This is why the direction of a relationship and the precision of predictions are different questions.</p>
+</section>
+<section id="three-unknowns-three-jobs" class="level3">
+<h3 class="anchored" data-anchor-id="three-unknowns-three-jobs">1.2 Three unknowns, three jobs</h3>
+<p>A simple Normal regression has <strong>three types of unknown parameters</strong>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Meaning in this application</th>
+<th style="text-align: left;">Units</th>
+<th style="text-align: left;">Visual clue</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\beta_0\)</span></td>
+<td style="text-align: left;">Mean rides at temperature 0°F, after extrapolating the line</td>
+<td style="text-align: left;">rides</td>
+<td style="text-align: left;">Where the line crosses the vertical axis</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\beta_1\)</span></td>
+<td style="text-align: left;">Change in <strong>mean</strong> rides for a 1°F increase</td>
+<td style="text-align: left;">rides per °F</td>
+<td style="text-align: left;">How steep the line is</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\sigma\)</span></td>
+<td style="text-align: left;">Typical residual variation around the mean line</td>
+<td style="text-align: left;">rides</td>
+<td style="text-align: left;">How scattered the dots are</td>
+</tr>
+</tbody>
+</table>
+<p>The slope is not the change in <em>every</em> day’s rides. If <span class="math inline">\(\beta_1=100\)</span>, the <strong>conditional mean</strong> increases by 100 rides per 1°F. Individual observations can increase by more, less, or even decrease.</p>
+</section>
+<section id="an-intuitive-parameter-experiment" class="level3">
+<h3 class="anchored" data-anchor-id="an-intuitive-parameter-experiment">1.3 An intuitive parameter experiment</h3>
+<p>Change just one parameter per run. Observe the difference between <strong>moving the line</strong>, <strong>tilting the line</strong>, and <strong>spreading the dots</strong>.</p>
+<div class="cell">
+<div>
+<div id="webr-2" class="exercise-cell">
+
+</div>
+<script type="webr-2-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJsYWJlbCI6InczLXBhcmFtZXRlcnMiLCJydW5idXR0b24iOnRydWV9LCJjb2RlIjoic2V0LnNlZWQoNjA0MzAyKVxudGVtcCA8LSBzZXEoNDUsIDkwLCBsZW5ndGgub3V0ID0gNjUpXG5pbnRlcmNlcHRfYXRfNzAgPC0gNTAwMCAgICAgICAgICAgIyBUcnkgMzUwMCBvciA2NTAwXG5zbG9wZSA8LSAxMDAgICAgICAgICAgICAgICAgICAgICAjIFRyeSAtNDAgb3IgMTgwXG5zaWdtYSA8LSA3MDAgICAgICAgICAgICAgICAgICAgICAjIFRyeSAxNTAgb3IgMTcwMFxubXUgPC0gaW50ZXJjZXB0X2F0XzcwICsgc2xvcGUqKHRlbXAgLSA3MClcbm9icyA8LSBybm9ybShsZW5ndGgodGVtcCksIG1lYW4gPSBtdSwgc2QgPSBzaWdtYSlcbnBsb3QodGVtcCwgb2JzLCBwY2ggPSAxNiwgY29sID0gYWRqdXN0Y29sb3IoXCJzdGVlbGJsdWVcIiwgLjYpLFxuICAgICB4bGFiID0gXCJGZWVscy1saWtlIHRlbXBlcmF0dXJlIChGKVwiLCB5bGFiID0gXCJEYWlseSByaWRlc1wiLFxuICAgICBtYWluID0gXCJJbnRlcmNlcHQgY2hhbmdlcyBoZWlnaHQ7IHNsb3BlIGNoYW5nZXMgdGlsdDsgc2lnbWEgY2hhbmdlcyBzY2F0dGVyXCIpXG5saW5lcyh0ZW1wLCBtdSwgY29sID0gXCJmaXJlYnJpY2tcIiwgbHdkID0gMylcbmFibGluZSh2ID0gNzAsIGx0eSA9IDMsIGNvbCA9IFwiZ3JheTQwXCIpXG5wb2ludHMoNzAsIGludGVyY2VwdF9hdF83MCwgcGNoID0gMTksIGNleCA9IDEuNCwgY29sID0gXCJmaXJlYnJpY2tcIikifQ==
+</script>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Why did we use 70°F instead of 0°F?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A mean at 0°F is not especially meaningful for Washington, D.C. The <em>centered intercept</em> <span class="math inline">\(\beta_{0c}\)</span> is the expected rides at a typical temperature of 70°F (or the sample mean, depending on centering). For our teaching pictures we use 70°F explicitly. The <code>rstanarm</code> fitted intercept is internally centered using the observed predictors, which need not average to exactly 70°F.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="from-the-picture-to-a-probability-model" class="level2">
+<h2 class="anchored" data-anchor-id="from-the-picture-to-a-probability-model">2. From the picture to a probability model</h2>
+<p>A regression line alone does not describe the spread around it. We need a probability distribution for the response. The book introduces a <strong>Normal sampling model</strong>:</p>
+<p><span class="math display">\[
+Y_i\mid\beta_0,\beta_1,\sigma,x_i \overset{ind}{\sim}
+N(\mu_i,\sigma^2),\qquad \mu_i=\beta_0+\beta_1x_i.
+\]</span></p>
+<p>Read it slowly. For a day with temperature <span class="math inline">\(x_i\)</span>, the model assigns a <strong>Normal distribution</strong> to rides, centered at the line <span class="math inline">\(\mu_i\)</span>, with standard deviation <span class="math inline">\(\sigma\)</span>. Conditional independence means the days are treated as independent <strong>given the model parameters and predictors</strong>. That may be imperfect for daily time-series observations and should be examined.</p>
+<p>We can use the centered form <span class="math inline">\(\mu_i=\beta_{0c}+\beta_1(x_i-70)\)</span> to make the intercept easier to discuss. The ordinary intercept becomes <span class="math inline">\(\beta_0=\beta_{0c}-70\beta_1\)</span>. This is an exact algebraic re-expression of the same line.</p>
+<section id="visualising-the-response-at-one-temperature" class="level3">
+<h3 class="anchored" data-anchor-id="visualising-the-response-at-one-temperature">2.1 Visualising the response at one temperature</h3>
+<div class="cell">
+<div>
+<div id="webr-3" class="exercise-cell">
+
+</div>
+<script type="webr-3-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJsYWJlbCI6InczLXNhbXBsaW5nIiwicnVuYnV0dG9uIjp0cnVlfSwiY29kZSI6Im11IDwtIDUwMDBcbnNpZ21hIDwtIDEyNTAgICAgICAgICAgICAgICAgICAgICAjIFRyeSA1MDAgb3IgMjAwMFxueiA8LSBzZXEoMCwgMTAwMDAsIGxlbmd0aC5vdXQgPSA1MDApXG5wbG90KHosIGRub3JtKHosIG11LCBzaWdtYSksIHR5cGUgPSBcImxcIiwgbHdkID0gMywgY29sID0gXCJuYXZ5XCIsXG4gICAgIHhsYWIgPSBcIlJpZGVzIG9uIGEgZGF5IGF0IHRoaXMgdGVtcGVyYXR1cmVcIiwgeWxhYiA9IFwiRGVuc2l0eVwiLFxuICAgICBtYWluID0gXCJPbmUgdGVtcGVyYXR1cmUgZ2l2ZXMgYSBkaXN0cmlidXRpb24sIG5vdCBhIGZpeGVkIHJpZGUgY291bnRcIilcbmFibGluZSh2ID0gbXUsIGNvbCA9IFwiZmlyZWJyaWNrXCIsIGx0eSA9IDIsIGx3ZCA9IDIpIn0=
+</script>
+</div>
+</div>
+<p>The peak is around the model’s mean. The distribution is wider for larger <span class="math inline">\(\sigma\)</span>. Notice that a Normal approximation can assign some probability to negative counts. For the book’s large average ridership this may be a useful approximation, but it is still a modeling assumption, not a law of bicycle data.</p>
+</section>
+<section id="why-does-the-normal-likelihood-have-this-shape" class="level3">
+<h3 class="anchored" data-anchor-id="why-does-the-normal-likelihood-have-this-shape">2.2 Why does the Normal likelihood have this shape?</h3>
+<p>For a single Normal observation, the density is</p>
+<p><span class="math display">\[
+p(y_i\mid\boldsymbol\theta,x_i)=\frac{1}{\sqrt{2\pi}\sigma}
+\exp\!\left\{-\frac{[y_i-(\beta_0+\beta_1x_i)]^2}{2\sigma^2}\right\},
+\quad\boldsymbol\theta=(\beta_0,\beta_1,\sigma).
+\]</span></p>
+<p>Assuming conditional independence, multiply the densities for all days:</p>
+<p><span class="math display">\[
+L(\boldsymbol\theta;\mathbf y,\mathbf x)
+=(2\pi\sigma^2)^{-n/2}
+\exp\!\left\{-\frac{\sum_i(y_i-\beta_0-\beta_1x_i)^2}{2\sigma^2}\right\}.
+\]</span></p>
+<p><strong>Mathematical point.</strong> For fixed <span class="math inline">\(\sigma\)</span>, a line with smaller total squared residuals has greater likelihood. The likelihood evaluates parameter values against <em>observed data</em>. It is <strong>not</strong> a probability distribution over the parameters until it has been combined with a prior and normalized.</p>
+</section>
+</section>
+<section id="what-is-a-bayesian-regression-parameter" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-a-bayesian-regression-parameter">3. What is a Bayesian regression parameter?</h2>
+<p>In classical regression, <span class="math inline">\(\beta_0\)</span>, <span class="math inline">\(\beta_1\)</span>, and <span class="math inline">\(\sigma\)</span> are unknown fixed quantities. In the Bayesian model, we represent uncertainty about their values with probability distributions. The <strong>parameters themselves describe the same physical features of the regression model</strong>; the difference is how we express our uncertainty about them.</p>
+<p>The essential sequence is:</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Before data:</strong> prior distributions for intercept, slope and residual SD.</p>
+<p><strong>Data arrive:</strong> the likelihood tells which parameter combinations explain them well.</p>
+<p><strong>After data:</strong> the posterior redistributes our uncertainty, giving more support to parameter combinations compatible with both prior and data.</p>
+</div>
+</div>
+<p>This means there is no single “prior for the regression”. There is a <strong>joint prior</strong> over all regression parameters, often constructed from priors on each parameter. Dependence between priors is possible. The introductory book example takes them as independent before observing the data.</p>
+</section>
+<section id="priors" class="level2">
+<h2 class="anchored" data-anchor-id="priors">4. Where do regression priors come from?</h2>
+<p><strong>We do not choose a prior only because it gives a good-looking posterior.</strong> We begin with subject-matter information, earlier studies, expert judgment, plausible scales, and an explicit statement of uncertainty. A weakly informative prior is also a choice, not an absence of assumptions.</p>
+<p>The book’s Chapter 9 elicitation suggests the following beliefs for its bike example:</p>
+<ul>
+<li>On a typical-temperature day, around <strong>5,000 rides</strong>, perhaps roughly 3,000–7,000.</li>
+<li>About <strong>100 extra rides per 1°F</strong>, perhaps roughly 20–180.</li>
+<li>A typical day-to-day residual standard deviation near <strong>1,250 rides</strong>.</li>
+</ul>
+<p>These are <strong>prior judgments stated in the book</strong>, not estimates calculated from the 500 observations. They must be specified before relying on the dataset for updating.</p>
+<section id="prior-for-the-centered-intercept" class="level3">
+<h3 class="anchored" data-anchor-id="prior-for-the-centered-intercept">4.1 Prior for the centered intercept</h3>
+<p>The book specifies</p>
+<p><span class="math display">\[
+\beta_{0c}\sim N(5000,1000^2).
+\]</span></p>
+<p><strong>Why 5,000?</strong> It is the anticipated mean rides at a typical temperature. <strong>Why 1,000?</strong> In a Normal distribution, about 95% of mass lies within 1.96 standard deviations of the mean. Thus <span class="math inline">\(5000\pm1.96(1000)\)</span> gives approximately <strong>3,040–6,960</strong>. This formalizes the anticipated 3,000–7,000 range. It does <strong>not</strong> mean we observed 5,000 rides.</p>
+</section>
+<section id="prior-for-the-slope" class="level3">
+<h3 class="anchored" data-anchor-id="prior-for-the-slope">4.2 Prior for the slope</h3>
+<p><span class="math display">\[
+\beta_1\sim N(100,40^2).
+\]</span></p>
+<p>The prior mean is <strong>100 rides per degree</strong> and the SD is <strong>40 rides per degree</strong>. The approximate central 95% prior range is <span class="math inline">\(100\pm1.96(40)\)</span>, or <strong>21.6–178.4</strong>. A small amount of prior probability still permits a negative slope. The book’s stated possible range is therefore not a hard constraint.</p>
+</section>
+<section id="prior-for-the-residual-standard-deviation" class="level3">
+<h3 class="anchored" data-anchor-id="prior-for-the-residual-standard-deviation">4.3 Prior for the residual standard deviation</h3>
+<p><span class="math display">\[
+\sigma\sim\operatorname{Exponential}(0.0008).
+\]</span></p>
+<p>Why not a Normal distribution? A standard deviation must be positive. The exponential distribution has support on positive numbers. If <span class="math inline">\(\sigma\sim\operatorname{Exponential}(\lambda)\)</span>, then</p>
+<p><span class="math display">\[ E(\sigma)=1/\lambda. \]</span></p>
+<p>To express a <strong>prior mean of 1,250 rides</strong>, solve <span class="math inline">\(1/\lambda=1250\)</span> to get <span class="math inline">\(\lambda=0.0008\)</span>. <strong>Be careful:</strong> 1,250 is the <em>mean of the prior distribution of</em> <span class="math inline">\(\sigma\)</span>, not a precise known standard deviation. This exponential prior is skewed, with substantial probability above 1,250.</p>
+</section>
+<section id="three-prior-distributions-on-one-page" class="level3">
+<h3 class="anchored" data-anchor-id="three-prior-distributions-on-one-page">4.4 Three prior distributions on one page</h3>
+<p>Change the scale parameters and compare the width of the distributions. These are the book’s prior centers and scales, plotted by original base R code.</p>
+<div class="cell">
+<div>
+<div id="webr-4" class="exercise-cell">
+
+</div>
+<script type="webr-4-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJsYWJlbCI6InczLXRocmVlLXByaW9ycyIsInJ1bmJ1dHRvbiI6dHJ1ZX0sImNvZGUiOiJpbnRlcmNlcHRfc2QgPC0gMTAwMCAgICAgICAgICAgICAgICAjIFRyeSAzMDAgb3IgMjUwMFxuc2xvcGVfc2QgPC0gNDAgICAgICAgICAgICAgICAgICAgICAgIyBUcnkgMTAgb3IgMTAwXG5zaWdtYV9yYXRlIDwtIDAuMDAwOCAgICAgICAgICAgICAgICMgVHJ5IDAuMDAxNlxub3AgPC0gcGFyKG1mcm93ID0gYygxLCAzKSwgbWFyID0gYyg0LDQsMywxKSlcbmEgPC0gc2VxKDAsIDEwMDAwLCBsZW5ndGgub3V0ID0gNDAwKVxucGxvdChhLCBkbm9ybShhLCA1MDAwLCBpbnRlcmNlcHRfc2QpLCB0eXBlID0gXCJsXCIsIGx3ZCA9IDMsIGNvbCA9IFwibmF2eVwiLFxuICAgICBtYWluID0gXCJQcmlvcjogbWVhbiBhdCB0eXBpY2FsIHRlbXBcIiwgeGxhYiA9IFwiQ2VudGVyZWQgaW50ZXJjZXB0IChyaWRlcylcIiwgeWxhYiA9IFwiRGVuc2l0eVwiKVxuYiA8LSBzZXEoLTEwMCwgMzAwLCBsZW5ndGgub3V0ID0gNDAwKVxucGxvdChiLCBkbm9ybShiLCAxMDAsIHNsb3BlX3NkKSwgdHlwZSA9IFwibFwiLCBsd2QgPSAzLCBjb2wgPSBcImZpcmVicmlja1wiLFxuICAgICBtYWluID0gXCJQcmlvcjogc2xvcGVcIiwgeGxhYiA9IFwiUmlkZXMgcGVyIGRlZ3JlZSBGXCIsIHlsYWIgPSBcIkRlbnNpdHlcIilcbmMgPC0gc2VxKDAsIDYwMDAsIGxlbmd0aC5vdXQgPSA0MDApXG5wbG90KGMsIGRleHAoYywgcmF0ZSA9IHNpZ21hX3JhdGUpLCB0eXBlID0gXCJsXCIsIGx3ZCA9IDMsIGNvbCA9IFwiZGFya2dyZWVuXCIsXG4gICAgIG1haW4gPSBcIlByaW9yOiByZXNpZHVhbCBTRFwiLCB4bGFiID0gXCJTaWdtYSAocmlkZXMpXCIsIHlsYWIgPSBcIkRlbnNpdHlcIilcbnBhcihvcCkifQ==
+</script>
+</div>
+</div>
+<p><strong>What is the height of a density curve?</strong> It is a <em>density</em>, not the probability of exactly one parameter value. Probability is calculated as <strong>area under the curve between two values</strong>. Every density curve above has total area one.</p>
+</section>
+<section id="mathematical-justification-how-verbal-judgments-become-prior-scales" class="level3">
+<h3 class="anchored" data-anchor-id="mathematical-justification-how-verbal-judgments-become-prior-scales">4.5 Mathematical justification: how verbal judgments become prior scales</h3>
+<p>For a symmetric Normal prior <span class="math inline">\(\theta\sim N(m,s^2)\)</span>, approximately <span class="math inline">\(\Pr(m-1.96s\leq\theta\leq m+1.96s)=0.95\)</span>. If a subject expert says “there is about a 95% chance that the mean at a typical temperature lies between 3,000 and 7,000”, use midpoint <span class="math inline">\(m=(3000+7000)/2=5000\)</span> and scale <span class="math inline">\(s\approx(7000-3000)/(2\times1.96)=1020.4\)</span>. Rounding to 1000 gives the book’s prior. The same reasoning yields <span class="math inline">\(s\approx(180-20)/3.92=40.8\)</span> for the slope.</p>
+<p>For <span class="math inline">\(\sigma\)</span>, positivity and a specified expectation give a different family and parameter. <strong>These are elicitation rules, not data-based estimates.</strong> Always ask whether the assumed distribution shape is itself credible.</p>
+</section>
+</section>
+<section id="check-priors-by-imagining-the-data-they-would-generate" class="level2">
+<h2 class="anchored" data-anchor-id="check-priors-by-imagining-the-data-they-would-generate">5. Check priors by imagining the data they would generate</h2>
+<p>A prior can look reasonable on a coefficient scale but still imply implausible outcomes. A <strong>prior predictive check</strong> samples parameters from the priors and then samples responses from the sampling model, <strong>before conditioning on the observed dataset</strong>.</p>
+<p>For our centered model, repeat:</p>
+<ol type="1">
+<li>Draw <span class="math inline">\(\beta_{0c}\)</span>, <span class="math inline">\(\beta_1\)</span>, and <span class="math inline">\(\sigma\)</span> from their priors.</li>
+<li>Compute the mean line <span class="math inline">\(\mu(x)=\beta_{0c}+\beta_1(x-70)\)</span>.</li>
+<li>Simulate potential rides around that line.</li>
+<li>Ask whether the generated datasets are scientifically plausible.</li>
+</ol>
+<section id="interactive-prior-predictive-lines" class="level3">
+<h3 class="anchored" data-anchor-id="interactive-prior-predictive-lines">5.1 Interactive prior predictive lines</h3>
+<div class="cell">
+<div>
+<div id="webr-5" class="exercise-cell">
+
+</div>
+<script type="webr-5-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJsYWJlbCI6InczLXByaW9yLXByZWRpY3RpdmUiLCJydW5idXR0b24iOnRydWV9LCJjb2RlIjoic2V0LnNlZWQoNjA0MzAzKVxueCA8LSBzZXEoNDUsIDkwLCBsZW5ndGgub3V0ID0gOTApXG5OIDwtIDQwXG5iMCA8LSBybm9ybShOLCA1MDAwLCAxMDAwKVxuYjEgPC0gcm5vcm0oTiwgMTAwLCA0MClcbnBsb3QoeCwgcmVwKDUwMDAsIGxlbmd0aCh4KSksIHR5cGUgPSBcIm5cIiwgeWxpbSA9IGMoLTYwMDAsIDE4MDAwKSxcbiAgICAgeGxhYiA9IFwiRmVlbHMtbGlrZSB0ZW1wZXJhdHVyZSAoRilcIiwgeWxhYiA9IFwiUHJpb3IgbWVhbiBkYWlseSByaWRlc1wiLFxuICAgICBtYWluID0gXCJQcmlvciBwcmVkaWN0aXZlOiBwbGF1c2libGUgbWVhbiBsaW5lc1wiKVxuZm9yIChpIGluIHNlcV9sZW4oTikpIGxpbmVzKHgsIGIwW2ldICsgYjFbaV0qKHggLSA3MCksXG4gICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNvbCA9IGFkanVzdGNvbG9yKFwic3RlZWxibHVlNFwiLCAwLjI1KSlcbmFibGluZShoID0gMCwgY29sID0gXCJmaXJlYnJpY2tcIiwgbHR5ID0gMiwgbHdkID0gMikifQ==
+</script>
+</div>
+</div>
+<p>Some lines may imply negative mean counts outside the typical temperature range. That is a warning about the range of the Normal approximation, not proof that the prior is unusable in the observed range. We should check more than only the parameter density curves.</p>
+</section>
+<section id="simulate-complete-possible-rides-not-just-lines" class="level3">
+<h3 class="anchored" data-anchor-id="simulate-complete-possible-rides-not-just-lines">5.2 Simulate complete possible rides, not just lines</h3>
+<div class="cell">
+<div>
+<div id="webr-6" class="exercise-cell">
+
+</div>
+<script type="webr-6-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJsYWJlbCI6InczLXByaW9yLWRhdGEiLCJydW5idXR0b24iOnRydWV9LCJjb2RlIjoic2V0LnNlZWQoNjA0MzA0KVxueCA8LSBzZXEoNDUsIDkwLCBsZW5ndGgub3V0ID0gNzApXG5wbG90KHgsIHJlcCg1MDAwLCBsZW5ndGgoeCkpLCB0eXBlID0gXCJuXCIsIHlsaW0gPSBjKC04MDAwLCAyMDAwMCksXG4gICAgIHhsYWIgPSBcIlRlbXBlcmF0dXJlIChGKVwiLCB5bGFiID0gXCJQb3NzaWJsZSBkYWlseSByaWRlc1wiLFxuICAgICBtYWluID0gXCJGaXZlIHBvc3NpYmxlIGRhdGFzZXRzIGJlZm9yZSBvYnNlcnZpbmcgdGhlIHJlYWwgZGF0YVwiKVxuZm9yIChqIGluIDE6NSkge1xuICBiMCA8LSBybm9ybSgxLCA1MDAwLCAxMDAwKVxuICBiMSA8LSBybm9ybSgxLCAxMDAsIDQwKVxuICBzaWcgPC0gcmV4cCgxLCByYXRlID0gMC4wMDA4KVxuICB5IDwtIHJub3JtKGxlbmd0aCh4KSwgYjAgKyBiMSooeC03MCksIHNpZylcbiAgcG9pbnRzKHgsIHksIHBjaCA9IDE2LCBjZXggPSAuNTUsXG4gICAgICAgICBjb2wgPSBhZGp1c3Rjb2xvcihjKFwibmF2eVwiLFwiZmlyZWJyaWNrXCIsXCJkYXJrZ3JlZW5cIixcInB1cnBsZVwiLFwib3JhbmdlXCIpW2pdLCAuNDApKVxufVxuYWJsaW5lKGggPSAwLCBsdHkgPSAyKSJ9
+</script>
+</div>
+</div>
+<p><strong>Interpretation.</strong> This checks the implications of all priors <strong>jointly</strong>. If a plausible range of actual temperatures produces many impossible or absurd counts, reconsider the priors, the Normal likelihood, or both. Choosing priors only after seeing the observed fitted results would hide that problem.</p>
+</section>
+</section>
+<section id="posterior" class="level2">
+<h2 class="anchored" data-anchor-id="posterior">6. How exactly does the posterior arise?</h2>
+<p>The Bayesian updating equation is</p>
+<p><span class="math display">\[
+\underbrace{\pi(\boldsymbol\theta\mid\mathbf y,\mathbf x)}_{\text{posterior}}
+=\frac{\underbrace{L(\boldsymbol\theta;\mathbf y,\mathbf x)}_{\text{likelihood}}
+\underbrace{\pi(\boldsymbol\theta)}_{\text{prior}}}
+{\underbrace{\int L(\mathbf t;\mathbf y,\mathbf x)\pi(\mathbf t)\,d\mathbf t}_{\text{normalizing constant}}},
+\quad\boldsymbol\theta=(\beta_0,\beta_1,\sigma).
+\]</span></p>
+<p>The denominator ensures that the posterior integrates to one. It requires an integral over the two coefficients and the positive standard deviation. For the nonconjugate joint model used in the book, we generally cannot express all needed marginal and predictive distributions as simple elementary formulas. <strong>Stan approximates them by simulation.</strong></p>
+<section id="prove-a-tractable-special-case-first" class="level3">
+<h3 class="anchored" data-anchor-id="prove-a-tractable-special-case-first">6.1 Prove a tractable special case first</h3>
+<p>To understand the mathematics without hiding the result behind software, consider <strong>known <span class="math inline">\(\sigma\)</span></strong> and a Normal prior for the coefficient vector <span class="math inline">\(\boldsymbol\beta=(\beta_0,\beta_1)^\mathsf T\)</span>:</p>
+<p><span class="math display">\[
+\mathbf y\mid\boldsymbol\beta\sim N_n(X\boldsymbol\beta,\sigma^2 I),\qquad
+\boldsymbol\beta\sim N_2(m_0,V_0).
+\]</span></p>
+<p>The <span class="math inline">\(n\times2\)</span> <strong>design matrix</strong> <span class="math inline">\(X\)</span> has one column of ones and one column of predictor values (centered values can be used). <span class="math inline">\(m_0\)</span> is a two-dimensional prior mean vector. <span class="math inline">\(V_0\)</span> is a prior covariance matrix, describing uncertainty and any initial correlation between intercept and slope.</p>
+<p>Ignore constants that do not involve <span class="math inline">\(\boldsymbol\beta\)</span>. The log posterior is</p>
+<p><span class="math display">\[
+\begin{aligned}
+\log\pi(\boldsymbol\beta\mid\mathbf y)
+&amp;= -\frac{1}{2\sigma^2}(\mathbf y-X\boldsymbol\beta)^\mathsf T
+(\mathbf y-X\boldsymbol\beta) \\
+&amp;\quad-\frac12(\boldsymbol\beta-m_0)^\mathsf TV_0^{-1}(\boldsymbol\beta-m_0)+C.
+\end{aligned}
+\]</span></p>
+<p>Expand both quadratic terms and gather the pieces involving <span class="math inline">\(\boldsymbol\beta\)</span>:</p>
+<p><span class="math display">\[
+\log\pi(\boldsymbol\beta\mid\mathbf y)
+=-\frac12\boldsymbol\beta^\mathsf T
+\left(V_0^{-1}+\frac{X^\mathsf TX}{\sigma^2}\right)\boldsymbol\beta
++\boldsymbol\beta^\mathsf T\left(V_0^{-1}m_0+\frac{X^\mathsf T\mathbf y}{\sigma^2}\right)+C'.
+\]</span></p>
+<p>Define posterior precision and mean by</p>
+<p><span class="math display">\[
+\boxed{V_n=\left(V_0^{-1}+X^\mathsf TX/\sigma^2\right)^{-1}},\qquad
+\boxed{m_n=V_n\left(V_0^{-1}m_0+X^\mathsf T\mathbf y/\sigma^2\right)}.
+\]</span></p>
+<p>Completing the square gives</p>
+<p><span class="math display">\[
+-\frac12(\boldsymbol\beta-m_n)^\mathsf TV_n^{-1}(\boldsymbol\beta-m_n)+C'',
+\]</span></p>
+<p>which is the exponent of a multivariate Normal density. Therefore,</p>
+<p><span class="math display">\[\boxed{\boldsymbol\beta\mid\mathbf y\sim N_2(m_n,V_n)}.\]</span></p>
+<p><strong>What have we proved?</strong> With Normal errors of <strong>known</strong> <span class="math inline">\(\sigma\)</span> and Normal coefficient priors, the posterior is exactly Normal. The posterior precision equals prior precision plus data precision. This is a rigorous demonstration of Bayesian updating, not a claim that the unknown-<span class="math inline">\(\sigma\)</span> Stan model has the same closed-form posterior.</p>
+</section>
+<section id="watch-posterior-learning-in-the-browser" class="level3">
+<h3 class="anchored" data-anchor-id="watch-posterior-learning-in-the-browser">6.2 Watch posterior learning in the browser</h3>
+<p>For this exercise we use a small <strong>constructed</strong> dataset inspired by the bike context. We temporarily assume <span class="math inline">\(\sigma=800\)</span> known. The red curve is a marginal prior for the slope; the blue curve is its exact marginal posterior.</p>
+<div class="cell">
+<div>
+<div id="webr-7" class="exercise-cell">
+
+</div>
+<script type="webr-7-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJsYWJlbCI6InczLWV4YWN0LXVwZGF0ZSIsInJ1bmJ1dHRvbiI6dHJ1ZX0sImNvZGUiOiJzZXQuc2VlZCg2MDQzMDUpXG54IDwtIHNlcSg0OCwgODgsIGxlbmd0aC5vdXQgPSAyNSlcbnkgPC0gNTAwMCArIDEwNSooeC03MCkgKyBybm9ybShsZW5ndGgoeCksIHNkID0gODAwKVxuc2lnbWEgPC0gODAwICAgICAgICAgICAgICAgICAjIEtub3duIE9OTFkgZm9yIHRoaXMgaWxsdXN0cmF0aW9uXG5YIDwtIGNiaW5kKDEsIHggLSA3MClcbm0wIDwtIGMoNTAwMCwgMTAwKVxuVjAgPC0gZGlhZyhjKDEwMDBeMiwgNDBeMikpXG5WbiA8LSBzb2x2ZShzb2x2ZShWMCkgKyBjcm9zc3Byb2QoWCkvc2lnbWFeMilcbm1uIDwtIFZuICUqJSAoc29sdmUoVjApJSolbTAgKyBjcm9zc3Byb2QoWCx5KS9zaWdtYV4yKVxuYiA8LSBzZXEoLTEwLCAyMjAsIGxlbmd0aC5vdXQgPSA0MDApXG5wbG90KGIsIGRub3JtKGIsIDEwMCwgNDApLCB0eXBlID0gXCJsXCIsIGx3ZCA9IDMsXG4gICAgIGNvbCA9IFwiZmlyZWJyaWNrXCIsIHhsYWIgPSBcIlNsb3BlIChyaWRlcyBwZXIgZGVncmVlKVwiLFxuICAgICB5bGFiID0gXCJEZW5zaXR5XCIsIG1haW4gPSBcIkJlZm9yZSBkYXRhIChyZWQpIGFuZCBhZnRlciBkYXRhIChibHVlKVwiKVxubGluZXMoYiwgZG5vcm0oYiwgbW5bMl0sIHNxcnQoVm5bMiwyXSkpLCBsd2QgPSAzLCBjb2wgPSBcIm5hdnlcIilcbmxlZ2VuZChcInRvcHJpZ2h0XCIsIGMoXCJQcmlvclwiLCBcIlBvc3RlcmlvclwiKSxcbiAgICAgICBsd2QgPSAzLCBjb2wgPSBjKFwiZmlyZWJyaWNrXCIsIFwibmF2eVwiKSwgYnR5ID0gXCJuXCIpXG5wcmludChjKHByaW9yX21lYW49MTAwLCBwb3N0ZXJpb3JfbWVhbj1tblsyXSxcbiAgICAgICAgcG9zdGVyaW9yX3NkPXNxcnQoVm5bMiwyXSkpKSJ9
+</script>
+</div>
+</div>
+<p>The result depends on our <strong>illustrative observations</strong>, the prior, the fixed <span class="math inline">\(\sigma\)</span>, and the sample size. It is not the book’s full Stan output.</p>
+</section>
+</section>
+<section id="stan" class="level2">
+<h2 class="anchored" data-anchor-id="stan">7. Why Stan, and what does it actually return?</h2>
+<p><strong>Stan is an engine for drawing approximate samples from a posterior distribution.</strong> <code>rstanarm::stan_glm()</code> constructs a Stan model for familiar R regression formulas. It uses Hamiltonian Monte Carlo (HMC), with the No-U-Turn Sampler (NUTS), to explore the posterior. The core output is <em>not</em> a single estimated regression equation. It is a large collection of <strong>joint parameter draws</strong>.</p>
+<p>For draw <span class="math inline">\(s\)</span>, Stan provides one plausible triplet</p>
+<p><span class="math display">\[ (\beta_0^{(s)},\beta_1^{(s)},\sigma^{(s)}). \]</span></p>
+<p>These values should be kept <strong>together</strong> when calculating fitted means or predictions, because posterior parameters may be correlated. For instance, the fitted mean at 75°F in draw <span class="math inline">\(s\)</span> is <span class="math inline">\(\mu_{75}^{(s)}=\beta_0^{(s)}+75\beta_1^{(s)}\)</span> using the raw intercept parameterization.</p>
+<section id="actual-book-model-rstudio-code" class="level3">
+<h3 class="anchored" data-anchor-id="actual-book-model-rstudio-code">7.1 Actual book-model RStudio code</h3>
+<p>The following is a runnable <strong>desktop R</strong> adaptation of the book’s Chapter 9 specification. It uses <code>bayesrules</code> to obtain the data and <code>rstanarm</code> for posterior sampling. Its prior settings follow the book. The 4-chain, 2,000-iteration default here is shorter than the book’s 10,000 iterations per chain for classroom efficiency, so Monte Carlo summaries will not match the book exactly.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode r code-copy code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># RStudio, not browser webR</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages(c("bayesrules", "rstanarm", "bayesplot"))</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(bayesrules)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rstanarm)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(bayesplot)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"bikes"</span>, <span class="at">package =</span> <span class="st">"bayesrules"</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(bikes)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(rides <span class="sc">~</span> temp_feel, <span class="at">data =</span> bikes, <span class="at">pch =</span> <span class="dv">16</span>, <span class="at">cex =</span> <span class="fl">0.5</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>fit_bikes <span class="ot">&lt;-</span> <span class="fu">stan_glm</span>(</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  rides <span class="sc">~</span> temp_feel,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> bikes,</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">gaussian</span>(),</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">prior_intercept =</span> <span class="fu">normal</span>(<span class="dv">5000</span>, <span class="dv">1000</span>),</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">prior =</span> <span class="fu">normal</span>(<span class="dv">100</span>, <span class="dv">40</span>),</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">prior_aux =</span> <span class="fu">exponential</span>(<span class="fl">0.0008</span>),</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">4</span>, <span class="at">iter =</span> <span class="dv">2000</span>, <span class="at">seed =</span> <span class="dv">604</span>, <span class="at">refresh =</span> <span class="dv">0</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(fit_bikes, <span class="at">digits =</span> <span class="dv">2</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="fu">posterior_interval</span>(fit_bikes, <span class="at">prob =</span> <span class="fl">0.95</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(fit_bikes, <span class="at">plotfun =</span> <span class="st">"trace"</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">pp_check</span>(fit_bikes, <span class="at">nreps =</span> <span class="dv">30</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><strong>Note about intercepts:</strong> <code>rstanarm</code> applies its <code>prior_intercept</code> prior to an internally centered intercept. The reported intercept in the fitted model generally uses the original predictor coding and is not numerically the same as the centered-intercept prior mean. Also, the <code>autoscale</code> behavior should be checked if you change package versions or prior specification. Always inspect <code>prior_summary(fit_bikes)</code> to see the priors actually used.</p>
+</section>
+<section id="what-does-each-output-mean" class="level3">
+<h3 class="anchored" data-anchor-id="what-does-each-output-mean">7.2 What does each output mean?</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Stan / rstanarm output</th>
+<th style="text-align: left;">What students should understand</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Posterior draws of intercept</td>
+<td style="text-align: left;">Plausible values of expected rides at the predictor origin. Be careful about extrapolation.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Posterior draws of <code>temp_feel</code></td>
+<td style="text-align: left;">Plausible changes in <strong>average rides</strong> for a 1°F increase.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Posterior draws of <code>sigma</code></td>
+<td style="text-align: left;">Plausible amounts of residual ride variability around the fitted mean.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Posterior median / mean</td>
+<td style="text-align: left;">A convenient one-number summary, not the entire result.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">95% credible interval</td>
+<td style="text-align: left;">Contains 95% posterior probability for a parameter conditional on the model and data.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\Pr(\beta_1&gt;0\mid\mathrm{data})\)</span></td>
+<td style="text-align: left;">Posterior probability that the temperature slope is positive, not a causal probability.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\widehat R\)</span></td>
+<td style="text-align: left;">Compares the behavior of multiple chains. Values near 1 are desirable but do not alone guarantee accuracy.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ESS</td>
+<td style="text-align: left;">Effective sample size, accounting for autocorrelation of MCMC draws. Higher is usually more informative.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Divergent transitions</td>
+<td style="text-align: left;">Warnings that HMC may not have explored some regions reliably. Zero is preferable.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Trace plots</td>
+<td style="text-align: left;">Show draws in order, helping identify poor mixing and trends.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="extract-slope-draws-and-interpret-them-in-everyday-language" class="level3">
+<h3 class="anchored" data-anchor-id="extract-slope-draws-and-interpret-them-in-everyday-language">7.3 Extract slope draws and interpret them in everyday language</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode r code-copy code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># RStudio after fitting fit_bikes</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>post <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(fit_bikes)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(post[, <span class="fu">c</span>(<span class="st">"(Intercept)"</span>, <span class="st">"temp_feel"</span>, <span class="st">"sigma"</span>)])</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>slope <span class="ot">&lt;-</span> post[, <span class="st">"temp_feel"</span>]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(slope)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(slope, <span class="fu">c</span>(<span class="fl">0.025</span>, <span class="fl">0.5</span>, <span class="fl">0.975</span>))</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(slope <span class="sc">&gt;</span> <span class="dv">0</span>)                     <span class="co"># Pr(slope &gt; 0 | data, model)</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(slope, <span class="at">breaks =</span> <span class="dv">35</span>, <span class="at">probability =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">"Posterior temperature slope"</span>, <span class="at">xlab =</span> <span class="st">"Rides per degree F"</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="fu">prior_summary</span>(fit_bikes)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="fu">rhat</span>(fit_bikes)</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="fu">neff_ratio</span>(fit_bikes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The <strong>correct substantive interpretation</strong> of the slope might be: “Given our sampling model, priors and observed data, the posterior assigns most of its probability to an increase in mean rides as temperature rises.” To report a numerical interval or probability, you must run the model and use its actual draws. We do not invent Stan results in these notes.</p>
+</section>
+<section id="visual-model-of-what-four-mcmc-chains-look-like" class="level3">
+<h3 class="anchored" data-anchor-id="visual-model-of-what-four-mcmc-chains-look-like">7.4 Visual model of what four MCMC chains look like</h3>
+<p>This browser illustration displays <strong>independent simulated values</strong>, <em>not actual HMC chains</em>. It shows how four well-behaved chains might overlap. The actual diagnostic test is the RStudio trace plot above.</p>
+<div class="cell">
+<div>
+<div id="webr-8" class="exercise-cell">
+
+</div>
+<script type="webr-8-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJsYWJlbCI6InczLWNoYWluLWlsbHVzdHJhdGlvbiIsInJ1bmJ1dHRvbiI6dHJ1ZX0sImNvZGUiOiJzZXQuc2VlZCg2MDQzMDYpXG5wbG90KDE6MjAwLCBybm9ybSgyMDAsIDEwMCwgOCksIHR5cGUgPSBcIm5cIiwgeWxpbSA9IGMoNjUsIDEzNSksXG4gICAgIHhsYWIgPSBcIlJldGFpbmVkIGRyYXcgbnVtYmVyXCIsIHlsYWIgPSBcIklsbHVzdHJhdGl2ZSBzbG9wZSBkcmF3XCIsXG4gICAgIG1haW4gPSBcIkZvdXIgb3ZlcmxhcHBpbmcgY2hhaW5zOiBzY2hlbWF0aWMsIG5vdCBhIFN0YW4gZGlhZ25vc3RpY1wiKVxuY29scyA8LSBjKFwibmF2eVwiLCBcImZpcmVicmlja1wiLCBcImRhcmtncmVlblwiLCBcInB1cnBsZVwiKVxuZm9yIChqIGluIDE6NCkgbGluZXMoMToyMDAsIHJub3JtKDIwMCwgMTAwLCA4KSwgY29sID0gYWRqdXN0Y29sb3IoY29sc1tqXSwgLjU1KSlcbmxlZ2VuZChcInRvcHJpZ2h0XCIsIHBhc3RlKFwiQ2hhaW5cIiwgMTo0KSwgY29sID0gY29scywgbHdkID0gMiwgYnR5ID0gXCJuXCIpIn0=
+</script>
+</div>
+</div>
+<p><strong>Not every visually noisy trace is a good sample.</strong> Inspect convergence, autocorrelation, ESS, <span class="math inline">\(\widehat R\)</span> and HMC warnings together. A well-sampled <em>wrong model</em> remains wrong, so computational diagnostics and model checking are separate tasks.</p>
+</section>
+</section>
+<section id="posterior-lines-and-parameter-uncertainty" class="level2">
+<h2 class="anchored" data-anchor-id="posterior-lines-and-parameter-uncertainty">8. Posterior lines and parameter uncertainty</h2>
+<p>A single line from posterior mean coefficients hides uncertainty. We can instead draw many lines, one from each posterior sample. Tight lines mean the estimated <strong>mean relationship</strong> is relatively certain across the predictor range. Their width may change across <span class="math inline">\(x\)</span> because intercept and slope uncertainty combine.</p>
+<section id="browser-demonstration-from-the-exact-known-variance-model" class="level3">
+<h3 class="anchored" data-anchor-id="browser-demonstration-from-the-exact-known-variance-model">8.1 Browser demonstration from the exact known-variance model</h3>
+<div class="cell">
+<div>
+<div id="webr-9" class="exercise-cell">
+
+</div>
+<script type="webr-9-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJsYWJlbCI6InczLXBvc3Rlcmlvci1saW5lcyIsInJ1bmJ1dHRvbiI6dHJ1ZX0sImNvZGUiOiJzZXQuc2VlZCg2MDQzMDcpXG54IDwtIHNlcSg0OCw4OCxsZW5ndGgub3V0PTMwKVxueSA8LSA1MDAwICsgMTA1Kih4LTcwKSArIHJub3JtKGxlbmd0aCh4KSwgc2Q9ODAwKVxuWCA8LSBjYmluZCgxLHgtNzApOyBzaWdtYSA8LSA4MDBcbm0wIDwtIGMoNTAwMCwxMDApOyBWMCA8LSBkaWFnKGMoMTAwMF4yLDQwXjIpKVxuVm4gPC0gc29sdmUoc29sdmUoVjApK2Nyb3NzcHJvZChYKS9zaWdtYV4yKVxubW4gPC0gYXMudmVjdG9yKFZuJSolKHNvbHZlKFYwKSUqJW0wK2Nyb3NzcHJvZChYLHkpL3NpZ21hXjIpKVxuUyA8LSA2MFxuWiA8LSBtYXRyaXgocm5vcm0oUyoyKSxucm93PVMpXG5CIDwtIHN3ZWVwKFolKiVjaG9sKFZuKSwyLG1uLFwiK1wiKVxuZyA8LSBzZXEoNDUsOTAsbGVuZ3RoLm91dD0xMDApXG5wbG90KHgseSxwY2g9MTYsY29sPWFkanVzdGNvbG9yKFwic3RlZWxibHVlNFwiLC41NSksXG4gICAgIHhsaW09cmFuZ2UoZykseGxhYj1cIlRlbXBlcmF0dXJlIChGKVwiLHlsYWI9XCJSaWRlc1wiLFxuICAgICBtYWluPVwiUG9zdGVyaW9yIHVuY2VydGFpbnR5OiBtYW55IHBsYXVzaWJsZSBtZWFuIGxpbmVzXCIpXG5mb3IgKHMgaW4gMTpTKSBsaW5lcyhnLEJbcywxXStCW3MsMl0qKGctNzApLFxuICAgICAgICAgICAgICAgICAgICAgIGNvbD1hZGp1c3Rjb2xvcihcImZpcmVicmlja1wiLC4xMykpXG5saW5lcyhnLG1uWzFdK21uWzJdKihnLTcwKSxsd2Q9Myxjb2w9XCJuYXZ5XCIpIn0=
+</script>
+</div>
+</div>
+<p><strong>Mathematical point.</strong> For a fixed new predictor vector <span class="math inline">\(x_*=(1,x_*-70)^\mathsf T\)</span>, the conditional mean is <span class="math inline">\(\mu_*=x_*^\mathsf T\boldsymbol\beta\)</span>. In the known-<span class="math inline">\(\sigma\)</span> Normal model,</p>
+<p><span class="math display">\[
+\mu_*\mid\mathbf y\sim N(x_*^\mathsf Tm_n,\;x_*^\mathsf TV_nx_*).
+\]</span></p>
+<p>This follows because a linear transformation of a multivariate Normal vector is Normal. The posterior variance <span class="math inline">\(x_*^\mathsf TV_nx_*\)</span> determines the width of the credible band for the mean.</p>
+</section>
+</section>
+<section id="prediction" class="level2">
+<h2 class="anchored" data-anchor-id="prediction">9. Two types of predictions, two different questions</h2>
+<p><strong>Question A:</strong> What is the <strong>average number of rides</strong> expected on a 75°F day? This uses posterior uncertainty in the regression mean.</p>
+<p><strong>Question B:</strong> How many rides might occur on <strong>one new 75°F day</strong>? This also includes weather, behavior and other unmeasured variability around the mean. Hence the predictive distribution is generally wider.</p>
+<p>In each Stan draw <span class="math inline">\(s\)</span>, calculate <span class="math inline">\(\mu_*^{(s)}=\beta_0^{(s)}+\beta_1^{(s)}x_*\)</span>. To draw a new outcome, sample <span class="math inline">\(Y_*^{(s)}\sim N(\mu_*^{(s)},(\sigma^{(s)})^2)\)</span>.</p>
+<section id="the-law-of-total-variance-proves-why-prediction-is-wider" class="level3">
+<h3 class="anchored" data-anchor-id="the-law-of-total-variance-proves-why-prediction-is-wider">9.1 The law of total variance proves why prediction is wider</h3>
+<p>The posterior predictive variance decomposes as</p>
+<p><span class="math display">\[
+\begin{aligned}
+\operatorname{Var}(Y_*\mid\mathbf y)
+&amp;=\operatorname E\!\left[\operatorname{Var}(Y_*\mid\boldsymbol\theta,\mathbf y)\mid\mathbf y\right]
++\operatorname{Var}\!\left[\operatorname E(Y_*\mid\boldsymbol\theta,\mathbf y)\mid\mathbf y\right]\\
+&amp;=\operatorname E(\sigma^2\mid\mathbf y)+\operatorname{Var}(\mu_*\mid\mathbf y).
+\end{aligned}
+\]</span></p>
+<p>Both terms are nonnegative. The first term is residual variability and the second is parameter uncertainty. In the exact known-<span class="math inline">\(\sigma\)</span> model, <span class="math inline">\(Y_*\mid\mathbf y\sim N(x_*^\mathsf Tm_n,\sigma^2+x_*^\mathsf TV_nx_*)\)</span>.</p>
+</section>
+<section id="two-bands-on-the-same-graph" class="level3">
+<h3 class="anchored" data-anchor-id="two-bands-on-the-same-graph">9.2 Two bands on the same graph</h3>
+<div class="cell">
+<div>
+<div id="webr-10" class="exercise-cell">
+
+</div>
+<script type="webr-10-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJsYWJlbCI6InczLXR3by1iYW5kcyIsInJ1bmJ1dHRvbiI6dHJ1ZX0sImNvZGUiOiJzZXQuc2VlZCg2MDQzMDgpXG54IDwtIHNlcSg0OCw4OCxsZW5ndGgub3V0PTM1KVxueSA8LSA1MDAwICsgMTA1Kih4LTcwKSArIHJub3JtKGxlbmd0aCh4KSxzZD04MDApXG5YIDwtIGNiaW5kKDEseC03MCk7IHNpZ21hIDwtIDgwMFxubTAgPC0gYyg1MDAwLDEwMCk7IFYwIDwtIGRpYWcoYygxMDAwXjIsNDBeMikpXG5WbiA8LSBzb2x2ZShzb2x2ZShWMCkrY3Jvc3Nwcm9kKFgpL3NpZ21hXjIpXG5tbiA8LSBhcy52ZWN0b3IoVm4lKiUoc29sdmUoVjApJSolbTArY3Jvc3Nwcm9kKFgseSkvc2lnbWFeMikpXG5nIDwtIHNlcSg0NSw5MCxsZW5ndGgub3V0PTE2MClcblhnIDwtIGNiaW5kKDEsZy03MClcbm11IDwtIGFzLnZlY3RvcihYZyUqJW1uKVxuc2VfbWVhbiA8LSBzcXJ0KHJvd1N1bXMoKFhnJSolVm4pKlhnKSlcbnNlX2Z1dHVyZSA8LSBzcXJ0KHNlX21lYW5eMitzaWdtYV4yKVxucGxvdCh4LHkscGNoPTE2LGNvbD1hZGp1c3Rjb2xvcihcInN0ZWVsYmx1ZTRcIiwuNDUpLFxuICAgICB4bGltPXJhbmdlKGcpLHlsaW09cmFuZ2UoYyh5LG11KzIqc2VfZnV0dXJlLG11LTIqc2VfZnV0dXJlKSksXG4gICAgIHhsYWI9XCJUZW1wZXJhdHVyZSAoRilcIix5bGFiPVwiUmlkZXNcIixcbiAgICAgbWFpbj1cIk5hcnJvdyA9IGF2ZXJhZ2U7IHdpZGUgPSBhIGZ1dHVyZSBkYXlcIilcbnBvbHlnb24oYyhnLHJldihnKSksYyhtdS0xLjk2KnNlX2Z1dHVyZSxyZXYobXUrMS45NipzZV9mdXR1cmUpKSxcbiAgICAgICAgY29sPWFkanVzdGNvbG9yKFwiZ29sZGVucm9kMlwiLC4yNSksYm9yZGVyPU5BKVxucG9seWdvbihjKGcscmV2KGcpKSxjKG11LTEuOTYqc2VfbWVhbixyZXYobXUrMS45NipzZV9tZWFuKSksXG4gICAgICAgIGNvbD1hZGp1c3Rjb2xvcihcInN0ZWVsYmx1ZVwiLC40MCksYm9yZGVyPU5BKVxubGluZXMoZyxtdSxjb2w9XCJuYXZ5XCIsbHdkPTMpXG5sZWdlbmQoXCJ0b3BsZWZ0XCIsYyhcIk1lYW4gY3JlZGlibGUgYmFuZFwiLFwiUHJlZGljdGl2ZSBiYW5kXCIpLFxuICAgICAgIGZpbGw9YyhhZGp1c3Rjb2xvcihcInN0ZWVsYmx1ZVwiLC40MCksYWRqdXN0Y29sb3IoXCJnb2xkZW5yb2QyXCIsLjI1KSksYnR5PVwiblwiKSJ9
+</script>
+</div>
+</div>
+<p>The two bands shown are <strong>exact Bayesian Normal intervals conditional on our constructed data, chosen priors and known <span class="math inline">\(\sigma\)</span></strong>, not classical confidence bands and not outputs from the book’s fitted Stan model.</p>
+</section>
+<section id="do-the-same-using-the-real-stan-fit-in-rstudio" class="level3">
+<h3 class="anchored" data-anchor-id="do-the-same-using-the-real-stan-fit-in-rstudio">9.3 Do the same using the real Stan fit in RStudio</h3>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode r code-copy code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>new_days <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">temp_feel =</span> <span class="fu">c</span>(<span class="dv">55</span>, <span class="dv">65</span>, <span class="dv">75</span>, <span class="dv">85</span>))</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>mean_draws <span class="ot">&lt;-</span> <span class="fu">posterior_linpred</span>(fit_bikes, <span class="at">newdata =</span> new_days, <span class="at">transform =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>future_draws <span class="ot">&lt;-</span> <span class="fu">posterior_predict</span>(fit_bikes, <span class="at">newdata =</span> new_days)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(mean_draws, <span class="dv">2</span>, quantile, <span class="at">probs =</span> <span class="fu">c</span>(.<span class="dv">025</span>,.<span class="dv">5</span>,.<span class="dv">975</span>))</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="fu">apply</span>(future_draws, <span class="dv">2</span>, quantile, <span class="at">probs =</span> <span class="fu">c</span>(.<span class="dv">025</span>,.<span class="dv">5</span>,.<span class="dv">975</span>))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Check numeric scales and whether Normal predictions below zero are plausible</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(future_draws[,<span class="dv">3</span>] <span class="sc">&lt;</span> <span class="dv">0</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Remember that this model is <strong>association-based</strong>. Predictions at temperatures outside the observed range are extrapolations and require particular caution.</p>
+</section>
+</section>
+<section id="checks" class="level2">
+<h2 class="anchored" data-anchor-id="checks">10. Checking the model, not just the sampler</h2>
+<p><strong>MCMC diagnostics</strong> ask whether Stan explored the posterior adequately. <strong>Posterior predictive checks</strong> ask whether the fitted model can generate data that resemble what we observed. Passing the first check does not guarantee passing the second.</p>
+<section id="posterior-predictive-checking-in-the-book" class="level3">
+<h3 class="anchored" data-anchor-id="posterior-predictive-checking-in-the-book">10.1 Posterior predictive checking in the book</h3>
+<p>The book finds that the bike model captures much of the overall location and spread of ride counts, but simulated distributions do not perfectly reproduce the shape of the observed distribution. That is useful information: the Normal one-predictor model is a starting point, not a complete explanation of daily ridership.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode r code-copy code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># RStudio after fitting</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">pp_check</span>(fit_bikes, <span class="at">nreps =</span> <span class="dv">50</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Read this plot: Does the dark observed curve look typical of the</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># lighter simulated curves? Where does it differ in shape or spread?</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="what-is-being-simulated-mathematically" class="level3">
+<h3 class="anchored" data-anchor-id="what-is-being-simulated-mathematically">10.2 What is being simulated mathematically?</h3>
+<p>For posterior draw <span class="math inline">\(\boldsymbol\theta^{(s)}\)</span>, simulate one replicated value at each observed predictor <span class="math inline">\(x_i\)</span>:</p>
+<p><span class="math display">\[
+y_i^{rep,(s)}\sim N(\beta_0^{(s)}+\beta_1^{(s)}x_i,(\sigma^{(s)})^2).
+\]</span></p>
+<p>Do this repeatedly. The density or scatter of the replicated data should look broadly like the observed data <strong>if the model represents important features adequately</strong>. Disagreement points to a possible model limitation, not automatically a software bug.</p>
+</section>
+<section id="visual-demonstration-how-a-model-can-miss-two-groups" class="level3">
+<h3 class="anchored" data-anchor-id="visual-demonstration-how-a-model-can-miss-two-groups">10.3 Visual demonstration: how a model can miss two groups</h3>
+<div class="cell">
+<div>
+<div id="webr-11" class="exercise-cell">
+
+</div>
+<script type="webr-11-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJsYWJlbCI6InczLWNoZWNrLXR3by1ncm91cHMiLCJydW5idXR0b24iOnRydWV9LCJjb2RlIjoic2V0LnNlZWQoNjA0MzA5KVxub2JzZXJ2ZWQgPC0gYyhybm9ybSgxMDAsMjUwMCw0NTApLCBybm9ybSgxMDAsNTQwMCw0NTApKVxuc2ltdWxhdGVkIDwtIHJub3JtKDIwMCxtZWFuKG9ic2VydmVkKSxzZD1zZChvYnNlcnZlZCkpXG5oaXN0KG9ic2VydmVkLGJyZWFrcz0zMCxwcm9iYWJpbGl0eT1UUlVFLFxuICAgICBjb2w9YWRqdXN0Y29sb3IoXCJzdGVlbGJsdWVcIiwuNCksYm9yZGVyPVwid2hpdGVcIixcbiAgICAgeGxhYj1cIkRhaWx5IHJpZGVzXCIsbWFpbj1cIkEgc2luZ2xlIE5vcm1hbCBzaGFwZSBtYXkgbWlzcyB0d28gY2x1c3RlcnNcIilcbmxpbmVzKGRlbnNpdHkoc2ltdWxhdGVkKSxjb2w9XCJmaXJlYnJpY2tcIixsd2Q9MylcbmxlZ2VuZChcInRvcHJpZ2h0XCIsYyhcIk9ic2VydmVkIGhpc3RvZ3JhbVwiLFwiU2luZ2xlLU5vcm1hbCBzaW11bGF0aW9uXCIpLFxuICAgICAgIGZpbGw9YyhhZGp1c3Rjb2xvcihcInN0ZWVsYmx1ZVwiLC40KSxcImZpcmVicmlja1wiKSxidHk9XCJuXCIpIn0=
+</script>
+</div>
+</div>
+<p>This is a <strong>constructed illustration</strong>, not a plot of the book’s 500-day dataset. The lesson: having the correct average and standard deviation can still hide a missing pattern. Think about whether a variable such as weekend status, membership type, season or another predictor might explain subgroups.</p>
+</section>
+<section id="prediction-accuracy-and-validation" class="level3">
+<h3 class="anchored" data-anchor-id="prediction-accuracy-and-validation">10.4 Prediction accuracy and validation</h3>
+<p>A posterior predictive distribution is not automatically accurate. We can quantify errors, interval coverage, and out-of-sample performance. The book’s <code>bayesrules</code> package includes helpers such as <code>prediction_summary()</code> and <code>prediction_summary_cv()</code>. Cross-validation repeatedly holds out data, fits the model on the remaining observations, and evaluates predictions for the held-out observations. It is computationally expensive with Stan but more informative for new-data performance than only assessing the fitted observations.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode r code-copy code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(bayesrules)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">prediction_summary</span>(fit_bikes, <span class="at">data =</span> bikes)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Cross-validation can refit models and take substantial time.</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Consult ?prediction_summary_cv for fold and runtime settings.</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># prediction_summary_cv(fit_bikes, data = bikes, k = 5)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+</section>
+<section id="chapter-11-more-realistic-regression-structures" class="level2">
+<h2 class="anchored" data-anchor-id="chapter-11-more-realistic-regression-structures">11. Chapter 11: more realistic regression structures</h2>
+<section id="a-categorical-predictor-changes-the-intercept" class="level3">
+<h3 class="anchored" data-anchor-id="a-categorical-predictor-changes-the-intercept">11.1 A categorical predictor changes the intercept</h3>
+<p>A <strong>categorical predictor</strong> labels groups rather than measuring a continuous amount. Suppose <span class="math inline">\(W=0\)</span> for weekdays and <span class="math inline">\(W=1\)</span> for weekends. A no-interaction model is</p>
+<p><span class="math display">\[\mu=\beta_0+\beta_1x+\beta_2W.\]</span></p>
+<p>For weekdays, <span class="math inline">\(\mu=\beta_0+\beta_1x\)</span>. For weekends, <span class="math inline">\(\mu=(\beta_0+\beta_2)+\beta_1x\)</span>. Thus <span class="math inline">\(\beta_2\)</span> is the <strong>difference between group intercepts</strong>, with the same slope in both groups.</p>
+<div class="cell">
+<div>
+<div id="webr-12" class="exercise-cell">
+
+</div>
+<script type="webr-12-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJsYWJlbCI6InczLXBhcmFsbGVsIiwicnVuYnV0dG9uIjp0cnVlfSwiY29kZSI6InggPC0gc2VxKDQ1LDkwLGxlbmd0aC5vdXQ9MTAwKVxucGxvdCh4LCA1MDAwKzEwMCooeC03MCksdHlwZT1cIm5cIix5bGltPWMoMTAwMCw5MDAwKSxcbiAgICAgeGxhYj1cIlRlbXBlcmF0dXJlIChGKVwiLHlsYWI9XCJFeHBlY3RlZCByaWRlc1wiLFxuICAgICBtYWluPVwiQ2F0ZWdvcnkgZWZmZWN0OiBzYW1lIHNsb3BlLCBkaWZmZXJlbnQgaGVpZ2h0XCIpXG5saW5lcyh4LDUwMDArMTAwKih4LTcwKSxjb2w9XCJuYXZ5XCIsbHdkPTMpXG5saW5lcyh4LDYyMDArMTAwKih4LTcwKSxjb2w9XCJmaXJlYnJpY2tcIixsd2Q9MylcbmxlZ2VuZChcInRvcGxlZnRcIixjKFwiV2Vla2RheVwiLFwiV2Vla2VuZFwiKSxjb2w9YyhcIm5hdnlcIixcImZpcmVicmlja1wiKSxsd2Q9MyxidHk9XCJuXCIpIn0=
+</script>
+</div>
+</div>
+</section>
+<section id="add-another-quantitative-predictor" class="level3">
+<h3 class="anchored" data-anchor-id="add-another-quantitative-predictor">11.2 Add another quantitative predictor</h3>
+<p>For temperature <span class="math inline">\(x_1\)</span> and humidity <span class="math inline">\(x_2\)</span>:</p>
+<p><span class="math display">\[\mu=\beta_0+\beta_1x_1+\beta_2x_2.\]</span></p>
+<p>Now <span class="math inline">\(\beta_1\)</span> is the change in mean rides for one additional degree <strong>holding humidity fixed</strong>. It need not equal the coefficient from a one-predictor model. A multiple regression coefficient is a <strong>conditional association</strong>, not automatically a causal effect.</p>
+<p><strong>Prior choice gets harder with multiple predictors.</strong> Intercept, slope and interaction scales depend on coding, centering and measurement units. Prior predictive simulation remains useful. Strongly correlated predictors may make the separate slopes difficult to identify.</p>
+</section>
+<section id="interaction-the-slope-itself-changes-by-group" class="level3">
+<h3 class="anchored" data-anchor-id="interaction-the-slope-itself-changes-by-group">11.3 Interaction: the slope itself changes by group</h3>
+<p>The book discusses interactions using weather and location. With group indicator <span class="math inline">\(W\)</span>, an interaction model is</p>
+<p><span class="math display">\[\mu=\beta_0+\beta_1x+\beta_2W+\beta_3xW.\]</span></p>
+<p>If <span class="math inline">\(W=0\)</span>, the slope is <span class="math inline">\(\beta_1\)</span>. If <span class="math inline">\(W=1\)</span>, the slope becomes <span class="math inline">\(\beta_1+\beta_3\)</span>. Therefore <strong><span class="math inline">\(\beta_3\)</span> is the difference between the two slopes</strong>. An interaction is not merely two groups having different averages. It describes different relationships with <span class="math inline">\(x\)</span>.</p>
+<div class="cell">
+<div>
+<div id="webr-13" class="exercise-cell">
+
+</div>
+<script type="webr-13-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJsYWJlbCI6InczLWludGVyYWN0aW9uIiwicnVuYnV0dG9uIjp0cnVlfSwiY29kZSI6InggPC0gc2VxKDQ1LDkwLGxlbmd0aC5vdXQ9MTAwKVxud2Vla2VuZF9leHRyYV9zbG9wZSA8LSA2MCAgICAgICMgVHJ5IDAgdG8gcmVtb3ZlIGludGVyYWN0aW9uXG5iYXNlIDwtIDUwMDArODAqKHgtNzApXG5vdGhlciA8LSA1NzAwKyg4MCt3ZWVrZW5kX2V4dHJhX3Nsb3BlKSooeC03MClcbnBsb3QoeCxiYXNlLHR5cGU9XCJsXCIseWxpbT1yYW5nZShjKGJhc2Usb3RoZXIpKSxsd2Q9Myxjb2w9XCJuYXZ5XCIsXG4gICAgIHhsYWI9XCJUZW1wZXJhdHVyZSAoRilcIix5bGFiPVwiRXhwZWN0ZWQgcmlkZXNcIixcbiAgICAgbWFpbj1cIkludGVyYWN0aW9uOiBncm91cCBsaW5lcyBhcmUgbm90IHBhcmFsbGVsXCIpXG5saW5lcyh4LG90aGVyLGx3ZD0zLGNvbD1cImZpcmVicmlja1wiKVxubGVnZW5kKFwidG9wbGVmdFwiLGMoXCJXZWVrZGF5XCIsXCJXZWVrZW5kXCIpLGNvbD1jKFwibmF2eVwiLFwiZmlyZWJyaWNrXCIpLGx3ZD0zLGJ0eT1cIm5cIikifQ==
+</script>
+</div>
+</div>
+</section>
+<section id="fit-an-extended-model-in-desktop-r" class="level3">
+<h3 class="anchored" data-anchor-id="fit-an-extended-model-in-desktop-r">11.4 Fit an extended model in desktop R</h3>
+<p>Chapter 11 studies multiple-variable relationships and interactions with the <code>bike_users</code> and weather examples. The <code>bike_users</code> dataset includes casual and registered riders and offers a natural way to illustrate categorical predictors.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode r code-copy code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(bayesrules)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(rstanarm)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">data</span>(<span class="st">"bike_users"</span>, <span class="at">package =</span> <span class="st">"bayesrules"</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(bike_users)       <span class="co"># Inspect actual names and factor levels first</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co"># One possible extension using the book's case-study structure:</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Inspect str(bike_users) before running this model.</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>fit_user <span class="ot">&lt;-</span> <span class="fu">stan_glm</span>(</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  rides <span class="sc">~</span> temp_actual <span class="sc">*</span> weekend <span class="sc">+</span> user,</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> bike_users, <span class="at">family =</span> <span class="fu">gaussian</span>(),</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">chains =</span> <span class="dv">4</span>, <span class="at">iter =</span> <span class="dv">2000</span>, <span class="at">seed =</span> <span class="dv">604</span>, <span class="at">refresh =</span> <span class="dv">0</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(fit_user)</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="fu">posterior_interval</span>(fit_user)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="fu">pp_check</span>(fit_user)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The code above is an <strong>illustrative extension</strong>, not an exact reproduction of a particular model result from Chapter 11. It should be run after checking the data’s coding and whether the proposed response and predictors suit your research question. For a book-matching interaction, see Chapter 11’s weather and location analysis.</p>
+</section>
+</section>
+<section id="exercises-explain-first-compute-second" class="level2">
+<h2 class="anchored" data-anchor-id="exercises-explain-first-compute-second">12. Exercises: explain first, compute second</h2>
+<section id="exercise-1-parameter-identification" class="level3">
+<h3 class="anchored" data-anchor-id="exercise-1-parameter-identification">Exercise 1: Parameter identification</h3>
+<p>On a scatterplot of rides versus temperature, explain what changing each of <span class="math inline">\(\beta_{0c}\)</span>, <span class="math inline">\(\beta_1\)</span>, and <span class="math inline">\(\sigma\)</span> does. Why is a centered intercept often easier to interpret than the intercept at 0°F?</p>
+</section>
+<section id="exercise-2-elicit-a-prior" class="level3">
+<h3 class="anchored" data-anchor-id="exercise-2-elicit-a-prior">Exercise 2: Elicit a prior</h3>
+<p>A transportation expert says that mean ridership at a typical temperature is 6,000 and gives a central 95% plausible range of 4,000–8,000. Propose a Normal prior for the centered intercept. Show how you obtained its standard deviation.</p>
+</section>
+<section id="exercise-3-prior-predictive-criticism" class="level3">
+<h3 class="anchored" data-anchor-id="exercise-3-prior-predictive-criticism">Exercise 3: Prior predictive criticism</h3>
+<p>In the prior-predictive graph, explain how a model can imply negative ride counts. Suggest two defensible responses to this problem.</p>
+</section>
+<section id="exercise-4-posterior-derivation" class="level3">
+<h3 class="anchored" data-anchor-id="exercise-4-posterior-derivation">Exercise 4: Posterior derivation</h3>
+<p>From the Normal likelihood and the <span class="math inline">\(N_2(m_0,V_0)\)</span> prior with known <span class="math inline">\(\sigma\)</span>, prove the formula for posterior precision <span class="math inline">\(V_n^{-1}\)</span> and explain its statistical interpretation.</p>
+</section>
+<section id="exercise-5-stan-interpretation" class="level3">
+<h3 class="anchored" data-anchor-id="exercise-5-stan-interpretation">Exercise 5: Stan interpretation</h3>
+<p>Suppose actual Stan output for a slope has a 95% credible interval that lies entirely above zero. State what this implies and what it does <strong>not</strong> establish. Why are <span class="math inline">\(\widehat R\)</span>, ESS and divergence warnings still needed?</p>
+</section>
+<section id="exercise-6-future-prediction" class="level3">
+<h3 class="anchored" data-anchor-id="exercise-6-future-prediction">Exercise 6: Future prediction</h3>
+<p>Explain why an interval for rides on <strong>one new day</strong> should be wider than a credible interval for the <strong>mean on all days</strong> at the same temperature. Use the variance decomposition in Section 9.</p>
+</section>
+<section id="exercise-7-interactions" class="level3">
+<h3 class="anchored" data-anchor-id="exercise-7-interactions">Exercise 7: Interactions</h3>
+<p>Show algebraically that the slopes in a <span class="math inline">\(W=0/1\)</span> interaction model are <span class="math inline">\(\beta_1\)</span> and <span class="math inline">\(\beta_1+\beta_3\)</span>. What would <span class="math inline">\(\beta_3=0\)</span> mean?</p>
+</section>
+<section id="exercise-8-applied-rstudio-task" class="level3">
+<h3 class="anchored" data-anchor-id="exercise-8-applied-rstudio-task">Exercise 8: Applied RStudio task</h3>
+<p>Fit the book’s bike model, show <code>prior_summary()</code>, a trace plot, posterior intervals and <code>pp_check()</code>. Explain the slope in units, describe the sampler diagnostics, and identify one pattern that the one-predictor model might miss.</p>
+</section>
+</section>
+<section id="glossary-of-technical-terms" class="level2">
+<h2 class="anchored" data-anchor-id="glossary-of-technical-terms">13. Glossary of technical terms</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Term</th>
+<th style="text-align: left;">Meaning in these notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Parameter</td>
+<td style="text-align: left;">An unknown numerical feature of the data-generating model</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Intercept</td>
+<td style="text-align: left;">Model mean at a predictor reference value</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Centering</td>
+<td style="text-align: left;">Re-expressing a predictor relative to a useful reference, such as its mean</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Slope</td>
+<td style="text-align: left;">Change in conditional mean per one-unit change in predictor</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Residual SD</td>
+<td style="text-align: left;">Typical scatter of observations around the conditional mean</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sampling model</td>
+<td style="text-align: left;">Probability distribution assumed for the observed outcome given parameters</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Likelihood</td>
+<td style="text-align: left;">Observed-data density considered as a function of unknown parameters</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Prior</td>
+<td style="text-align: left;">Probability distribution expressing parameter uncertainty before data updating</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Joint prior</td>
+<td style="text-align: left;">Distribution for several model parameters together</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Prior predictive</td>
+<td style="text-align: left;">Distribution of possible data before conditioning on the observed responses</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Posterior</td>
+<td style="text-align: left;">Updated joint distribution of parameters given data and assumptions</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Conjugate model</td>
+<td style="text-align: left;">Prior and likelihood combination with a familiar posterior family</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Precision</td>
+<td style="text-align: left;">Inverse of variance or covariance, measuring information on an inverse scale</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Posterior draws</td>
+<td style="text-align: left;">Simulated parameter values approximating the posterior</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Stan</td>
+<td style="text-align: left;">A probabilistic programming and MCMC computation system</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">HMC / NUTS</td>
+<td style="text-align: left;">Stan sampling algorithms that use posterior geometry to explore efficiently</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Chain</td>
+<td style="text-align: left;">One sequence of MCMC parameter draws</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Warmup</td>
+<td style="text-align: left;">Initial sampling stage used for adaptation, normally discarded from inference</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\widehat R\)</span></td>
+<td style="text-align: left;">A diagnostic comparing multiple chains</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ESS</td>
+<td style="text-align: left;">Effective sample size after allowing for dependence of MCMC draws</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Divergence</td>
+<td style="text-align: left;">HMC warning of potentially unreliable posterior exploration</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Credible interval</td>
+<td style="text-align: left;">Range containing specified posterior probability for a parameter or mean</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Posterior predictive</td>
+<td style="text-align: left;">Distribution of a future response integrating parameter uncertainty and new observation variation</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Posterior predictive check</td>
+<td style="text-align: left;">Comparison of observed patterns with patterns simulated from the fitted model</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Interaction</td>
+<td style="text-align: left;">Dependence of one predictor’s association on the level of another predictor</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Extrapolation</td>
+<td style="text-align: left;">Predicting outside the range of predictor values used in fitting</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="references-and-software" class="level2">
+<h2 class="anchored" data-anchor-id="references-and-software">References and software</h2>
+<p><strong>Required reading:</strong> Johnson, A. A., Ott, M. Q., and Dogucu, M. <em>Bayes Rules! An Introduction to Applied Bayesian Modeling</em>, <a href="https://www.bayesrulesbook.com/chapter-9.html">Ch. 9</a>, <a href="https://www.bayesrulesbook.com/chapter-10.html">Ch. 10</a>, and <a href="https://www.bayesrulesbook.com/chapter-11.html">Ch. 11</a>.</p>
+<p><strong>R packages:</strong> <a href="https://cran.r-project.org/package=bayesrules"><code>bayesrules</code></a> supplies the teaching datasets and supporting functions; <a href="https://mc-stan.org/rstanarm/"><code>rstanarm</code></a> fits Stan-based Bayesian regression models; <code>bayesplot</code> supplies visual posterior and model-checking tools. Interactive cells on this page use <strong>base R inside Quarto Live/webR</strong>, avoiding an unverified promise that Stan can run on GitHub Pages.</p>
+<script type="webr-data">
+eyJvcHRpb25zIjp7ImJhc2VVcmwiOiJodHRwczovL3dlYnIuci13YXNtLm9yZy92MC42LjAvIn0sInBhY2thZ2VzIjp7InBrZ3MiOlsiZXZhbHVhdGUiLCJrbml0ciIsImh0bWx0b29scyJdLCJyZXBvcyI6W119LCJyZW5kZXJfZGYiOiJkZWZhdWx0In0=
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3siY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTM7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xMyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEzID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTMtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMy1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMyA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTMsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTI7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEyID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTItY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTIsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzExID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTEsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTA7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xMCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEwID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTAtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMC1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTAsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC05IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV85O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItOSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzkgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici05LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItOS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV85ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl85LCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtOCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfODtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTgiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl84ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItOC1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTgtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfOCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfOCwge30pO1xuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTciLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzc7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici03IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNyA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTctY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici03LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzcgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzcsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC02IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV82O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItNiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzYgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici02LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItNi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV82ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl82LCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtNSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfNTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTUiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl81ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItNS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTUtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfNSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfNSwge30pO1xuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTQiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici00IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNCA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTQtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici00LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzQgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzQsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0zIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8zO1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItMyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzMgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0zLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItMy1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8zID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8zLCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTIiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl8yID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMi1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTItY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfMiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMiwge30pO1xuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTEiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMSA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xLWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzEgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzEsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXByZWx1ZGUiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ3ZWJST2pzID0ge1xuICBjb25zdCB7IFdlYlIsIENoYW5uZWxUeXBlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lLldlYlI7XG4gIGNvbnN0IHtcbiAgICBXZWJSRXZhbHVhdG9yLFxuICAgIFdlYlJFbnZpcm9ubWVudE1hbmFnZXIsXG4gICAgc2V0dXBSLFxuICAgIGI2NERlY29kZSxcbiAgICBjb2xsYXBzZVBhdGhcbiAgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG5cbiAgY29uc3Qgc3RhdHVzQ29udGFpbmVyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJleGVyY2lzZS1sb2FkaW5nLXN0YXR1c1wiKTtcbiAgY29uc3QgaW5kaWNhdG9yQ29udGFpbmVyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJleGVyY2lzZS1sb2FkaW5nLWluZGljYXRvclwiKTtcbiAgaW5kaWNhdG9yQ29udGFpbmVyLmNsYXNzTGlzdC5yZW1vdmUoXCJkLW5vbmVcIik7XG5cbiAgbGV0IHN0YXR1c1RleHQgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpXG4gIHN0YXR1c1RleHQuY2xhc3NMaXN0ID0gXCJleGVyY2lzZS1sb2FkaW5nLWRldGFpbHNcIjtcbiAgc3RhdHVzVGV4dCA9IHN0YXR1c0NvbnRhaW5lci5hcHBlbmRDaGlsZChzdGF0dXNUZXh0KTtcbiAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBJbml0aWFsaXNlYDtcblxuICAvLyBIb2lzdCBpbmRpY2F0b3Igb3V0IGZyb20gZmluYWwgc2xpZGUgd2hlbiBydW5uaW5nIHVuZGVyIHJldmVhbFxuICBjb25zdCByZXZlYWxTdGF0dXMgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKFwiLnJldmVhbCAuZXhlcmNpc2UtbG9hZGluZy1pbmRpY2F0b3JcIik7XG4gIGlmIChyZXZlYWxTdGF0dXMpIHtcbiAgICByZXZlYWxTdGF0dXMucmVtb3ZlKCk7XG4gICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvcihcIi5yZXZlYWwgPiAuc2xpZGVzXCIpLmFwcGVuZENoaWxkKHJldmVhbFN0YXR1cyk7XG4gIH1cblxuICAvLyBNYWtlIGFueSByZXZlYWwgc2xpZGVzIHdpdGggbGl2ZSBjZWxscyBzY3JvbGxhYmxlXG4gIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoXCIucmV2ZWFsIC5leGVyY2lzZS1jZWxsXCIpLmZvckVhY2goKGVsKSA9PiB7XG4gICAgZWwuY2xvc2VzdCgnc2VjdGlvbi5zbGlkZScpLmNsYXNzTGlzdC5hZGQoXCJzY3JvbGxhYmxlXCIpO1xuICB9KVxuXG4gIC8vIHdlYlIgc3VwcGxlbWVudGFsIGRhdGEgYW5kIG9wdGlvbnNcbiAgY29uc3QgZGF0YUNvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici1kYXRhXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgZGF0YSA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKGRhdGFDb250ZW50KSk7XG5cbiAgLy8gR3JhYiBsaXN0IG9mIHJlc291cmNlcyB0byBiZSBkb3dubG9hZGVkXG4gIGNvbnN0IGZpbGVzQ29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ2ZnMtZmlsZVxcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGZpbGVzID0gSlNPTi5wYXJzZShiNjREZWNvZGUoZmlsZXNDb250ZW50KSk7XG5cbiAgLy8gSW5pdGlhbGlzZSB3ZWJSIGFuZCBzZXR1cCBmb3IgUiBjb2RlIGV2YWx1YXRpb25cbiAgbGV0IHdlYlJQcm9taXNlID0gKGFzeW5jICh3ZWJSKSA9PiB7XG4gICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyB3ZWJSYDtcbiAgICBhd2FpdCB3ZWJSLmluaXQoKTtcblxuICAgIC8vIEluc3RhbGwgcHJvdmlkZWQgbGlzdCBvZiBwYWNrYWdlc1xuICAgIC8vIEVuc3VyZSB3ZWJSIGRlZmF1bHQgcmVwbyBpcyBpbmNsdWRlZFxuICAgIGRhdGEucGFja2FnZXMucmVwb3MucHVzaChcImh0dHBzOi8vcmVwby5yLXdhc20ub3JnXCIpXG4gICAgYXdhaXQgZGF0YS5wYWNrYWdlcy5wa2dzLm1hcCgocGtnKSA9PiAoKSA9PiB7XG4gICAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYERvd25sb2FkaW5nIHBhY2thZ2U6ICR7cGtnfWA7XG4gICAgICByZXR1cm4gd2ViUi5ldmFsUlZvaWQoYFxuICAgICAgICB3ZWJyOjppbnN0YWxsKHBrZywgcmVwb3MgPSByZXBvcylcbiAgICAgICAgbGlicmFyeShwa2csIGNoYXJhY3Rlci5vbmx5ID0gVFJVRSlcbiAgICAgIGAsIHsgZW52OiB7XG4gICAgICAgIHBrZzogcGtnLFxuICAgICAgICByZXBvczogZGF0YS5wYWNrYWdlcy5yZXBvcyxcbiAgICAgIH19KTtcbiAgICB9KS5yZWR1Y2UoKGN1ciwgbmV4dCkgPT4gY3VyLnRoZW4obmV4dCksIFByb21pc2UucmVzb2x2ZSgpKTtcblxuICAgIC8vIERvd25sb2FkIGFuZCBpbnN0YWxsIHJlc291cmNlc1xuICAgIGF3YWl0IGZpbGVzLm1hcCgoZmlsZSkgPT4gYXN5bmMgKCkgPT4ge1xuICAgICAgY29uc3QgbmFtZSA9IGZpbGUuc3Vic3RyaW5nKGZpbGUubGFzdEluZGV4T2YoJy8nKSArIDEpO1xuICAgICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyByZXNvdXJjZTogJHtuYW1lfWA7XG4gICAgICBjb25zdCByZXNwb25zZSA9IGF3YWl0IGZldGNoKGZpbGUpO1xuICAgICAgaWYgKCFyZXNwb25zZS5vaykge1xuICAgICAgICB0aHJvdyBuZXcgRXJyb3IoYENhbid0IGRvd25sb2FkIFxcYCR7ZmlsZX1cXGAuIEVycm9yICR7cmVzcG9uc2Uuc3RhdHVzfTogXCIke3Jlc3BvbnNlLnN0YXR1c1RleHR9XCIuYCk7XG4gICAgICB9XG4gICAgICBjb25zdCBkYXRhID0gYXdhaXQgcmVzcG9uc2UuYXJyYXlCdWZmZXIoKTtcblxuICAgICAgLy8gU3RvcmUgVVJMcyBpbiB0aGUgY3dkIHdpdGhvdXQgYW55IHN1YmRpcmVjdG9yeSBzdHJ1Y3R1cmVcbiAgICAgIGlmIChmaWxlLmluY2x1ZGVzKFwiOi8vXCIpKSB7XG4gICAgICAgIGZpbGUgPSBuYW1lO1xuICAgICAgfVxuXG4gICAgICAvLyBDb2xsYXBzZSBoaWdoZXIgZGlyZWN0b3J5IHN0cnVjdHVyZVxuICAgICAgZmlsZSA9IGNvbGxhcHNlUGF0aChmaWxlKTtcblxuICAgICAgLy8gQ3JlYXRlIGRpcmVjdG9yeSB0cmVlLCBpZ25vcmluZyBcImRpcmVjdG9yeSBleGlzdHNcIiBWRlMgZXJyb3JzXG4gICAgICBjb25zdCBwYXJ0cyA9IGZpbGUuc3BsaXQoJy8nKS5zbGljZSgwLCAtMSk7XG4gICAgICBsZXQgcGF0aCA9ICcnO1xuICAgICAgd2hpbGUgKHBhcnRzLmxlbmd0aCA+IDApIHtcbiAgICAgICAgcGF0aCArPSBwYXJ0cy5zaGlmdCgpICsgJy8nO1xuICAgICAgICBjb25zdCBhbmFseXNpcyA9IGF3YWl0IHdlYlIuRlMuYW5hbHl6ZVBhdGgocGF0aCk7XG4gICAgICAgIGlmICghYW5hbHlzaXMuZXhpc3RzKSB7XG4gICAgICAgICAgdHJ5IHtcbiAgICAgICAgICAgIGF3YWl0IHdlYlIuRlMubWtkaXIocGF0aCk7XG4gICAgICAgICAgfSBjYXRjaCAoZSkge1xuICAgICAgICAgICAgdGhyb3cgbmV3IEVycm9yKGBGaWxlc3lzdGVtIEVycm9yOiBcIiR7ZS5tZXNzYWdlfVwiLmApO1xuICAgICAgICAgIH1cbiAgICAgICAgfVxuICAgICAgfVxuXG4gICAgICAvLyBXcml0ZSB0aGlzIGZpbGUgdG8gdGhlIFZGU1xuICAgICAgcmV0dXJuIGF3YWl0IHdlYlIuRlMud3JpdGVGaWxlKGZpbGUsIG5ldyBVaW50OEFycmF5KGRhdGEpKTtcbiAgICB9KS5yZWR1Y2UoKGN1ciwgbmV4dCkgPT4gY3VyLnRoZW4obmV4dCksIFByb21pc2UucmVzb2x2ZSgpKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgSW5zdGFsbGluZyB3ZWJSIHNoaW1zYDtcbiAgICBhd2FpdCB3ZWJSLmV2YWxSVm9pZChgd2Vicjo6c2hpbV9pbnN0YWxsKClgKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgV2ViUiBlbnZpcm9ubWVudCBzZXR1cGA7XG4gICAgYXdhaXQgc2V0dXBSKHdlYlIsIGRhdGEpO1xuXG4gICAgc3RhdHVzVGV4dC5yZW1vdmUoKTtcbiAgICBpZiAoc3RhdHVzQ29udGFpbmVyLmNoaWxkcmVuLmxlbmd0aCA9PSAwKSB7XG4gICAgICBzdGF0dXNDb250YWluZXIucGFyZW50Tm9kZS5yZW1vdmUoKTtcbiAgICB9XG4gICAgcmV0dXJuIHdlYlI7XG4gIH0pKG5ldyBXZWJSKGRhdGEub3B0aW9ucykpO1xuXG4gIC8vIEtlZXAgdHJhY2sgb2YgaW5pdGlhbCBPSlMgYmxvY2sgcmVuZGVyXG4gIGNvbnN0IHJlbmRlcmVkT2pzID0ge307XG5cbiAgY29uc3QgcHJvY2VzcyA9IGFzeW5jIChjb250ZXh0LCBpbnB1dHMpID0+IHtcbiAgICBjb25zdCB3ZWJSID0gYXdhaXQgd2ViUlByb21pc2U7XG4gICAgY29uc3QgZXZhbHVhdG9yID0gbmV3IFdlYlJFdmFsdWF0b3Iod2ViUiwgY29udGV4dClcbiAgICBhd2FpdCBldmFsdWF0b3IucHJvY2VzcyhpbnB1dHMpO1xuICAgIHJldHVybiBldmFsdWF0b3IuY29udGFpbmVyO1xuICB9XG5cbiAgcmV0dXJuIHtcbiAgICBwcm9jZXNzLFxuICAgIHdlYlJQcm9taXNlLFxuICAgIHJlbmRlcmVkT2pzLFxuICB9O1xufVxuIn1dfQ==
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+</section>
+
+</main>
+<!-- /main column -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../..";
+window._ojs.paths.runtimeToRoot = "../../../..";
+window._ojs.paths.docToRoot = "..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<script src="week3_files/libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

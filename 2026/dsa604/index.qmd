@@ -139,16 +139,16 @@ TEACHING SCHEDULE
 
 Morning sessions are lectures and guided computational demonstrations. Afternoon sessions are practicals.
 
-| Session | Date | Time | Hours | Format |
-|:--:|:--|:--|:--:|:--|
-| 01 | 14 Nov 2026 | 08:00 am – 12:00 pm | 4 | Lecture |
-| 02 | 28 Nov 2026 | 08:00 am – 12:00 pm | 4 | Lecture |
-| 03 | 28 Nov 2026 | 01:00 pm – 05:00 pm | 4 | **Practical** |
-| 04 | 05 Dec 2026 | 08:00 am – 12:00 pm | 4 | Lecture |
-| 05 | 12 Dec 2026 | 08:00 am – 12:00 pm | 4 | Lecture |
-| 06 | 02 Jan 2027 | 08:00 am – 12:00 pm | 4 | Lecture |
-| 07 | 02 Jan 2027 | 01:00 pm – 05:00 pm | 4 | **Practical** |
-| 08 | 09 Jan 2027 | 08:00 am – 12:00 pm | 4 | Discussion |
+| Session | Date        | Time                | Hours | Format        |
+|:-------:|:------------|:--------------------|:-----:|:--------------|
+|   01    | 14 Nov 2026 | 08:00 am – 12:00 pm |   4   | Lecture       |
+|   02    | 28 Nov 2026 | 08:00 am – 12:00 pm |   4   | Lecture       |
+|   03    | 28 Nov 2026 | 01:00 pm – 05:00 pm |   4   | **Practical** |
+|   04    | 05 Dec 2026 | 08:00 am – 12:00 pm |   4   | Lecture       |
+|   05    | 12 Dec 2026 | 08:00 am – 12:00 pm |   4   | Lecture       |
+|   06    | 02 Jan 2027 | 08:00 am – 12:00 pm |   4   | Lecture       |
+|   07    | 02 Jan 2027 | 01:00 pm – 05:00 pm |   4   | **Practical** |
+|   08    | 09 Jan 2027 | 08:00 am – 12:00 pm |   4   | Discussion    |
 
 ## Weekly lessons {#weekly-lessons}
 
@@ -158,7 +158,7 @@ Morning sessions are lectures and guided computational demonstrations. Afternoon
 
 Six lecture sessions and two practical sessions, with lecture notes and supporting materials linked as they become available.
 
-:::::::::::::::::: week-grid
+::::::::::: week-grid
 ::: {.week-card .week-active}
 [SESSION 01 · 14 NOV 2026 · LECTURE]{.week-no}
 
@@ -186,7 +186,7 @@ Grid approximation, Monte Carlo ideas, posterior simulation, and an introduction
 
 Hands-on computation using R, with practical exercises, datasets, and scripts.
 
-[Materials forthcoming]{.lesson-pending}
+Practical session
 :::
 
 ::: week-card
@@ -196,17 +196,17 @@ Hands-on computation using R, with practical exercises, datasets, and scripts.
 
 MCMC methods, convergence, diagnostics, effective sample size, and posterior summaries.
 
-[Materials forthcoming]{.lesson-pending}
+Self-study and assignment
 :::
 
 ::: week-card
 [SESSION 05 · 05 DEC 2026 · LECTURE]{.week-no}
 
-### Bayesian Regression
+### [Bayesian Regression](week3/week3.html)
 
 Regression models, prior specification, posterior interpretation, and computation.
 
-[Materials forthcoming]{.lesson-pending}
+[Open lecture notes](week3/week3.html){.lesson-link}
 :::
 
 ::: week-card
@@ -238,7 +238,7 @@ Applied Bayesian analysis using R, with selected comparisons in Python/PyMC.
 
 [Materials forthcoming]{.lesson-pending}
 :::
-::::::::::::::::::
+:::::::::::
 
 ## Software {#software}
 
@@ -246,11 +246,11 @@ Applied Bayesian analysis using R, with selected comparisons in Python/PyMC.
 COMPUTATIONAL TOOLS
 :::
 
-::::::: grid-two
+::::: grid-two
 ::: panel
 ### R (primary)
 
-```{.r}
+``` r
 library(tidyverse)
 library(bayesrules)
 library(rstanarm)
@@ -265,12 +265,12 @@ library(loo)
 ::: panel
 ### Python (selected comparisons)
 
-```{.python}
+``` python
 import pymc as pm
 import arviz as az
 ```
 :::
-:::::::
+:::::
 
 ## Primary references {#reference}
 
@@ -278,7 +278,7 @@ import arviz as az
 READING AND REFERENCES
 :::
 
-::::::: reference-grid
+::::: reference-grid
 ::: reference-card
 ### Bayes Rules!
 
@@ -298,7 +298,7 @@ Martin, O. A., Kumar, R., & Lao, J.
 
 [Read the online book](https://bayesiancomputationbook.com/)
 :::
-:::::::
+:::::
 
 ## Course resources {#resources}
 

@@ -1,0 +1,515 @@
+---
+title: "DSA 604 | Week 3: Bayesian Regression"
+author: "Department of Statistics, University of Sri Jayewardenepura"
+date: "2026-12-05"
+date-format: "D MMMM YYYY"
+format:
+  live-html:
+    theme: cosmo
+    css: ../styles.css
+    page-layout: article
+    toc: true
+    toc-depth: 2
+    toc-location: right
+    number-sections: false
+    smooth-scroll: true
+    code-copy: true
+    code-overflow: wrap
+    webr:
+      cell-options:
+        edit: true
+        autorun: false
+        runbutton: true
+engine: knitr
+body-classes: week-notes
+title-block-banner: false
+---
+
+{{< include ../_extensions/r-wasm/live/_knitr.qmd >}}
+
+::::: hero
+:::: hero-inner
+[DSA 604 2.0 · Bayesian Computation · Week 03 · Lecture session 05]{.eyebrow}
+
+# Bayesian Regression — a visual introduction
+
+**Main source:** *Bayes Rules!* Chapters 9, 10 and 11 · **Main idea:** start with a picture, understand the story, then use Bayesian tools to express uncertainty.
+
+::: hero-actions
+[Course homepage](../index.html){.btn .btn-secondary} [Jump to the first graphic](#big-picture){.btn .btn-primary}
+:::
+::::
+:::::
+
+::::: course-facts
+::: fact-card
+Teaching sequence **Week 03**
+:::
+::: fact-card
+Timetable session **05 · Lecture**
+:::
+::: fact-card
+Date **05 December 2026**
+:::
+::: fact-card
+Contact time **4 hours**
+:::
+:::::
+
+::: {.callout-important}
+## Today's teaching approach
+This week is intentionally **less mathematical and more visual**.
+
+We will repeatedly ask four simple questions:
+
+1. **What pattern do we see?**  
+2. **What line or model summarizes that pattern?**  
+3. **How uncertain are we about that line?**  
+4. **Does the model produce sensible predictions?**
+:::
+
+::: {.version-note}
+**Lecturer edition.** The code cells are editable and designed to run in the browser. This version includes short teaching notes and suggested answers for the exercises.
+:::
+
+## Reading guide
+
+This lecture is built from the following chapters of *Bayes Rules!*:
+
+- [Chapter 9: Simple Normal Regression](https://www.bayesrulesbook.com/chapter-9.html)
+- [Chapter 10: Evaluating Regression Models](https://www.bayesrulesbook.com/chapter-10.html)
+- [Chapter 11: Extending the Normal Regression Model](https://www.bayesrulesbook.com/chapter-11.html)
+
+We keep the **book as the main reference**, but the class explanation below is intentionally simplified.
+
+### Learning outcomes
+By the end of the session, you should be able to:
+
+- explain Bayesian regression in plain language;
+- read a scatterplot and describe what the fitted line is doing;
+- distinguish the **average trend** from **future observations**;
+- interpret uncertainty visually;
+- use posterior predictive checks as a visual diagnostic;
+- understand how regression changes when we add groups, more predictors, and interactions.
+
+## 1. The big picture {#big-picture}
+
+Imagine we record **daily bicycle rides** and **temperature**. We want to know:
+
+> As temperature changes, how does the average number of rides change?
+
+A regression model gives a **line** for the average pattern. A Bayesian regression model gives a **family of plausible lines**, not just one fixed line.
+
+### Plain-language dictionary
+
+- **response**: the thing we want to explain or predict  
+- **predictor**: the variable used to help explain the response  
+- **regression line**: the model's average trend  
+- **posterior**: what we believe about the model after seeing the data  
+- **prediction**: what the model says may happen for a new case  
+- **uncertainty**: the fact that many different model values are plausible
+
+### 1.1 Picture first: data cloud + line
+
+The simplest visual idea is this:
+
+- each dot is one day;
+- the line is the **average relationship**;
+- the vertical spread around the line is the **natural variability**.
+
+```{webr}
+#| label: webr-week3-picture1
+set.seed(60451)
+temp <- seq(15, 34, length.out = 60)
+rides <- 220 + 28 * temp + rnorm(60, sd = 120)
+plot(temp, rides, pch = 16, col = rgb(0.1, 0.3, 0.6, 0.55),
+     xlab = "Temperature", ylab = "Daily rides",
+     main = "A regression story starts with a scatterplot")
+abline(lm(rides ~ temp), lwd = 3, col = "firebrick")
+```
+
+::: {.callout-note}
+## What to notice
+- The dots are not all on one line.  
+- The line shows the **middle trend**.  
+- The scatter around the line shows that temperature is **not the only influence**.
+:::
+
+### 1.2 One tiny formula — and its meaning
+
+We only need one model statement:
+
+$$
+\text{average rides} = \beta_0 + \beta_1 \times \text{temperature}
+$$
+
+Read it in plain English:
+
+- **intercept** $\beta_0$: where the line starts;
+- **slope** $\beta_1$: how much the average response changes when the predictor increases by one unit.
+
+For today's lecture, **the picture is more important than the formula**.
+
+## 2. Bayesian thinking: not one line, but many plausible lines
+
+In ordinary regression, students often think there is one final correct line. Bayesian thinking is different:
+
+> There are many plausible lines. Some are more believable than others after seeing the data.
+
+### 2.1 Visualising prior beliefs
+
+Before seeing the data, we can imagine several plausible trends.
+
+```{webr}
+#| label: webr-week3-prior-lines
+set.seed(60452)
+x <- seq(-2, 2, length.out = 80)
+plot(x, 8 + x, type = "n", ylim = c(0, 18),
+     xlab = "Centered temperature", ylab = "Expected rides",
+     main = "Before seeing data: many plausible lines")
+for(i in 1:25){
+  b0 <- rnorm(1, 9, 1.8)
+  b1 <- rnorm(1, 1.5, 0.7)
+  lines(x, b0 + b1 * x, col = rgb(0.1, 0.4, 0.7, 0.22), lwd = 2)
+}
+```
+
+### 2.2 After seeing data: the posterior becomes more focused
+
+The data help rule out implausible lines.
+
+```{webr}
+#| label: webr-week3-posterior-lines
+set.seed(60453)
+x <- seq(-2, 2, length.out = 80)
+plot(x, 8 + x, type = "n", ylim = c(0, 18),
+     xlab = "Centered temperature", ylab = "Expected rides",
+     main = "After seeing data: the plausible lines tighten")
+for(i in 1:25){
+  b0 <- rnorm(1, 9.5, 0.6)
+  b1 <- rnorm(1, 1.7, 0.25)
+  lines(x, b0 + b1 * x, col = rgb(0.8, 0.2, 0.2, 0.25), lwd = 2)
+}
+```
+
+::: {.callout-tip}
+## Main message
+A Bayesian regression result is not “the line”. It is a **distribution of plausible lines**.
+:::
+
+## 3. Uncertainty around the fitted trend
+
+Students often understand this much better through a shaded band than through equations.
+
+### 3.1 Average trend with an uncertainty ribbon
+
+```{webr}
+#| label: webr-week3-ribbon
+set.seed(60454)
+x <- seq(15, 34, length.out = 60)
+y <- 220 + 28 * x + rnorm(60, sd = 120)
+fit <- lm(y ~ x)
+grid <- seq(min(x), max(x), length.out = 100)
+pred <- predict(fit,
+                newdata = data.frame(x = grid),
+                interval = "confidence")
+plot(x, y, pch = 16, col = rgb(0.1, 0.3, 0.6, 0.45),
+     xlab = "Temperature", ylab = "Daily rides",
+     main = "The line shows the average trend")
+polygon(c(grid, rev(grid)), c(pred[,2], rev(pred[,3])),
+        col = rgb(0.2, 0.6, 0.9, 0.25), border = NA)
+lines(grid, pred[,1], col = "firebrick", lwd = 3)
+```
+
+::: {.callout-note}
+## How to read this graph
+- The **red line** is the average trend.  
+- The **blue shaded band** shows uncertainty about the average trend.  
+- The band is about the **line**, not about every future point.
+:::
+
+## 4. Average trend versus future observation
+
+This is one of the most important ideas in Chapters 9 and 10.
+
+### 4.1 Why future outcomes vary more
+
+Even if we know the trend quite well, future observations still bounce around because real data are noisy.
+
+```{webr}
+#| label: webr-week3-mean-vs-prediction
+set.seed(60455)
+x <- seq(15, 34, length.out = 60)
+y <- 220 + 28 * x + rnorm(60, sd = 120)
+fit <- lm(y ~ x)
+grid <- seq(min(x), max(x), length.out = 100)
+conf <- predict(fit, newdata = data.frame(x = grid), interval = "confidence")
+pred <- predict(fit, newdata = data.frame(x = grid), interval = "prediction")
+plot(x, y, pch = 16, col = rgb(0.2, 0.2, 0.5, 0.35),
+     xlab = "Temperature", ylab = "Daily rides",
+     main = "Confidence band versus prediction band")
+polygon(c(grid, rev(grid)), c(pred[,2], rev(pred[,3])),
+        col = rgb(0.9, 0.7, 0.2, 0.25), border = NA)
+polygon(c(grid, rev(grid)), c(conf[,2], rev(conf[,3])),
+        col = rgb(0.2, 0.6, 0.9, 0.35), border = NA)
+lines(grid, conf[,1], col = "firebrick", lwd = 3)
+legend("topleft",
+       legend = c("Mean uncertainty", "Future observation uncertainty"),
+       fill = c(rgb(0.2, 0.6, 0.9, 0.35), rgb(0.9, 0.7, 0.2, 0.25)),
+       bty = "n")
+```
+
+::: {.callout-important}
+## One sentence summary
+The **prediction band** is wider because it must allow for both:
+
+1. uncertainty about the line, and  
+2. random day-to-day variation around the line.
+:::
+
+## 5. Are we happy with the model?
+
+A model is useful only if it captures the main pattern in the data.
+
+### 5.1 Residual plot: what did the line miss?
+
+A **residual** is simply:
+
+> observed value − fitted value
+
+Residuals help us see what the line failed to explain.
+
+```{webr}
+#| label: webr-week3-residuals
+set.seed(60456)
+x <- seq(15, 34, length.out = 60)
+y <- 220 + 28 * x + rnorm(60, sd = 120)
+fit <- lm(y ~ x)
+plot(fitted(fit), resid(fit), pch = 16, col = rgb(0.4, 0.1, 0.6, 0.55),
+     xlab = "Fitted values", ylab = "Residuals",
+     main = "Residual plot")
+abline(h = 0, lty = 2, lwd = 2)
+```
+
+### 5.2 Posterior predictive idea, visually
+
+Instead of asking only “Did we fit the line?”, a Bayesian asks:
+
+> If this model were true, could it generate data that look like ours?
+
+```{webr}
+#| label: webr-week3-ppc
+set.seed(60457)
+observed <- rnorm(120, mean = 50, sd = 8)
+sim1 <- rnorm(120, mean = 50, sd = 8)
+sim2 <- rnorm(120, mean = 50, sd = 12)
+hist(observed, breaks = 18, probability = TRUE,
+     col = rgb(0.1, 0.4, 0.8, 0.35), border = "white",
+     main = "Observed data versus simulated data",
+     xlab = "Outcome")
+lines(density(sim1), lwd = 2, col = "firebrick")
+lines(density(sim2), lwd = 2, col = "darkgreen")
+legend("topright",
+       legend = c("Observed histogram", "Simulated set 1", "Simulated set 2"),
+       lwd = c(10, 2, 2),
+       col = c(rgb(0.1, 0.4, 0.8, 0.35), "firebrick", "darkgreen"),
+       bty = "n")
+```
+
+::: {.callout-note}
+## Visual model checking
+If simulated data look very different from the observed data, the model may be missing something important.
+:::
+
+## 6. Going beyond one predictor
+
+Chapters 10 and 11 show that regression becomes more flexible when we add **groups**, **more predictors**, and **interactions**.
+
+### 6.1 A categorical predictor: two groups, two lines or shifted lines
+
+Suppose we compare weekday and weekend rides.
+
+```{webr}
+#| label: webr-week3-groups
+set.seed(60458)
+temp1 <- runif(40, 15, 34)
+temp2 <- runif(40, 15, 34)
+r1 <- 220 + 28 * temp1 + rnorm(40, sd = 100)
+r2 <- 120 + 35 * temp2 + rnorm(40, sd = 100)
+plot(temp1, r1, pch = 16, col = rgb(0.1, 0.3, 0.7, 0.55),
+     xlim = c(15,34), ylim = range(c(r1,r2)),
+     xlab = "Temperature", ylab = "Daily rides",
+     main = "Different groups can have different patterns")
+points(temp2, r2, pch = 17, col = rgb(0.8, 0.2, 0.2, 0.55))
+abline(lm(r1 ~ temp1), col = "navy", lwd = 3)
+abline(coef(lm(r2 ~ temp2))[1], coef(lm(r2 ~ temp2))[2], col = "firebrick", lwd = 3)
+legend("topleft", legend = c("Weekday", "Weekend"), pch = c(16,17),
+       col = c("navy", "firebrick"), bty = "n")
+```
+
+### 6.2 Two predictors: controlling for another variable
+
+When we add a second predictor, we ask:
+
+> What is the relationship between rides and temperature **after taking the other variable into account**?
+
+You can think of multiple regression as a way to compare more similar situations.
+
+### 6.3 Interaction: when one predictor changes the effect of another
+
+An interaction means:
+
+> the slope for one predictor is not the same at all levels of another predictor.
+
+```{webr}
+#| label: webr-week3-interaction
+x <- seq(0, 10, length.out = 100)
+plot(x, 10 + 2*x, type = "n", ylim = c(5, 45),
+     xlab = "Study hours", ylab = "Expected score",
+     main = "Interaction: the slope changes by group")
+lines(x, 12 + 1.5*x, lwd = 3, col = "navy")
+lines(x, 8 + 3.0*x, lwd = 3, col = "firebrick")
+legend("topleft", legend = c("Group A", "Group B"),
+       lwd = 3, col = c("navy", "firebrick"), bty = "n")
+```
+
+::: {.callout-tip}
+## Plain-English meaning of an interaction
+If the lines are **not parallel**, the effect of one predictor depends on the level of the other predictor.
+:::
+
+## 7. Bayes Rules! package workshop in RStudio
+
+The browser graphics above are for intuition. The **book-style applied analysis** should still be practiced in RStudio.
+
+### 7.1 Chapter 9 style analysis
+
+```{.r .code-copy}
+# install.packages(c("bayesrules", "rstanarm", "bayesplot"))
+library(bayesrules)
+library(rstanarm)
+data("bikes", package = "bayesrules")
+plot(rides ~ temp_feel, data = bikes, pch = 16, cex = 0.5)
+
+fit_bikes <- stan_glm(
+  rides ~ temp_feel,
+  data = bikes,
+  family = gaussian(),
+  chains = 4, iter = 2000, seed = 604
+)
+print(fit_bikes)
+posterior_interval(fit_bikes, prob = 0.95)
+```
+
+### 7.2 Chapter 10 and 11 style follow-up
+
+```{.r .code-copy}
+# Examples for local RStudio work
+pp_check(fit_bikes)
+plot(fit_bikes, plotfun = "trace")
+
+# Then extend to multiple predictors and interactions
+fit_extended <- stan_glm(
+  rides ~ temp_feel + windspeed + humidity,
+  data = bikes,
+  family = gaussian(),
+  chains = 4, iter = 2000, seed = 604
+)
+print(fit_extended)
+```
+
+::: {.callout-warning}
+## Important practical note
+The **browser cells** are for immediate visual learning.  
+The **Stan-based models** from *Bayes Rules!* should be run in RStudio.
+:::
+
+## 8. Quick recap
+
+### If you remember only five things, remember these:
+
+1. A regression line summarizes the **average trend**.  
+2. Bayesian regression gives **many plausible lines**, not just one.  
+3. A shaded band helps us visualize **uncertainty**.  
+4. The **prediction band** is wider than the mean band.  
+5. Good Bayesian modeling also checks whether simulated data look like the real data.
+
+## 9. Practice tasks
+
+### Exercise 1
+In the first scatterplot, what does the red line represent?
+
+### Exercise 2
+In the prior-lines plot, what does a wider spread of lines mean?
+
+### Exercise 3
+Why is the prediction band wider than the confidence band?
+
+### Exercise 4
+In the residual plot, what would a visible curve pattern suggest?
+
+### Exercise 5
+In the interaction plot, what do non-parallel lines mean?
+
+
+## 9A. Lecturer notes and suggested answers
+
+::: {.callout-tip collapse="true"}
+## Suggested answer: Exercise 1
+The red line represents the model's estimate of the **average pattern** between the predictor and the response. It is not expected to pass through every dot.
+:::
+
+::: {.callout-tip collapse="true"}
+## Suggested answer: Exercise 2
+A wider spread of prior lines means we were more uncertain before seeing the data. It reflects weaker prior certainty about the intercept and slope.
+:::
+
+::: {.callout-tip collapse="true"}
+## Suggested answer: Exercise 3
+The prediction band is wider because it includes both uncertainty about the trend and the natural scatter of individual outcomes around that trend.
+:::
+
+::: {.callout-tip collapse="true"}
+## Suggested answer: Exercise 4
+A curved pattern suggests the straight-line model may be missing nonlinearity. The model might need a transformed predictor or a more flexible mean structure.
+:::
+
+::: {.callout-tip collapse="true"}
+## Suggested answer: Exercise 5
+Non-parallel lines mean there is an interaction. The effect of one predictor is different for different groups.
+:::
+
+### Short teaching plan
+
+| Time | Teaching move |
+|:--|:--|
+| 0–35 min | Introduce the regression story using the scatterplot and fitted line. |
+| 35–75 min | Explain prior vs posterior using the two plausible-line graphics. |
+| 75–120 min | Focus on uncertainty bands and mean vs prediction. |
+| 120–165 min | Model checking and posterior predictive idea. |
+| 165–210 min | Groups, multiple predictors, interactions. |
+| 210–240 min | Bayes Rules! package demonstration and summary discussion. |
+
+## 10. Technical terms in very simple language
+
+| Term | Simple explanation |
+|:--|:--|
+| posterior | what we believe after seeing the data |
+| prior | what we believed before seeing the data |
+| credible interval | a range of plausible parameter values |
+| prediction interval | a range of plausible values for a new observation |
+| residual | what the model missed for one observation |
+| predictor | an explanatory variable |
+| response | the outcome we want to explain |
+| interaction | when the effect of one variable changes across another |
+| posterior predictive check | comparing the observed data with data simulated from the model |
+| MCMC | a simulation method for drawing from complicated posterior distributions |
+
+## 11. Preparation for next week
+
+Before the next lecture:
+
+1. Re-read the graphs in this lecture and explain each to a classmate in plain language.  
+2. Read the relevant examples in *Bayes Rules!* Chapters 9–11.  
+3. In RStudio, try fitting one `stan_glm()` model using the `bikes` data.  
+4. Ask yourself: *What does this graph tell me that a formula alone does not?*
