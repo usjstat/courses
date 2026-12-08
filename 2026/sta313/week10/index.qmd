@@ -1,0 +1,377 @@
+---
+title: "Week 10: Bayesian Decision Analysis"
+subtitle: "Posterior expected payoff, loss and the practical value of information | STA 313 1.0"
+author: "Dr. Rajitha M. Silva"
+toc: true
+toc-depth: 3
+number-sections: false
+---
+
+<div class="back-home-wrap"><a href="../index.html" class="back-home">← Back to course homepage</a></div>
+
+# 1. Learning outcomes
+
+By the end of this lesson, students should be able to construct conditional regret tables, apply the Bayes decision rule using posterior expected payoff or loss, evaluate a complete information-dependent decision policy, and examine whether a recommendation changes with the cost or quality of information.
+
+# 2. Revision: Weeks 08 and 09
+
+A prior describes uncertainty before observing new evidence. A likelihood describes how probable the evidence is under each state. A posterior describes uncertainty after observing the evidence. A decision requires one further ingredient: the consequences of each action.
+
+```{mermaid}
+flowchart TD
+ A[Prior probabilities] --> C[Bayesian updating]
+ B[Observed evidence and likelihoods] --> C
+ C --> D[Posterior probabilities]
+ E[Payoff or loss matrix] --> F[Posterior expected payoff or loss]
+ D --> F
+ F --> G[Optimal action for observed evidence]
+ G --> H[Average over possible reports before sampling]
+ H --> I[Compare information value with cost]
+```
+
+Let $A_i$ denote an alternative, $S_j$ a state of nature, $a_{ij}$ a payoff, and $X$ a report. Write $p_j=\Pr(S_j)$, $l_{xj}=\Pr(X=x\mid S_j)$ and $m_x=\Pr(X=x)$.
+
+$$m_x=\sum_j p_jl_{xj},\qquad p_{j\mid x}=\frac{p_jl_{xj}}{m_x}.$$
+
+Only reports with $m_x>0$ need a posterior calculation.
+
+::: {.callout-note}
+## Table convention
+Alternatives are rows and states of nature are columns in every payoff, cost and regret matrix. In probability matrices, reports are rows and states of nature are columns. A policy summary lists reports and the corresponding actions.
+:::
+
+## A quick recall of the cricket example
+
+In Week 09, organizing the match gave payoffs of 180 and -50 thousand LKR under high and low attendance. Not organizing gave zero. The prior probabilities were 0.25 and 0.75. A favourable report had likelihoods 0.50 and 0.10 respectively.
+
+The prior EMV of organizing was 7.5 thousand LKR. After a favourable report, the posterior probability of high attendance was $0.125/0.20=0.625$, and the conditional EMV was 93.75 thousand LKR. The expected payoff with sample information, averaging over all reports and their optimal actions, was 18.75 thousand LKR. EVSI was 11.25 thousand LKR. These are different quantities: the payoff conditional on a favourable report is not the expected payoff before purchasing the survey.
+
+# 3. Two equivalent ways to make a Bayes decision
+
+For rewards, maximize posterior expected payoff:
+
+$$V_i(x)=\sum_j a_{ij}p_{j\mid x}.$$
+
+Define conditional opportunity loss by comparing each payoff with the best payoff in its own state column:
+
+$$b_j=\max_i a_{ij},\qquad r_{ij}=b_j-a_{ij}.$$
+
+Then minimize posterior expected opportunity loss:
+
+$$R_i(x)=\sum_j r_{ij}p_{j\mid x}=\sum_j b_jp_{j\mid x}-V_i(x).$$
+
+The first term does not depend on the action. Thus maximizing $V_i(x)$ and minimizing $R_i(x)$ give the same optimal actions, including ties. For an actual cost matrix, minimize expected cost directly. Regret for costs is the cost minus the minimum cost in its column.
+
+# 4. Worked example 1: Selecting a sports training facility investment
+
+Adapted from Exercise 3, Section 9.9-1 of the reference book. A sports organization must select one of three facility investment plans. Future demand may be poor, fair or good. All monetary figures below are in **LKR millions**. The figures are illustrative, not observed data.
+
+| Alternative | Poor | Fair | Good |
+|:---|---:|---:|---:|
+| Prior probability | 0.30 | 0.50 | 0.20 |
+| A: Small facility | 0.50 | 1.00 | 1.50 |
+| B: Medium facility | 0.00 | 1.50 | 2.50 |
+| C: Large facility | -1.50 | 0.50 | 3.50 |
+
+A feasibility survey can return a poor, fair or good demand forecast. Its historical predictive performance is represented by the following likelihoods.
+
+| Survey report | Poor demand | Fair demand | Good demand |
+|:---|---:|---:|---:|
+| Poor | 0.70 | 0.20 | 0.00 |
+| Fair | 0.20 | 0.70 | 0.20 |
+| Good | 0.10 | 0.10 | 0.80 |
+| Column total | 1 | 1 | 1 |
+
+The survey costs LKR 100,000. Determine the prior decision, posterior decisions, EVPI, EVSI and whether the survey should be purchased.
+
+## Step 1. Prior expected payoff
+
+Multiply each payoff by the prior probability of its column. Add across each row.
+
+| Alternative | Poor weighted | Fair weighted | Good weighted | EMV |
+|:---|---:|---:|---:|---:|
+| A | 0.15 | 0.50 | 0.30 | 0.95 |
+| B | 0 | 0.75 | 0.50 | **1.25** |
+| C | -0.45 | 0.25 | 0.70 | 0.50 |
+
+Choose B before obtaining information.
+
+## Step 2. Construct conditional opportunity loss
+
+The column maxima are 0.50, 1.50 and 3.50. For example, under good demand, choosing B gives 2.50 rather than 3.50, so regret is 1.00. Under poor demand, C gives -1.50 rather than 0.50, so regret is 2.00.
+
+| Alternative | Poor | Fair | Good | Prior EOL |
+|:---|---:|---:|---:|---:|
+| A | 0 | 0.50 | 2.00 | 0.65 |
+| B | 0.50 | 0 | 1.00 | **0.35** |
+| C | 2.00 | 1.00 | 0 | 1.10 |
+
+For B, $EOL=0.30(0.50)+0.50(0)+0.20(1)=0.35$. Every regret is nonnegative and every state column has a zero.
+
+$$EPPI=0.30(0.50)+0.50(1.50)+0.20(3.50)=1.60.$$
+
+$$EVPI=1.60-1.25=0.35.$$
+
+## Step 3. Joint and marginal probabilities
+
+Multiply each likelihood by the prior at the top of its state column. For example, $\Pr(X=\text{Poor},S=\text{Poor})=0.70(0.30)=0.21$. Add across each report row to obtain its marginal probability.
+
+| Report | Poor | Fair | Good | Marginal |
+|:---|---:|---:|---:|---:|
+| Poor | 0.21 | 0.10 | 0 | 0.31 |
+| Fair | 0.06 | 0.35 | 0.04 | 0.45 |
+| Good | 0.03 | 0.05 | 0.16 | 0.24 |
+| Total | 0.30 | 0.50 | 0.20 | 1 |
+
+## Step 4. Posterior probabilities
+
+Divide each joint probability by the marginal probability at the end of its row. For a good report, the posterior probability of good demand is $0.16/0.24=0.6667$.
+
+| Report | Poor | Fair | Good |
+|:---|---:|---:|---:|
+| Poor | 0.6774 | 0.3226 | 0 |
+| Fair | 0.1333 | 0.7778 | 0.0889 |
+| Good | 0.1250 | 0.2083 | 0.6667 |
+
+Each row sums to one, subject to rounding. The original likelihood columns, rather than rows, sum to one.
+
+```{r}
+#| echo: false
+#| fig-width: 8
+#| fig-height: 4
+P <- rbind(c(.3,.5,.2),c(.21,.10,0)/.31,c(.06,.35,.04)/.45,c(.03,.05,.16)/.24)
+barplot(t(P), beside=TRUE, names.arg=c("Prior","Poor report","Fair report","Good report"), col=c("#64748b","#0d9488","#2563eb"), ylim=c(0,1), ylab="Probability", legend.text=c("Poor demand","Fair demand","Good demand"), args.legend=list(x="topright",bty="n"))
+```
+
+## Step 5. Posterior expected payoff
+
+For each report, multiply the original payoff entries by the corresponding posterior probabilities and sum across each alternative row. For a poor report the weighted table is:
+
+| Alternative | Poor weighted | Fair weighted | Good weighted | EMV |
+|:---|---:|---:|---:|---:|
+| A | 0.3387 | 0.3226 | 0 | **0.6613** |
+| B | 0 | 0.4839 | 0 | 0.4839 |
+| C | -1.0161 | 0.1613 | 0 | -0.8548 |
+
+For a fair report:
+
+| Alternative | Poor weighted | Fair weighted | Good weighted | EMV |
+|:---|---:|---:|---:|---:|
+| A | 0.0667 | 0.7778 | 0.1333 | 0.9778 |
+| B | 0 | 1.1667 | 0.2222 | **1.3889** |
+| C | -0.2000 | 0.3889 | 0.3111 | 0.5000 |
+
+For a good report:
+
+| Alternative | Poor weighted | Fair weighted | Good weighted | EMV |
+|:---|---:|---:|---:|---:|
+| A | 0.0625 | 0.2083 | 1.0000 | 1.2708 |
+| B | 0 | 0.3125 | 1.6667 | 1.9792 |
+| C | -0.1875 | 0.1042 | 2.3333 | **2.2500** |
+
+Use unrounded probabilities for calculations. The policy is A after a poor report, B after a fair report, and C after a good report.
+
+## Step 6. Verify using posterior expected regret
+
+For a good report, multiply the regret matrix by the posterior probabilities for that report.
+
+| Alternative | Poor weighted | Fair weighted | Good weighted | EOL |
+|:---|---:|---:|---:|---:|
+| A | 0 | 0.1042 | 1.3333 | 1.4375 |
+| B | 0.0625 | 0 | 0.6667 | 0.7292 |
+| C | 0.2500 | 0.2083 | 0 | **0.4583** |
+
+Similarly the minimum posterior EOL for poor and fair reports is 0.161290 and 0.155556, attained by A and B respectively. Both methods produce the same policy.
+
+## Step 7. Evaluate the policy before sampling
+
+Weight the best conditional EMV for each report by its marginal probability. Do not average the three conditional EMVs equally.
+
+| Report | Probability | Action | Best conditional EMV | Weighted EMV |
+|:---|---:|:---|---:|---:|
+| Poor | 0.31 | A | 0.661290 | 0.205 |
+| Fair | 0.45 | B | 1.388889 | 0.625 |
+| Good | 0.24 | C | 2.250000 | 0.540 |
+| Total | 1 | | | **1.370** |
+
+$$EVSI=1.370-1.250=0.120.$$
+
+The survey costs 0.100 million LKR. The net expected gain is 0.020 million LKR (20,000). Purchase the survey under the assumed expected monetary value criterion. The maximum acceptable cost is LKR 120,000.
+
+The expected remaining regret is $0.31(0.161290)+0.45(0.155556)+0.24(0.458333)=0.230$ million. Thus $EVPI=EVSI+0.230=0.350$ million.
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 3.5
+v <- c(1.25,1.37,1.60)
+b <- barplot(v,names.arg=c("Without survey","With survey (gross)","Perfect information"),col=c("#64748b","#0d9488","#2563eb"),ylim=c(0,1.85),ylab="Expected payoff (LKR million)")
+text(b,v+.07,format(v,nsmall=2))
+```
+
+::: {.callout-important}
+The printed answer to Exercise 3 gives smaller monetary figures than those implied by its payoff matrix in millions. The calculations here retain the stated payoff units and use the matrix directly. The survey cost is an added teaching assumption.
+:::
+
+# 5. Worked example 2: Inspection evidence and expected loss
+
+Adapted from Exercise 4 of Section 9.9-1. A sports equipment supplier offers a batch of training balls. The proportion defective, $\theta$, may be 0.15, 0.20, 0.25 or 0.30. The following opportunity losses refer to accepting the batch, relative to the best action under each state. Values are LKR thousands.
+
+| Quantity | 0.15 | 0.20 | 0.25 | 0.30 |
+|:---|---:|---:|---:|---:|
+| Prior probability | 0.40 | 0.30 | 0.20 | 0.10 |
+| Opportunity loss of accepting | 0 | 100 | 150 | 200 |
+
+A random sample of 20 balls contains five defectives. Assume independent Bernoulli observations conditional on the defect rate (a large batch or sampling with replacement).
+
+$$\Pr(X=5\mid\theta)=\binom{20}{5}\theta^5(1-\theta)^{15}.$$
+
+Prior expected opportunity loss of accepting is $0+30+30+20=80$ thousand LKR.
+
+```{r}
+#| echo: true
+#| results: asis
+th <- c(.15,.20,.25,.30)
+p <- c(.4,.3,.2,.1)
+loss <- c(0,100,150,200)
+l <- dbinom(5,20,th)
+j <- p*l
+post <- j/sum(j)
+knitr::kable(rbind(Prior=p,Likelihood=l,Joint=j,Posterior=post,`Weighted loss`=post*loss),digits=5,col.names=as.character(th))
+cat("\nPosterior expected opportunity loss of accepting = ",round(sum(post*loss),3)," thousand LKR.\n")
+```
+
+Construct the likelihood row using the binomial formula, multiply by the prior to obtain the joint row, then divide by the sum of the joint row. Finally multiply posterior probabilities by the loss entries and sum across the row.
+
+The observation raises the expected loss of accepting because five defectives out of twenty shifts probability towards higher defect rates. This does not contradict the nonnegative value of information: the expected loss of a fixed action conditional on a particular report can increase. Information value is assessed before observing the report, averaging optimal actions over all possible reports.
+
+Only the loss of accepting is supplied. Without the loss of rejecting or other alternatives, we cannot determine the optimal decision or EVSI. The textbook's rounded likelihoods can give a different numerical result from exact binomial calculations.
+
+# 6. Sensitivity analysis: how much is the survey worth?
+
+Return to Example 1. Let $c$ be the survey cost in millions. The net gain is $0.120-c$. The break-even cost is 0.120 million. At equality the decision-maker is indifferent.
+
+<div style="border:1px solid #94a3b8;border-radius:10px;padding:18px">
+<label for="w10cost">Survey cost (LKR): <strong id="w10costval">100,000</strong></label>
+<input id="w10cost" type="range" min="0" max="250000" step="5000" value="100000" style="width:100%">
+<p>Expected payoff without survey: LKR 1,250,000</p>
+<p>Expected payoff with survey, net: <strong id="w10net"></strong></p>
+<p>Net expected gain: <strong id="w10gain"></strong></p>
+<p id="w10decision" aria-live="polite"></p>
+</div>
+<script>
+(function(){const s=document.getElementById('w10cost');const f=n=>n.toLocaleString('en-US');function update(){const c=Number(s.value),g=120000-c;document.getElementById('w10costval').textContent=f(c);document.getElementById('w10net').textContent=f(1370000-c);document.getElementById('w10gain').textContent=f(g);document.getElementById('w10decision').textContent=g>0?'Purchase survey':g<0?'Do not purchase survey':'Indifferent';}s.addEventListener('input',update);update();})();
+</script>
+
+## Information quality
+
+An uninformative report has the same likelihood under every state, so the posterior equals the prior and EVSI is zero. Perfect information identifies the state and gives EVSI equal to EVPI. An informative report can still have zero EVSI if the same action remains optimal for every possible report.
+
+# 7. Computational verification and quality sensitivity in R
+
+The matrix operations below reproduce Example 1. To explore report quality, mix the original likelihood matrix with an uninformative report mechanism having the same marginal report probabilities. The parameter $t$ is the fraction of the original signal retained, not a posterior probability.
+
+```{r}
+#| fig-width: 7
+#| fig-height: 4
+p <- c(.3,.5,.2)
+A <- rbind(c(.5,1,1.5),c(0,1.5,2.5),c(-1.5,.5,3.5))
+L <- rbind(c(.7,.2,0),c(.2,.7,.2),c(.1,.1,.8))
+J <- sweep(L,2,p,"*")
+m <- rowSums(J)
+P <- sweep(J,1,m,"/")
+R <- matrix(apply(A,2,max),nrow(A),ncol(A),byrow=TRUE)-A
+V0 <- max(A %*% p)
+EPPI <- sum(apply(A,2,max)*p)
+VSI <- sum(apply(A %*% t(J),2,max))
+remaining <- sum(apply(R %*% t(J),2,min))
+print(c(V0=V0,EPPI=EPPI,EVPI=EPPI-V0,VSI=VSI,EVSI=VSI-V0,remaining=remaining))
+stopifnot(all.equal(EPPI-V0,VSI-V0+remaining))
+U <- matrix(m,nrow=3,ncol=3)
+quality <- seq(0,1,length.out=101)
+value <- sapply(quality,function(t){
+  Lt <- t*L+(1-t)*U
+  Jt <- sweep(Lt,2,p,"*")
+  sum(apply(A %*% base::t(Jt),2,max))-V0
+})
+plot(quality,value,type="l",lwd=2,col="#2563eb",xlab="Fraction of original signal retained",ylab="EVSI (LKR million)",ylim=c(0,.13))
+abline(h=.1,lty=2,col="#b45309")
+legend("topleft",c("EVSI","Survey cost"),lty=c(1,2),col=c("#2563eb","#b45309"),bty="n")
+```
+
+The graph shows that better information need not increase value at a constant rate. The best action can remain unchanged over a range of signal qualities. A survey is worthwhile only where EVSI exceeds its cost.
+
+# 8. Practice questions
+
+## Question 1: Outdoor sports tournament
+
+A tournament organizer must choose an outdoor or indoor venue. Payoffs in LKR thousands are:
+
+| Alternative | Dry | Rain |
+|:---|---:|---:|
+| Prior probability | 0.60 | 0.40 |
+| Outdoor | 120 | -40 |
+| Indoor | 60 | 40 |
+
+A forecast reports dry with probability 0.80 under dry conditions and 0.20 under rain. The other report is rain. Calculate the prior action, regret matrix, posterior policy, EVPI and EVSI. Should the organizer pay LKR 8,000 for the forecast?
+
+::: {.callout-tip collapse="true"}
+## Worked answer
+Prior EMVs are 56 and 52. Choose outdoor. Column maxima are 120 and 40. Regret rows are (0,80) and (60,0), giving prior EOLs 32 and 36. EPPI = 88 and EVPI = 32.
+
+| Report | Dry joint | Rain joint | Marginal |
+|:---|---:|---:|---:|
+| Dry | 0.48 | 0.08 | 0.56 |
+| Rain | 0.12 | 0.32 | 0.44 |
+
+Divide each row by its marginal. For a dry report, outdoor EMV is 54.4/0.56 = 97.1429, indoor is 32/0.56 = 57.1429. For a rain report, outdoor EMV is 1.6/0.44 = 3.6364, indoor is 20/0.44 = 45.4545. Choose outdoor after dry and indoor after rain. Expected payoff with information = 54.4+20=74.4. EVSI = 18.4. Net gain = 10.4 thousand LKR. Purchase the forecast.
+:::
+
+## Question 2: Conceptual checks
+
+1. Can the most probable state differ from the state under which an optimal action earns its largest payoff?
+2. Can posterior expected loss increase after observing a report?
+3. Can an informative report have zero EVSI?
+4. Why must the expected value with information use marginal report probabilities?
+
+::: {.callout-tip collapse="true"}
+## Answers
+1. Yes. The Bayes rule uses all state probabilities and consequences, not just the modal state.
+2. Yes. A particular report may indicate a less favourable state distribution.
+3. Yes. If one action remains optimal for every report, the report does not improve the optimal expected payoff.
+4. Before sampling, reports are random and generally not equally probable. Their marginal probabilities are the correct weights.
+:::
+
+# 9. Formula memory sheet
+
+| Quantity | Formula |
+|:---|:---|
+| Prior optimal payoff | $V_0=\max_i\sum_j a_{ij}p_j$ |
+| Posterior optimal payoff | $V(x)=\max_i\sum_j a_{ij}p_{j\mid x}$ |
+| Conditional regret | $r_{ij}=\max_k a_{kj}-a_{ij}$ |
+| Expected payoff with information | $V_{SI}=\sum_x m_x V(x)$ |
+| Perfect information payoff | $EPPI=\sum_j p_j\max_i a_{ij}$ |
+| Value of sample information | $EVSI=V_{SI}-V_0$ |
+| Value of perfect information | $EVPI=EPPI-V_0$ |
+| Remaining expected regret | $EPPI-V_{SI}$ |
+| Net gain | $EVSI-c$ |
+
+$$0\leq EVSI\leq EVPI,\qquad EVPI=EVSI+\text{remaining expected regret}.$$
+
+These relationships assume the same states, actions and payoffs before and after information, with information optional and acquisition cost excluded from gross value. Decisions here use expected monetary payoff, not risk-sensitive utility.
+
+# 10. Suggested one-hour lecture
+
+| Activity | Minutes |
+|:---|---:|
+| Revision and payoff-loss equivalence | 10 |
+| Facility investment example | 25 |
+| Inspection example | 10 |
+| Sensitivity demonstration | 10 |
+| Conceptual checks | 5 |
+
+Week 11 introduces decision trees, which represent these decisions and observations graphically and extend the analysis to sequential decisions.
+
+# Reference
+
+Gupta, P. K., Hira, D. S., & Kamboj, A. (2012). *Introduction to Operations Research*. S Chand. Chapter 9, Section 9.9-1, Exercises 9.2 (3 and 4), printed pp. 682–683. Sports settings, survey cost and supplementary sensitivity analysis are teaching adaptations.

@@ -1,308 +1,178 @@
 ---
 title: "Statistical Decision Theory"
-subtitle: "STA 313 1.0 - 2026/27"
-author: "Dr. Rajitha M. Silva"
+subtitle: "STA 313 1.0"
 format:
   html:
-    theme: cosmo
-    css: styles.css
     toc: false
     page-layout: full
+    title-block-banner: false
     smooth-scroll: true
-    link-external-newwindow: true
-title-block-banner: false
 ---
 
-::::: hero
-:::: hero-inner
-[Year 3 · Semester 1 · Optional course]{.eyebrow}
-
-# Statistical Decision Theory
-
-A practical introduction to making rational decisions when outcomes are uncertain. We move from payoff and loss tables to decisions under uncertainty and risk, Bayesian updating, decision trees, the value of information, and utility-based choice.
-
-::: hero-actions
-[Explore weekly lessons](#weekly-lessons){.btn .btn-primary} [View course structure](#course-overview){.btn .btn-secondary}
-:::
-::::
-:::::
-
-::::::: course-facts
-::: fact-card
-Course code **STA 313 1.0**
-:::
-
-::: fact-card
-Credit value **1 credit**
-:::
-
-::: fact-card
-Contact hours **15 lecture hours**
-:::
-
-::: fact-card
-Independent learning **45 hours**
-:::
-:::::::
-
-## Course overview {#course-overview}
-
-::: section-kicker
-COURSE OVERVIEW
-:::
-
-### From uncertainty to defensible decisions
-
-The course is built around a simple question: when several actions are available and the future is not fully known, how should we choose?
-
-Students first learn to formulate the decision problem clearly. Only then do we introduce a decision rule and interpret what that rule means in context.
-
-::::::: grid-two
-::: panel
-### What we will study
-
-- Decision alternatives, states of nature, consequences, payoff and loss tables
-- Decision making under certainty, uncertainty, and risk
-- Maximax, Maximin, Minimax Regret, Hurwicz, and Laplace criteria
-- Expected Monetary Value, Expected Opportunity Loss, and EVPI
-- Bayesian updating, posterior decisions, and value of sample information
-- Decision trees and rollback analysis for sequential decisions
-- Utility, certainty equivalents, and risk attitudes
-:::
-
-::::: stack
-::: panel
-### Prerequisites
-
-Probability and Distribution Theory I & II, and Inferential Statistics.
-:::
-
-::: note
-**Learning approach.** Each week starts with a decision problem. We identify the actions, uncertain events, and consequences before introducing the mathematical rule used to choose among the actions.
-:::
-:::::
-:::::::
-
-## Intended learning outcomes {#learning-outcomes}
-
-::: section-kicker
-INTENDED LEARNING OUTCOMES
-:::
-
-### What you should be able to do
-
-::::::::::: ilo-grid
-:::: ilo-card
-::: ilo-num
-1
-:::
-
-Formulate statistical decision problems by identifying alternatives, states of nature, consequences, and available information.
-::::
-
-:::: ilo-card
-::: ilo-num
-2
-:::
-
-Apply and interpret decision criteria under uncertainty and risk, including expected value, opportunity loss, and value of information.
-::::
-
-:::: ilo-card
-::: ilo-num
-3
-:::
-
-Use Bayes’ theorem, posterior probabilities, Bayes decision rules, and decision trees for sequential decision problems.
-::::
-
-:::: ilo-card
-::: ilo-num
-4
-:::
-
-Evaluate decisions under risk using utility functions and explain how risk attitudes can alter an optimal decision.
-::::
-:::::::::::
-
-## Weekly lessons {#weekly-lessons}
-
-::: section-kicker
-15-WEEK LEARNING PATH
-:::
-
-One focused lecture each week, supported by independent problem solving and reading.
-
-:::::::::::::::::: week-grid
-::: {.week-card .week-active}
-[Week 01]{.week-no}
-
-### [Introduction to Statistical Decision Theory](week01/index.html)
-
-Decision problems, alternatives, states of nature, consequences, payoff/loss tables, and the decision-theory process.
-:::
-
-::: week-card
-[Week 02]{.week-no}
-
-### [Decision-Making Environments](week02/index.html)
-
-Certainty, uncertainty, risk, and formulation of statistical decision problems.
-:::
-
-::: week-card
-[Week 03]{.week-no}
-
-### [Decision under Uncertainty I](week03/index.html)
-
-Maximax and Maximin criteria for payoff and cost tables.
-:::
-
-::: week-card
-[Week 04]{.week-no}
-
-### [Decision under Uncertainty II](week04/index.html)
-
-Minimax Regret, Hurwicz, and Laplace criteria.
-:::
-
-::: week-card
-[Week 05]{.week-no}
-
-### [Decision under Risk I](week05/index.html)
-
-Expected Monetary Value and optimal action under known probabilities.
-:::
-
-::: week-card
-[Week 06]{.week-no}
-
-### [Decision under Risk II](week06/index.html)
-
-Expected Opportunity Loss and Expected Value of Perfect Information.
-:::
-
-::: week-card
-[Week 07]{.week-no}
-
-### Extensions of Expected-Value Decisions
-
-Maximum likelihood, continuous outcomes, salvage values, and applications.
-:::
-
-::: week-card
-[Week 08]{.week-no}
-
-### Prior Information and Bayesian Updating
-
-Priors, likelihoods, Bayes’ theorem, and posterior probabilities.
-:::
-
-::: week-card
-[Week 09]{.week-no}
-
-### Bayes Decision Rule & Sample Information
-
-Prior and posterior decisions, value and cost of sample information.
-:::
-
-::: week-card
-[Week 10]{.week-no}
-
-### Bayesian Decision Analysis
-
-Posterior expected payoff/loss and the practical value of additional information.
-:::
-
-::: week-card
-[Week 11]{.week-no}
-
-### Decision Trees I
-
-Decision nodes, chance nodes, branches, outcomes, probabilities, costs, and payoffs.
-:::
-
-::: week-card
-[Week 12]{.week-no}
-
-### Decision Trees II
-
-Rollback analysis, expected values, optimal choices, and sequential decisions.
-:::
-
-::: week-card
-[Week 13]{.week-no}
-
-### Decision Trees III
-
-Sample information, revised probabilities, and multi-stage decisions.
-:::
-
-::: week-card
-[Week 14]{.week-no}
-
-### Utility Theory I
-
-Utility of money, certainty equivalent, expected utility, and limits of EMV.
-:::
-
-::: week-card
-[Week 15]{.week-no}
-
-### Utility Theory II & Integrated Analysis
-
-Risk attitudes, utility-based decisions, and synthesis of decision criteria.
-:::
-::::::::::::::::::
-
-## Assessment {#assessment}
-
-::: section-kicker
-ASSESSMENT
-:::
-
-### How the course is assessed
-
-::::::: assessment-grid
-::: assessment-card
-**10%**
-
-Quiz
-:::
-
-::: assessment-card
-**10%**
-
-Midterm examination
-:::
-
-::: assessment-card
-**10%**
-
-Problem-based assignment
-:::
-
-::: assessment-card
-**70%**
-
-End-semester examination
-:::
-:::::::
-
-## Primary reference {#reference}
-
-::: reference-card
-### Gupta, Hira & Kamboj
-
-Gupta, P. K., Hira, D. S., & Kamboj, A. (2012). *Introduction to Operations Research*. S Chand and Company Limited.
-
-**Chapter 9: Decision Theory, pp. 635–711.**
-:::
-
-## Instructor
-
-### Dr. Rajitha M. Silva
-
-Department of Statistics\
-Faculty of Applied Sciences\
-University of Sri Jayewardenepura
+```{=html}
+<style>
+#title-block-header {display:none;}
+.week-card:focus-visible {outline:3px solid #0f766e;outline-offset:3px;}
+</style>
+```
+
+```{=html}
+<section class="hero">
+<div class="hero-inner">
+<div class="eyebrow">Year 3 · Semester 1 · Optional course</div>
+<h1>Statistical Decision Theory</h1>
+<p class="lead">
+          A practical introduction to making rational decisions when outcomes are uncertain.
+          We move from payoff and loss tables to decisions under uncertainty and risk, Bayesian updating,
+          decision trees, the value of information, and utility-based choice.
+        </p>
+<div class="hero-actions">
+<a class="btn btn-primary" href="#weekly-lessons">Explore weekly lessons</a>
+<a class="btn btn-secondary" href="#course-overview">View course structure</a>
+</div>
+</div>
+</section>
+```
+
+```{=html}
+<div aria-label="Course facts" class="course-facts">
+<div class="fact-card"><span>Course code</span><strong>STA 313 1.0</strong></div>
+<div class="fact-card"><span>Credit value</span><strong>1 credit</strong></div>
+<div class="fact-card"><span>Contact hours</span><strong>15 lecture hours</strong></div>
+<div class="fact-card"><span>Independent learning</span><strong>45 hours</strong></div>
+</div>
+```
+
+```{=html}
+<section id="course-overview">
+
+<div class="section-kicker">Course overview</div>
+<h2>From uncertainty to defensible decisions</h2>
+<p class="section-intro">
+          The course is built around a simple question: when several actions are available and the future is not fully known,
+          how should we choose? Students learn to formulate the decision problem first, then select and interpret a suitable
+          decision rule.
+        </p>
+<div class="grid-two">
+<div class="panel">
+<h3>What we will study</h3>
+<ul class="clean">
+<li>Decision alternatives, states of nature, consequences, payoff and loss tables</li>
+<li>Decision making under certainty, uncertainty, and risk</li>
+<li>Maximax, Maximin, Minimax Regret, Hurwicz, and Laplace criteria</li>
+<li>Expected Monetary Value, Expected Opportunity Loss, and EVPI</li>
+<li>Bayesian updating, posterior decisions, and value of sample information</li>
+<li>Decision trees and rollback analysis for sequential decisions</li>
+<li>Utility, certainty equivalents, and risk attitudes</li>
+</ul>
+</div>
+<div>
+<div class="panel">
+<h3>Prerequisites</h3>
+<p class="muted">Probability and Distribution Theory I &amp; II, and Inferential Statistics.</p>
+</div>
+<div style="height:14px"></div>
+<div class="note">
+<b>Learning approach.</b> Each week starts with a decision problem. We identify the actions, uncertain events,
+              and consequences before introducing the mathematical rule used to choose among the actions.
+            </div>
+</div>
+</div>
+
+</section>
+```
+
+```{=html}
+<section id="outcomes">
+
+<div class="section-kicker">Intended learning outcomes</div>
+<h2>What you should be able to do</h2>
+<div class="ilo-grid">
+<div class="ilo-card"><div class="ilo-num">1</div><p>Formulate statistical decision problems by identifying alternatives, states of nature, consequences, and available information.</p></div>
+<div class="ilo-card"><div class="ilo-num">2</div><p>Apply and interpret decision criteria under uncertainty and risk, including expected value, opportunity loss, and value of information.</p></div>
+<div class="ilo-card"><div class="ilo-num">3</div><p>Use Bayes’ theorem, posterior probabilities, Bayes decision rules, and decision trees for sequential decision problems.</p></div>
+<div class="ilo-card"><div class="ilo-num">4</div><p>Evaluate decisions under risk using utility functions and explain how risk attitudes can alter an optimal decision.</p></div>
+</div>
+
+</section>
+```
+
+```{=html}
+<section id="weekly-lessons">
+
+<div class="section-kicker">15-week learning path</div>
+<h2>Weekly lessons</h2>
+<p class="section-intro">One focused lecture each week, supported by independent problem solving and reading. Resources for Weeks 01–10 are linked below. Weeks 11–15 are upcoming.</p>
+<div class="week-grid">
+<a class="week-card week-active" href="week01/index.html" style="display:block;text-decoration:none;color:inherit">
+<div class="week-no">Week 01</div><h3>Introduction to Statistical Decision Theory</h3>
+<p>Decision problems, alternatives, states of nature, consequences, payoff/loss tables, and the decision-theory process.</p>
+<span style="font-weight:600;color:var(--green);font-size:.85rem">Open lesson →</span></a>
+<a class="week-card week-active" href="week02/index.html" style="display:block;text-decoration:none;color:inherit"><div class="week-no">Week 02</div><h3>Decision-Making Environments</h3><p>Certainty, uncertainty, risk, and formulation of statistical decision problems.</p><span style="font-weight:600;color:var(--green);font-size:.85rem">Open lesson →</span></a>
+<a class="week-card week-active" href="week03/index.html" style="display:block;text-decoration:none;color:inherit"><div class="week-no">Week 03</div><h3>Decision under Uncertainty I</h3><p>Maximax and Maximin criteria for payoff and cost tables.</p><span style="font-weight:600;color:var(--green);font-size:.85rem">Open lesson →</span></a>
+<a class="week-card week-active" href="week04/index.html" style="display:block;text-decoration:none;color:inherit"><div class="week-no">Week 04</div><h3>Decision under Uncertainty II</h3><p>Minimax Regret, Hurwicz, and Laplace criteria.</p><span style="font-weight:600;color:var(--green);font-size:.85rem">Open lesson →</span></a>
+<a class="week-card week-active" href="week05/index.html" style="display:block;text-decoration:none;color:inherit"><div class="week-no">Week 05</div><h3>Decision under Risk I</h3><p>Expected Monetary Value and optimal action under known probabilities.</p><span style="font-weight:600;color:var(--green);font-size:.85rem">Open lesson →</span></a>
+<a class="week-card week-active" href="week06/index.html" style="display:block;text-decoration:none;color:inherit"><div class="week-no">Week 06</div><h3>Decision under Risk II</h3><p>Expected Opportunity Loss and Expected Value of Perfect Information.</p><span style="font-weight:600;color:var(--green);font-size:.85rem">Open lesson →</span></a>
+<a class="week-card week-active" href="week07/index.html" style="display:block;text-decoration:none;color:inherit"><div class="week-no">Week 07</div><h3>Extensions of Expected-Value Decisions</h3><p>Maximum likelihood, continuous outcomes, salvage values, and applications.</p><span style="font-weight:600;color:var(--green);font-size:.85rem">Open lesson →</span></a>
+<a class="week-card week-active" href="week08/index.html" style="display:block;text-decoration:none;color:inherit"><div class="week-no">Week 08</div><h3>Prior Information and Bayesian Updating</h3><p>Priors, likelihoods, Bayes’ theorem, and posterior probabilities.</p><span style="font-weight:600;color:var(--green);font-size:.85rem">Open lesson →</span></a>
+<a class="week-card week-active" href="week09/index.html" style="display:block;text-decoration:none;color:inherit"><div class="week-no">Week 09</div><h3>Bayes Decision Rule &amp; Sample Information</h3><p>Prior and posterior decisions, value and cost of sample information.</p><span style="font-weight:600;color:var(--green);font-size:.85rem">Open lesson →</span></a>
+<a class="week-card week-active" href="week10/index.html" style="display:block;text-decoration:none;color:inherit"><div class="week-no">Week 10</div><h3>Bayesian Decision Analysis</h3><p>Posterior expected payoff/loss and the practical value of additional information.</p><span style="font-weight:600;color:var(--green);font-size:.85rem">Open lesson →</span></a>
+<div class="week-card"><div class="week-no">Week 11</div><h3>Decision Trees I</h3><p>Decision nodes, chance nodes, branches, outcomes, probabilities, costs, and payoffs.</p><span style="font-size:.85rem;color:var(--muted)">Upcoming</span></div>
+<div class="week-card"><div class="week-no">Week 12</div><h3>Decision Trees II</h3><p>Rollback analysis, expected values, optimal choices, and sequential decisions.</p><span style="font-size:.85rem;color:var(--muted)">Upcoming</span></div>
+<div class="week-card"><div class="week-no">Week 13</div><h3>Decision Trees III</h3><p>Sample information, revised probabilities, and multi-stage decisions.</p><span style="font-size:.85rem;color:var(--muted)">Upcoming</span></div>
+<div class="week-card"><div class="week-no">Week 14</div><h3>Utility Theory I</h3><p>Utility of money, certainty equivalent, expected utility, and limits of EMV.</p><span style="font-size:.85rem;color:var(--muted)">Upcoming</span></div>
+<div class="week-card"><div class="week-no">Week 15</div><h3>Utility Theory II &amp; Integrated Analysis</h3><p>Risk attitudes, utility-based decisions, and synthesis of decision criteria.</p><span style="font-size:.85rem;color:var(--muted)">Upcoming</span></div>
+</div>
+
+</section>
+```
+
+```{=html}
+<section id="assessment">
+
+<div class="section-kicker">Assessment</div>
+<h2>How the course is assessed</h2>
+<div class="assessment-grid">
+<div class="assessment-card"><strong>10%</strong><span>Quiz</span></div>
+<div class="assessment-card"><strong>10%</strong><span>Midterm examination</span></div>
+<div class="assessment-card"><strong>10%</strong><span>Problem-based assignment</span></div>
+<div class="assessment-card"><strong>70%</strong><span>End-semester examination</span></div>
+</div>
+
+</section>
+```
+
+```{=html}
+<section id="reference">
+
+<div class="reference-card">
+<div class="bookicon">§9</div>
+<div>
+<b>Primary reference</b>
+<p>Gupta, P. K., Hira, D. S., &amp; Kamboj, A. (2012). <i>Introduction to Operations Research</i>.
+            S Chand and Company Limited. Chapter 9: Decision Theory, pp. 635–711.</p>
+</div>
+</div>
+
+</section>
+```
+
+```{=html}
+<section style="padding-top:0">
+<div class="wrap grid-2">
+<div>
+<div class="section-kicker">Instructor</div>
+<h2>Dr. Rajitha M. Silva</h2>
+<p class="section-intro">Department of Statistics, Faculty of Applied Sciences, University of Sri Jayewardenepura.</p>
+</div>
+<div class="panel">
+<h3>Course page principle</h3>
+<p class="muted" style="margin-bottom:0">
+            The weekly pages will be concise and classroom-ready: learning goals, core ideas, worked examples,
+            short activities, practice questions, and reading guidance. The website will serve as the teaching handout,
+            not just a repository of files.
+          </p>
+</div>
+</div>
+</section>
+```

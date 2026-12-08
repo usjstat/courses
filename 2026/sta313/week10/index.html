@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Dr.&nbsp;Rajitha M. Silva">
+
+<title>Week 10: Bayesian Decision Analysis – STA 313 1.0</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-7e6692596b77f3f1d0561110cc8ee58a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">STA 313 1.0</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html#course-overview"> 
+<span class="menu-text">Overview</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html#weekly-lessons"> 
+<span class="menu-text">Weekly Lessons</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html#assessment"> 
+<span class="menu-text">Assessment</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html#reference"> 
+<span class="menu-text">Reference</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#learning-outcomes" id="toc-learning-outcomes" class="nav-link active" data-scroll-target="#learning-outcomes">1. Learning outcomes</a></li>
+  <li><a href="#revision-weeks-08-and-09" id="toc-revision-weeks-08-and-09" class="nav-link" data-scroll-target="#revision-weeks-08-and-09">2. Revision: Weeks 08 and 09</a>
+  <ul class="collapse">
+  <li><a href="#a-quick-recall-of-the-cricket-example" id="toc-a-quick-recall-of-the-cricket-example" class="nav-link" data-scroll-target="#a-quick-recall-of-the-cricket-example">A quick recall of the cricket example</a></li>
+  </ul></li>
+  <li><a href="#two-equivalent-ways-to-make-a-bayes-decision" id="toc-two-equivalent-ways-to-make-a-bayes-decision" class="nav-link" data-scroll-target="#two-equivalent-ways-to-make-a-bayes-decision">3. Two equivalent ways to make a Bayes decision</a></li>
+  <li><a href="#worked-example-1-selecting-a-sports-training-facility-investment" id="toc-worked-example-1-selecting-a-sports-training-facility-investment" class="nav-link" data-scroll-target="#worked-example-1-selecting-a-sports-training-facility-investment">4. Worked example 1: Selecting a sports training facility investment</a>
+  <ul class="collapse">
+  <li><a href="#step-1.-prior-expected-payoff" id="toc-step-1.-prior-expected-payoff" class="nav-link" data-scroll-target="#step-1.-prior-expected-payoff">Step 1. Prior expected payoff</a></li>
+  <li><a href="#step-2.-construct-conditional-opportunity-loss" id="toc-step-2.-construct-conditional-opportunity-loss" class="nav-link" data-scroll-target="#step-2.-construct-conditional-opportunity-loss">Step 2. Construct conditional opportunity loss</a></li>
+  <li><a href="#step-3.-joint-and-marginal-probabilities" id="toc-step-3.-joint-and-marginal-probabilities" class="nav-link" data-scroll-target="#step-3.-joint-and-marginal-probabilities">Step 3. Joint and marginal probabilities</a></li>
+  <li><a href="#step-4.-posterior-probabilities" id="toc-step-4.-posterior-probabilities" class="nav-link" data-scroll-target="#step-4.-posterior-probabilities">Step 4. Posterior probabilities</a></li>
+  <li><a href="#step-5.-posterior-expected-payoff" id="toc-step-5.-posterior-expected-payoff" class="nav-link" data-scroll-target="#step-5.-posterior-expected-payoff">Step 5. Posterior expected payoff</a></li>
+  <li><a href="#step-6.-verify-using-posterior-expected-regret" id="toc-step-6.-verify-using-posterior-expected-regret" class="nav-link" data-scroll-target="#step-6.-verify-using-posterior-expected-regret">Step 6. Verify using posterior expected regret</a></li>
+  <li><a href="#step-7.-evaluate-the-policy-before-sampling" id="toc-step-7.-evaluate-the-policy-before-sampling" class="nav-link" data-scroll-target="#step-7.-evaluate-the-policy-before-sampling">Step 7. Evaluate the policy before sampling</a></li>
+  </ul></li>
+  <li><a href="#worked-example-2-inspection-evidence-and-expected-loss" id="toc-worked-example-2-inspection-evidence-and-expected-loss" class="nav-link" data-scroll-target="#worked-example-2-inspection-evidence-and-expected-loss">5. Worked example 2: Inspection evidence and expected loss</a></li>
+  <li><a href="#sensitivity-analysis-how-much-is-the-survey-worth" id="toc-sensitivity-analysis-how-much-is-the-survey-worth" class="nav-link" data-scroll-target="#sensitivity-analysis-how-much-is-the-survey-worth">6. Sensitivity analysis: how much is the survey worth?</a>
+  <ul class="collapse">
+  <li><a href="#information-quality" id="toc-information-quality" class="nav-link" data-scroll-target="#information-quality">Information quality</a></li>
+  </ul></li>
+  <li><a href="#computational-verification-and-quality-sensitivity-in-r" id="toc-computational-verification-and-quality-sensitivity-in-r" class="nav-link" data-scroll-target="#computational-verification-and-quality-sensitivity-in-r">7. Computational verification and quality sensitivity in R</a></li>
+  <li><a href="#practice-questions" id="toc-practice-questions" class="nav-link" data-scroll-target="#practice-questions">8. Practice questions</a>
+  <ul class="collapse">
+  <li><a href="#question-1-outdoor-sports-tournament" id="toc-question-1-outdoor-sports-tournament" class="nav-link" data-scroll-target="#question-1-outdoor-sports-tournament">Question 1: Outdoor sports tournament</a></li>
+  <li><a href="#question-2-conceptual-checks" id="toc-question-2-conceptual-checks" class="nav-link" data-scroll-target="#question-2-conceptual-checks">Question 2: Conceptual checks</a></li>
+  </ul></li>
+  <li><a href="#formula-memory-sheet" id="toc-formula-memory-sheet" class="nav-link" data-scroll-target="#formula-memory-sheet">9. Formula memory sheet</a></li>
+  <li><a href="#suggested-one-hour-lecture" id="toc-suggested-one-hour-lecture" class="nav-link" data-scroll-target="#suggested-one-hour-lecture">10. Suggested one-hour lecture</a></li>
+  <li><a href="#reference" id="toc-reference" class="nav-link" data-scroll-target="#reference">Reference</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Week 10: Bayesian Decision Analysis</h1>
+<p class="subtitle lead">Posterior expected payoff, loss and the practical value of information | STA 313 1.0</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Dr.&nbsp;Rajitha M. Silva </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="back-home-wrap">
+<a href="../index.html" class="back-home">← Back to course homepage</a>
+</div>
+<section id="learning-outcomes" class="level1">
+<h1>1. Learning outcomes</h1>
+<p>By the end of this lesson, students should be able to construct conditional regret tables, apply the Bayes decision rule using posterior expected payoff or loss, evaluate a complete information-dependent decision policy, and examine whether a recommendation changes with the cost or quality of information.</p>
+</section>
+<section id="revision-weeks-08-and-09" class="level1">
+<h1>2. Revision: Weeks 08 and 09</h1>
+<p>A prior describes uncertainty before observing new evidence. A likelihood describes how probable the evidence is under each state. A posterior describes uncertainty after observing the evidence. A decision requires one further ingredient: the consequences of each action.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+ A[Prior probabilities] --&gt; C[Bayesian updating]
+ B[Observed evidence and likelihoods] --&gt; C
+ C --&gt; D[Posterior probabilities]
+ E[Payoff or loss matrix] --&gt; F[Posterior expected payoff or loss]
+ D --&gt; F
+ F --&gt; G[Optimal action for observed evidence]
+ G --&gt; H[Average over possible reports before sampling]
+ H --&gt; I[Compare information value with cost]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>Let <span class="math inline">\(A_i\)</span> denote an alternative, <span class="math inline">\(S_j\)</span> a state of nature, <span class="math inline">\(a_{ij}\)</span> a payoff, and <span class="math inline">\(X\)</span> a report. Write <span class="math inline">\(p_j=\Pr(S_j)\)</span>, <span class="math inline">\(l_{xj}=\Pr(X=x\mid S_j)\)</span> and <span class="math inline">\(m_x=\Pr(X=x)\)</span>.</p>
+<p><span class="math display">\[m_x=\sum_j p_jl_{xj},\qquad p_{j\mid x}=\frac{p_jl_{xj}}{m_x}.\]</span></p>
+<p>Only reports with <span class="math inline">\(m_x&gt;0\)</span> need a posterior calculation.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Table convention
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Alternatives are rows and states of nature are columns in every payoff, cost and regret matrix. In probability matrices, reports are rows and states of nature are columns. A policy summary lists reports and the corresponding actions.</p>
+</div>
+</div>
+<section id="a-quick-recall-of-the-cricket-example" class="level2">
+<h2 class="anchored" data-anchor-id="a-quick-recall-of-the-cricket-example">A quick recall of the cricket example</h2>
+<p>In Week 09, organizing the match gave payoffs of 180 and -50 thousand LKR under high and low attendance. Not organizing gave zero. The prior probabilities were 0.25 and 0.75. A favourable report had likelihoods 0.50 and 0.10 respectively.</p>
+<p>The prior EMV of organizing was 7.5 thousand LKR. After a favourable report, the posterior probability of high attendance was <span class="math inline">\(0.125/0.20=0.625\)</span>, and the conditional EMV was 93.75 thousand LKR. The expected payoff with sample information, averaging over all reports and their optimal actions, was 18.75 thousand LKR. EVSI was 11.25 thousand LKR. These are different quantities: the payoff conditional on a favourable report is not the expected payoff before purchasing the survey.</p>
+</section>
+</section>
+<section id="two-equivalent-ways-to-make-a-bayes-decision" class="level1">
+<h1>3. Two equivalent ways to make a Bayes decision</h1>
+<p>For rewards, maximize posterior expected payoff:</p>
+<p><span class="math display">\[V_i(x)=\sum_j a_{ij}p_{j\mid x}.\]</span></p>
+<p>Define conditional opportunity loss by comparing each payoff with the best payoff in its own state column:</p>
+<p><span class="math display">\[b_j=\max_i a_{ij},\qquad r_{ij}=b_j-a_{ij}.\]</span></p>
+<p>Then minimize posterior expected opportunity loss:</p>
+<p><span class="math display">\[R_i(x)=\sum_j r_{ij}p_{j\mid x}=\sum_j b_jp_{j\mid x}-V_i(x).\]</span></p>
+<p>The first term does not depend on the action. Thus maximizing <span class="math inline">\(V_i(x)\)</span> and minimizing <span class="math inline">\(R_i(x)\)</span> give the same optimal actions, including ties. For an actual cost matrix, minimize expected cost directly. Regret for costs is the cost minus the minimum cost in its column.</p>
+</section>
+<section id="worked-example-1-selecting-a-sports-training-facility-investment" class="level1">
+<h1>4. Worked example 1: Selecting a sports training facility investment</h1>
+<p>Adapted from Exercise 3, Section 9.9-1 of the reference book. A sports organization must select one of three facility investment plans. Future demand may be poor, fair or good. All monetary figures below are in <strong>LKR millions</strong>. The figures are illustrative, not observed data.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: right;">Poor</th>
+<th style="text-align: right;">Fair</th>
+<th style="text-align: right;">Good</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Prior probability</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.20</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">A: Small facility</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">B: Medium facility</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">1.50</td>
+<td style="text-align: right;">2.50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">C: Large facility</td>
+<td style="text-align: right;">-1.50</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">3.50</td>
+</tr>
+</tbody>
+</table>
+<p>A feasibility survey can return a poor, fair or good demand forecast. Its historical predictive performance is represented by the following likelihoods.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Survey report</th>
+<th style="text-align: right;">Poor demand</th>
+<th style="text-align: right;">Fair demand</th>
+<th style="text-align: right;">Good demand</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Poor</td>
+<td style="text-align: right;">0.70</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fair</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.70</td>
+<td style="text-align: right;">0.20</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Good</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0.80</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Column total</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>The survey costs LKR 100,000. Determine the prior decision, posterior decisions, EVPI, EVSI and whether the survey should be purchased.</p>
+<section id="step-1.-prior-expected-payoff" class="level2">
+<h2 class="anchored" data-anchor-id="step-1.-prior-expected-payoff">Step 1. Prior expected payoff</h2>
+<p>Multiply each payoff by the prior probability of its column. Add across each row.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: right;">Poor weighted</th>
+<th style="text-align: right;">Fair weighted</th>
+<th style="text-align: right;">Good weighted</th>
+<th style="text-align: right;">EMV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">0.15</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">0.95</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;"><strong>1.25</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">-0.45</td>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.70</td>
+<td style="text-align: right;">0.50</td>
+</tr>
+</tbody>
+</table>
+<p>Choose B before obtaining information.</p>
+</section>
+<section id="step-2.-construct-conditional-opportunity-loss" class="level2">
+<h2 class="anchored" data-anchor-id="step-2.-construct-conditional-opportunity-loss">Step 2. Construct conditional opportunity loss</h2>
+<p>The column maxima are 0.50, 1.50 and 3.50. For example, under good demand, choosing B gives 2.50 rather than 3.50, so regret is 1.00. Under poor demand, C gives -1.50 rather than 0.50, so regret is 2.00.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: right;">Poor</th>
+<th style="text-align: right;">Fair</th>
+<th style="text-align: right;">Good</th>
+<th style="text-align: right;">Prior EOL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">0.65</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;"><strong>0.35</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">2.00</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.10</td>
+</tr>
+</tbody>
+</table>
+<p>For B, <span class="math inline">\(EOL=0.30(0.50)+0.50(0)+0.20(1)=0.35\)</span>. Every regret is nonnegative and every state column has a zero.</p>
+<p><span class="math display">\[EPPI=0.30(0.50)+0.50(1.50)+0.20(3.50)=1.60.\]</span></p>
+<p><span class="math display">\[EVPI=1.60-1.25=0.35.\]</span></p>
+</section>
+<section id="step-3.-joint-and-marginal-probabilities" class="level2">
+<h2 class="anchored" data-anchor-id="step-3.-joint-and-marginal-probabilities">Step 3. Joint and marginal probabilities</h2>
+<p>Multiply each likelihood by the prior at the top of its state column. For example, <span class="math inline">\(\Pr(X=\text{Poor},S=\text{Poor})=0.70(0.30)=0.21\)</span>. Add across each report row to obtain its marginal probability.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Report</th>
+<th style="text-align: right;">Poor</th>
+<th style="text-align: right;">Fair</th>
+<th style="text-align: right;">Good</th>
+<th style="text-align: right;">Marginal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Poor</td>
+<td style="text-align: right;">0.21</td>
+<td style="text-align: right;">0.10</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.31</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fair</td>
+<td style="text-align: right;">0.06</td>
+<td style="text-align: right;">0.35</td>
+<td style="text-align: right;">0.04</td>
+<td style="text-align: right;">0.45</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Good</td>
+<td style="text-align: right;">0.03</td>
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">0.16</td>
+<td style="text-align: right;">0.24</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Total</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="step-4.-posterior-probabilities" class="level2">
+<h2 class="anchored" data-anchor-id="step-4.-posterior-probabilities">Step 4. Posterior probabilities</h2>
+<p>Divide each joint probability by the marginal probability at the end of its row. For a good report, the posterior probability of good demand is <span class="math inline">\(0.16/0.24=0.6667\)</span>.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Report</th>
+<th style="text-align: right;">Poor</th>
+<th style="text-align: right;">Fair</th>
+<th style="text-align: right;">Good</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Poor</td>
+<td style="text-align: right;">0.6774</td>
+<td style="text-align: right;">0.3226</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fair</td>
+<td style="text-align: right;">0.1333</td>
+<td style="text-align: right;">0.7778</td>
+<td style="text-align: right;">0.0889</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Good</td>
+<td style="text-align: right;">0.1250</td>
+<td style="text-align: right;">0.2083</td>
+<td style="text-align: right;">0.6667</td>
+</tr>
+</tbody>
+</table>
+<p>Each row sums to one, subject to rounding. The original likelihood columns, rather than rows, sum to one.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="step-5.-posterior-expected-payoff" class="level2">
+<h2 class="anchored" data-anchor-id="step-5.-posterior-expected-payoff">Step 5. Posterior expected payoff</h2>
+<p>For each report, multiply the original payoff entries by the corresponding posterior probabilities and sum across each alternative row. For a poor report the weighted table is:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: right;">Poor weighted</th>
+<th style="text-align: right;">Fair weighted</th>
+<th style="text-align: right;">Good weighted</th>
+<th style="text-align: right;">EMV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">0.3387</td>
+<td style="text-align: right;">0.3226</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>0.6613</strong></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.4839</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.4839</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">-1.0161</td>
+<td style="text-align: right;">0.1613</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">-0.8548</td>
+</tr>
+</tbody>
+</table>
+<p>For a fair report:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: right;">Poor weighted</th>
+<th style="text-align: right;">Fair weighted</th>
+<th style="text-align: right;">Good weighted</th>
+<th style="text-align: right;">EMV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">0.0667</td>
+<td style="text-align: right;">0.7778</td>
+<td style="text-align: right;">0.1333</td>
+<td style="text-align: right;">0.9778</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.1667</td>
+<td style="text-align: right;">0.2222</td>
+<td style="text-align: right;"><strong>1.3889</strong></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">-0.2000</td>
+<td style="text-align: right;">0.3889</td>
+<td style="text-align: right;">0.3111</td>
+<td style="text-align: right;">0.5000</td>
+</tr>
+</tbody>
+</table>
+<p>For a good report:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: right;">Poor weighted</th>
+<th style="text-align: right;">Fair weighted</th>
+<th style="text-align: right;">Good weighted</th>
+<th style="text-align: right;">EMV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">0.0625</td>
+<td style="text-align: right;">0.2083</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">1.2708</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.3125</td>
+<td style="text-align: right;">1.6667</td>
+<td style="text-align: right;">1.9792</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">-0.1875</td>
+<td style="text-align: right;">0.1042</td>
+<td style="text-align: right;">2.3333</td>
+<td style="text-align: right;"><strong>2.2500</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Use unrounded probabilities for calculations. The policy is A after a poor report, B after a fair report, and C after a good report.</p>
+</section>
+<section id="step-6.-verify-using-posterior-expected-regret" class="level2">
+<h2 class="anchored" data-anchor-id="step-6.-verify-using-posterior-expected-regret">Step 6. Verify using posterior expected regret</h2>
+<p>For a good report, multiply the regret matrix by the posterior probabilities for that report.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: right;">Poor weighted</th>
+<th style="text-align: right;">Fair weighted</th>
+<th style="text-align: right;">Good weighted</th>
+<th style="text-align: right;">EOL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.1042</td>
+<td style="text-align: right;">1.3333</td>
+<td style="text-align: right;">1.4375</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">0.0625</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.6667</td>
+<td style="text-align: right;">0.7292</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">0.2500</td>
+<td style="text-align: right;">0.2083</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>0.4583</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Similarly the minimum posterior EOL for poor and fair reports is 0.161290 and 0.155556, attained by A and B respectively. Both methods produce the same policy.</p>
+</section>
+<section id="step-7.-evaluate-the-policy-before-sampling" class="level2">
+<h2 class="anchored" data-anchor-id="step-7.-evaluate-the-policy-before-sampling">Step 7. Evaluate the policy before sampling</h2>
+<p>Weight the best conditional EMV for each report by its marginal probability. Do not average the three conditional EMVs equally.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Report</th>
+<th style="text-align: right;">Probability</th>
+<th style="text-align: left;">Action</th>
+<th style="text-align: right;">Best conditional EMV</th>
+<th style="text-align: right;">Weighted EMV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Poor</td>
+<td style="text-align: right;">0.31</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: right;">0.661290</td>
+<td style="text-align: right;">0.205</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Fair</td>
+<td style="text-align: right;">0.45</td>
+<td style="text-align: left;">B</td>
+<td style="text-align: right;">1.388889</td>
+<td style="text-align: right;">0.625</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Good</td>
+<td style="text-align: right;">0.24</td>
+<td style="text-align: left;">C</td>
+<td style="text-align: right;">2.250000</td>
+<td style="text-align: right;">0.540</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Total</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"><strong>1.370</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span class="math display">\[EVSI=1.370-1.250=0.120.\]</span></p>
+<p>The survey costs 0.100 million LKR. The net expected gain is 0.020 million LKR (20,000). Purchase the survey under the assumed expected monetary value criterion. The maximum acceptable cost is LKR 120,000.</p>
+<p>The expected remaining regret is <span class="math inline">\(0.31(0.161290)+0.45(0.155556)+0.24(0.458333)=0.230\)</span> million. Thus <span class="math inline">\(EVPI=EVSI+0.230=0.350\)</span> million.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Important
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The printed answer to Exercise 3 gives smaller monetary figures than those implied by its payoff matrix in millions. The calculations here retain the stated payoff units and use the matrix directly. The survey cost is an added teaching assumption.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="worked-example-2-inspection-evidence-and-expected-loss" class="level1">
+<h1>5. Worked example 2: Inspection evidence and expected loss</h1>
+<p>Adapted from Exercise 4 of Section 9.9-1. A sports equipment supplier offers a batch of training balls. The proportion defective, <span class="math inline">\(\theta\)</span>, may be 0.15, 0.20, 0.25 or 0.30. The following opportunity losses refer to accepting the batch, relative to the best action under each state. Values are LKR thousands.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: right;">0.15</th>
+<th style="text-align: right;">0.20</th>
+<th style="text-align: right;">0.25</th>
+<th style="text-align: right;">0.30</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Prior probability</td>
+<td style="text-align: right;">0.40</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Opportunity loss of accepting</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">200</td>
+</tr>
+</tbody>
+</table>
+<p>A random sample of 20 balls contains five defectives. Assume independent Bernoulli observations conditional on the defect rate (a large batch or sampling with replacement).</p>
+<p><span class="math display">\[\Pr(X=5\mid\theta)=\binom{20}{5}\theta^5(1-\theta)^{15}.\]</span></p>
+<p>Prior expected opportunity loss of accepting is <span class="math inline">\(0+30+30+20=80\)</span> thousand LKR.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>th <span class="ot">&lt;-</span> <span class="fu">c</span>(.<span class="dv">15</span>,.<span class="dv">20</span>,.<span class="dv">25</span>,.<span class="dv">30</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">c</span>(.<span class="dv">4</span>,.<span class="dv">3</span>,.<span class="dv">2</span>,.<span class="dv">1</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>loss <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">100</span>,<span class="dv">150</span>,<span class="dv">200</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>l <span class="ot">&lt;-</span> <span class="fu">dbinom</span>(<span class="dv">5</span>,<span class="dv">20</span>,th)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>j <span class="ot">&lt;-</span> p<span class="sc">*</span>l</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>post <span class="ot">&lt;-</span> j<span class="sc">/</span><span class="fu">sum</span>(j)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">rbind</span>(<span class="at">Prior=</span>p,<span class="at">Likelihood=</span>l,<span class="at">Joint=</span>j,<span class="at">Posterior=</span>post,<span class="st">`</span><span class="at">Weighted loss</span><span class="st">`</span><span class="ot">=</span>post<span class="sc">*</span>loss),<span class="at">digits=</span><span class="dv">5</span>,<span class="at">col.names=</span><span class="fu">as.character</span>(th))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: right;">0.15</th>
+<th style="text-align: right;">0.2</th>
+<th style="text-align: right;">0.25</th>
+<th style="text-align: right;">0.3</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Prior</td>
+<td style="text-align: right;">0.40000</td>
+<td style="text-align: right;">0.30000</td>
+<td style="text-align: right;">0.20000</td>
+<td style="text-align: right;">0.10000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Likelihood</td>
+<td style="text-align: right;">0.10285</td>
+<td style="text-align: right;">0.17456</td>
+<td style="text-align: right;">0.20233</td>
+<td style="text-align: right;">0.17886</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Joint</td>
+<td style="text-align: right;">0.04114</td>
+<td style="text-align: right;">0.05237</td>
+<td style="text-align: right;">0.04047</td>
+<td style="text-align: right;">0.01789</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Posterior</td>
+<td style="text-align: right;">0.27090</td>
+<td style="text-align: right;">0.34485</td>
+<td style="text-align: right;">0.26647</td>
+<td style="text-align: right;">0.11778</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Weighted loss</td>
+<td style="text-align: right;">0.00000</td>
+<td style="text-align: right;">34.48465</td>
+<td style="text-align: right;">39.97100</td>
+<td style="text-align: right;">23.55655</td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"</span><span class="sc">\n</span><span class="st">Posterior expected opportunity loss of accepting = "</span>,<span class="fu">round</span>(<span class="fu">sum</span>(post<span class="sc">*</span>loss),<span class="dv">3</span>),<span class="st">" thousand LKR.</span><span class="sc">\n</span><span class="st">"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Posterior expected opportunity loss of accepting = 98.012 thousand LKR.</p>
+<p>Construct the likelihood row using the binomial formula, multiply by the prior to obtain the joint row, then divide by the sum of the joint row. Finally multiply posterior probabilities by the loss entries and sum across the row.</p>
+<p>The observation raises the expected loss of accepting because five defectives out of twenty shifts probability towards higher defect rates. This does not contradict the nonnegative value of information: the expected loss of a fixed action conditional on a particular report can increase. Information value is assessed before observing the report, averaging optimal actions over all possible reports.</p>
+<p>Only the loss of accepting is supplied. Without the loss of rejecting or other alternatives, we cannot determine the optimal decision or EVSI. The textbook’s rounded likelihoods can give a different numerical result from exact binomial calculations.</p>
+</section>
+<section id="sensitivity-analysis-how-much-is-the-survey-worth" class="level1">
+<h1>6. Sensitivity analysis: how much is the survey worth?</h1>
+<p>Return to Example 1. Let <span class="math inline">\(c\)</span> be the survey cost in millions. The net gain is <span class="math inline">\(0.120-c\)</span>. The break-even cost is 0.120 million. At equality the decision-maker is indifferent.</p>
+<div style="border:1px solid #94a3b8;border-radius:10px;padding:18px">
+<label for="w10cost">Survey cost (LKR): <strong id="w10costval">100,000</strong></label> <input id="w10cost" type="range" min="0" max="250000" step="5000" value="100000" style="width:100%">
+<p>
+Expected payoff without survey: LKR 1,250,000
+</p>
+<p>
+Expected payoff with survey, net: <strong id="w10net"></strong>
+</p>
+<p>
+Net expected gain: <strong id="w10gain"></strong>
+</p>
+<p id="w10decision" aria-live="polite">
+</p>
+</div>
+<script>
+(function(){const s=document.getElementById('w10cost');const f=n=>n.toLocaleString('en-US');function update(){const c=Number(s.value),g=120000-c;document.getElementById('w10costval').textContent=f(c);document.getElementById('w10net').textContent=f(1370000-c);document.getElementById('w10gain').textContent=f(g);document.getElementById('w10decision').textContent=g>0?'Purchase survey':g<0?'Do not purchase survey':'Indifferent';}s.addEventListener('input',update);update();})();
+</script>
+<section id="information-quality" class="level2">
+<h2 class="anchored" data-anchor-id="information-quality">Information quality</h2>
+<p>An uninformative report has the same likelihood under every state, so the posterior equals the prior and EVSI is zero. Perfect information identifies the state and gives EVSI equal to EVPI. An informative report can still have zero EVSI if the same action remains optimal for every possible report.</p>
+</section>
+</section>
+<section id="computational-verification-and-quality-sensitivity-in-r" class="level1">
+<h1>7. Computational verification and quality sensitivity in R</h1>
+<p>The matrix operations below reproduce Example 1. To explore report quality, mix the original likelihood matrix with an uninformative report mechanism having the same marginal report probabilities. The parameter <span class="math inline">\(t\)</span> is the fraction of the original signal retained, not a posterior probability.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">c</span>(.<span class="dv">3</span>,.<span class="dv">5</span>,.<span class="dv">2</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(.<span class="dv">5</span>,<span class="dv">1</span>,<span class="fl">1.5</span>),<span class="fu">c</span>(<span class="dv">0</span>,<span class="fl">1.5</span>,<span class="fl">2.5</span>),<span class="fu">c</span>(<span class="sc">-</span><span class="fl">1.5</span>,.<span class="dv">5</span>,<span class="fl">3.5</span>))</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>L <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(.<span class="dv">7</span>,.<span class="dv">2</span>,<span class="dv">0</span>),<span class="fu">c</span>(.<span class="dv">2</span>,.<span class="dv">7</span>,.<span class="dv">2</span>),<span class="fu">c</span>(.<span class="dv">1</span>,.<span class="dv">1</span>,.<span class="dv">8</span>))</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>J <span class="ot">&lt;-</span> <span class="fu">sweep</span>(L,<span class="dv">2</span>,p,<span class="st">"*"</span>)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>m <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(J)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>P <span class="ot">&lt;-</span> <span class="fu">sweep</span>(J,<span class="dv">1</span>,m,<span class="st">"/"</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">apply</span>(A,<span class="dv">2</span>,max),<span class="fu">nrow</span>(A),<span class="fu">ncol</span>(A),<span class="at">byrow=</span><span class="cn">TRUE</span>)<span class="sc">-</span>A</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>V0 <span class="ot">&lt;-</span> <span class="fu">max</span>(A <span class="sc">%*%</span> p)</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>EPPI <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">apply</span>(A,<span class="dv">2</span>,max)<span class="sc">*</span>p)</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>VSI <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">apply</span>(A <span class="sc">%*%</span> <span class="fu">t</span>(J),<span class="dv">2</span>,max))</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>remaining <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">apply</span>(R <span class="sc">%*%</span> <span class="fu">t</span>(J),<span class="dv">2</span>,min))</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">c</span>(<span class="at">V0=</span>V0,<span class="at">EPPI=</span>EPPI,<span class="at">EVPI=</span>EPPI<span class="sc">-</span>V0,<span class="at">VSI=</span>VSI,<span class="at">EVSI=</span>VSI<span class="sc">-</span>V0,<span class="at">remaining=</span>remaining))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       V0      EPPI      EVPI       VSI      EVSI remaining 
+     1.25      1.60      0.35      1.37      0.12      0.23 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all.equal</span>(EPPI<span class="sc">-</span>V0,VSI<span class="sc">-</span>V0<span class="sc">+</span>remaining))</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>U <span class="ot">&lt;-</span> <span class="fu">matrix</span>(m,<span class="at">nrow=</span><span class="dv">3</span>,<span class="at">ncol=</span><span class="dv">3</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>quality <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>,<span class="dv">1</span>,<span class="at">length.out=</span><span class="dv">101</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>value <span class="ot">&lt;-</span> <span class="fu">sapply</span>(quality,<span class="cf">function</span>(t){</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  Lt <span class="ot">&lt;-</span> t<span class="sc">*</span>L<span class="sc">+</span>(<span class="dv">1</span><span class="sc">-</span>t)<span class="sc">*</span>U</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  Jt <span class="ot">&lt;-</span> <span class="fu">sweep</span>(Lt,<span class="dv">2</span>,p,<span class="st">"*"</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">sum</span>(<span class="fu">apply</span>(A <span class="sc">%*%</span> base<span class="sc">::</span><span class="fu">t</span>(Jt),<span class="dv">2</span>,max))<span class="sc">-</span>V0</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(quality,value,<span class="at">type=</span><span class="st">"l"</span>,<span class="at">lwd=</span><span class="dv">2</span>,<span class="at">col=</span><span class="st">"#2563eb"</span>,<span class="at">xlab=</span><span class="st">"Fraction of original signal retained"</span>,<span class="at">ylab=</span><span class="st">"EVSI (LKR million)"</span>,<span class="at">ylim=</span><span class="fu">c</span>(<span class="dv">0</span>,.<span class="dv">13</span>))</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h=</span>.<span class="dv">1</span>,<span class="at">lty=</span><span class="dv">2</span>,<span class="at">col=</span><span class="st">"#b45309"</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">"topleft"</span>,<span class="fu">c</span>(<span class="st">"EVSI"</span>,<span class="st">"Survey cost"</span>),<span class="at">lty=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>),<span class="at">col=</span><span class="fu">c</span>(<span class="st">"#2563eb"</span>,<span class="st">"#b45309"</span>),<span class="at">bty=</span><span class="st">"n"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The graph shows that better information need not increase value at a constant rate. The best action can remain unchanged over a range of signal qualities. A survey is worthwhile only where EVSI exceeds its cost.</p>
+</section>
+<section id="practice-questions" class="level1">
+<h1>8. Practice questions</h1>
+<section id="question-1-outdoor-sports-tournament" class="level2">
+<h2 class="anchored" data-anchor-id="question-1-outdoor-sports-tournament">Question 1: Outdoor sports tournament</h2>
+<p>A tournament organizer must choose an outdoor or indoor venue. Payoffs in LKR thousands are:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: right;">Dry</th>
+<th style="text-align: right;">Rain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Prior probability</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">0.40</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Outdoor</td>
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">-40</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Indoor</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">40</td>
+</tr>
+</tbody>
+</table>
+<p>A forecast reports dry with probability 0.80 under dry conditions and 0.20 under rain. The other report is rain. Calculate the prior action, regret matrix, posterior policy, EVPI and EVSI. Should the organizer pay LKR 8,000 for the forecast?</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Worked answer
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Prior EMVs are 56 and 52. Choose outdoor. Column maxima are 120 and 40. Regret rows are (0,80) and (60,0), giving prior EOLs 32 and 36. EPPI = 88 and EVPI = 32.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Report</th>
+<th style="text-align: right;">Dry joint</th>
+<th style="text-align: right;">Rain joint</th>
+<th style="text-align: right;">Marginal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Dry</td>
+<td style="text-align: right;">0.48</td>
+<td style="text-align: right;">0.08</td>
+<td style="text-align: right;">0.56</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rain</td>
+<td style="text-align: right;">0.12</td>
+<td style="text-align: right;">0.32</td>
+<td style="text-align: right;">0.44</td>
+</tr>
+</tbody>
+</table>
+<p>Divide each row by its marginal. For a dry report, outdoor EMV is 54.4/0.56 = 97.1429, indoor is 32/0.56 = 57.1429. For a rain report, outdoor EMV is 1.6/0.44 = 3.6364, indoor is 20/0.44 = 45.4545. Choose outdoor after dry and indoor after rain. Expected payoff with information = 54.4+20=74.4. EVSI = 18.4. Net gain = 10.4 thousand LKR. Purchase the forecast.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="question-2-conceptual-checks" class="level2">
+<h2 class="anchored" data-anchor-id="question-2-conceptual-checks">Question 2: Conceptual checks</h2>
+<ol type="1">
+<li>Can the most probable state differ from the state under which an optimal action earns its largest payoff?</li>
+<li>Can posterior expected loss increase after observing a report?</li>
+<li>Can an informative report have zero EVSI?</li>
+<li>Why must the expected value with information use marginal report probabilities?</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Yes. The Bayes rule uses all state probabilities and consequences, not just the modal state.</li>
+<li>Yes. A particular report may indicate a less favourable state distribution.</li>
+<li>Yes. If one action remains optimal for every report, the report does not improve the optimal expected payoff.</li>
+<li>Before sampling, reports are random and generally not equally probable. Their marginal probabilities are the correct weights.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="formula-memory-sheet" class="level1">
+<h1>9. Formula memory sheet</h1>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: left;">Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Prior optimal payoff</td>
+<td style="text-align: left;"><span class="math inline">\(V_0=\max_i\sum_j a_{ij}p_j\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Posterior optimal payoff</td>
+<td style="text-align: left;"><span class="math inline">\(V(x)=\max_i\sum_j a_{ij}p_{j\mid x}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Conditional regret</td>
+<td style="text-align: left;"><span class="math inline">\(r_{ij}=\max_k a_{kj}-a_{ij}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Expected payoff with information</td>
+<td style="text-align: left;"><span class="math inline">\(V_{SI}=\sum_x m_x V(x)\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Perfect information payoff</td>
+<td style="text-align: left;"><span class="math inline">\(EPPI=\sum_j p_j\max_i a_{ij}\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Value of sample information</td>
+<td style="text-align: left;"><span class="math inline">\(EVSI=V_{SI}-V_0\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Value of perfect information</td>
+<td style="text-align: left;"><span class="math inline">\(EVPI=EPPI-V_0\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Remaining expected regret</td>
+<td style="text-align: left;"><span class="math inline">\(EPPI-V_{SI}\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Net gain</td>
+<td style="text-align: left;"><span class="math inline">\(EVSI-c\)</span></td>
+</tr>
+</tbody>
+</table>
+<p><span class="math display">\[0\leq EVSI\leq EVPI,\qquad EVPI=EVSI+\text{remaining expected regret}.\]</span></p>
+<p>These relationships assume the same states, actions and payoffs before and after information, with information optional and acquisition cost excluded from gross value. Decisions here use expected monetary payoff, not risk-sensitive utility.</p>
+</section>
+<section id="suggested-one-hour-lecture" class="level1">
+<h1>10. Suggested one-hour lecture</h1>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Activity</th>
+<th style="text-align: right;">Minutes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Revision and payoff-loss equivalence</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Facility investment example</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Inspection example</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sensitivity demonstration</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Conceptual checks</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table>
+<p>Week 11 introduces decision trees, which represent these decisions and observations graphically and extend the analysis to sequential decisions.</p>
+</section>
+<section id="reference" class="level1">
+<h1>Reference</h1>
+<p>Gupta, P. K., Hira, D. S., &amp; Kamboj, A. (2012). <em>Introduction to Operations Research</em>. S Chand. Chapter 9, Section 9.9-1, Exercises 9.2 (3 and 4), printed pp.&nbsp;682–683. Sports settings, survey cost and supplementary sensitivity analysis are teaching adaptations.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

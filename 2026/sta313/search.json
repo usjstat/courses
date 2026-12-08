@@ -249,7 +249,7 @@
     "href": "index.html",
     "title": "Statistical Decision Theory",
     "section": "",
-    "text": "Year 3 · Semester 1 · Optional course\n\n\nA practical introduction to making rational decisions when outcomes are uncertain. We move from payoff and loss tables to decisions under uncertainty and risk, Bayesian updating, decision trees, the value of information, and utility-based choice.\n\nExplore weekly lessons View course structure"
+    "text": "Year 3 · Semester 1 · Optional course\nStatistical Decision Theory\n\n          A practical introduction to making rational decisions when outcomes are uncertain.\n          We move from payoff and loss tables to decisions under uncertainty and risk, Bayesian updating,\n          decision trees, the value of information, and utility-based choice.\n        \n\nExplore weekly lessons\nView course structure\n\n\n\n\nCourse codeSTA 313 1.0\nCredit value1 credit\nContact hours15 lecture hours\nIndependent learning45 hours\n\n\n\nCourse overview\nFrom uncertainty to defensible decisions\n\n          The course is built around a simple question: when several actions are available and the future is not fully known,\n          how should we choose? Students learn to formulate the decision problem first, then select and interpret a suitable\n          decision rule.\n        \n\n\nWhat we will study\n\nDecision alternatives, states of nature, consequences, payoff and loss tables\nDecision making under certainty, uncertainty, and risk\nMaximax, Maximin, Minimax Regret, Hurwicz, and Laplace criteria\nExpected Monetary Value, Expected Opportunity Loss, and EVPI\nBayesian updating, posterior decisions, and value of sample information\nDecision trees and rollback analysis for sequential decisions\nUtility, certainty equivalents, and risk attitudes\n\n\n\n\nPrerequisites\nProbability and Distribution Theory I & II, and Inferential Statistics.\n\n\n\nLearning approach. Each week starts with a decision problem. We identify the actions, uncertain events,\n              and consequences before introducing the mathematical rule used to choose among the actions.\n            \n\n\n\n\n\n\nIntended learning outcomes\nWhat you should be able to do\n\n1Formulate statistical decision problems by identifying alternatives, states of nature, consequences, and available information.\n2Apply and interpret decision criteria under uncertainty and risk, including expected value, opportunity loss, and value of information.\n3Use Bayes’ theorem, posterior probabilities, Bayes decision rules, and decision trees for sequential decision problems.\n4Evaluate decisions under risk using utility functions and explain how risk attitudes can alter an optimal decision.\n\n\n\n\n\n15-week learning path\nWeekly lessons\nOne focused lecture each week, supported by independent problem solving and reading. Resources for Weeks 01–10 are linked below. Weeks 11–15 are upcoming.\n\n\nWeek 01Introduction to Statistical Decision Theory\nDecision problems, alternatives, states of nature, consequences, payoff/loss tables, and the decision-theory process.\nOpen lesson →\nWeek 02Decision-Making EnvironmentsCertainty, uncertainty, risk, and formulation of statistical decision problems.Open lesson →\nWeek 03Decision under Uncertainty IMaximax and Maximin criteria for payoff and cost tables.Open lesson →\nWeek 04Decision under Uncertainty IIMinimax Regret, Hurwicz, and Laplace criteria.Open lesson →\nWeek 05Decision under Risk IExpected Monetary Value and optimal action under known probabilities.Open lesson →\nWeek 06Decision under Risk IIExpected Opportunity Loss and Expected Value of Perfect Information.Open lesson →\nWeek 07Extensions of Expected-Value DecisionsMaximum likelihood, continuous outcomes, salvage values, and applications.Open lesson →\nWeek 08Prior Information and Bayesian UpdatingPriors, likelihoods, Bayes’ theorem, and posterior probabilities.Open lesson →\nWeek 09Bayes Decision Rule & Sample InformationPrior and posterior decisions, value and cost of sample information.Open lesson →\nWeek 10Bayesian Decision AnalysisPosterior expected payoff/loss and the practical value of additional information.Open lesson →\nWeek 11Decision Trees IDecision nodes, chance nodes, branches, outcomes, probabilities, costs, and payoffs.Upcoming\nWeek 12Decision Trees IIRollback analysis, expected values, optimal choices, and sequential decisions.Upcoming\nWeek 13Decision Trees IIISample information, revised probabilities, and multi-stage decisions.Upcoming\nWeek 14Utility Theory IUtility of money, certainty equivalent, expected utility, and limits of EMV.Upcoming\nWeek 15Utility Theory II & Integrated AnalysisRisk attitudes, utility-based decisions, and synthesis of decision criteria.Upcoming\n\n\n\n\n\nAssessment\nHow the course is assessed\n\n10%Quiz\n10%Midterm examination\n10%Problem-based assignment\n70%End-semester examination\n\n\n\n\n\n\n§9\n\nPrimary reference\nGupta, P. K., Hira, D. S., & Kamboj, A. (2012). Introduction to Operations Research.\n            S Chand and Company Limited. Chapter 9: Decision Theory, pp. 635–711.\n\n\n\n\n\n\n\nInstructor\nDr. Rajitha M. Silva\nDepartment of Statistics, Faculty of Applied Sciences, University of Sri Jayewardenepura.\n\n\nCourse page principle\n\n            The weekly pages will be concise and classroom-ready: learning goals, core ideas, worked examples,\n            short activities, practice questions, and reading guidance. The website will serve as the teaching handout,\n            not just a repository of files."
   },
   {
     "objectID": "index.html#course-overview",
@@ -1062,5 +1062,89 @@
     "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
     "section": "Question 3: conceptual understanding",
     "text": "Question 3: conceptual understanding\n\nIf every possible report leads to the same prior-optimal action, what is EVSI?\nCan EVSI exceed EVPI under the assumptions of this lesson?\nWhy is the posterior EMV after a favourable report not the value of the survey?\nIf a survey has positive EVSI, must it be purchased?\n\n\n\n\n\n\n\nNoteAnswers\n\n\n\n\n\n\nZero. Averaging the expected payoff of the same action over reports recovers its prior EMV.\nNo. Perfect information permits the best action in each state.\nIt is conditional on one report. The survey’s gross expected payoff must average optimal conditional payoffs over all reports, then subtract the prior-optimal EMV to obtain EVSI.\nNo. Compare EVSI with the survey fee and any other incremental acquisition costs."
+  },
+  {
+    "objectID": "week10/index.html",
+    "href": "week10/index.html",
+    "title": "Week 10: Bayesian Decision Analysis",
+    "section": "",
+    "text": "← Back to course homepage"
+  },
+  {
+    "objectID": "week10/index.html#a-quick-recall-of-the-cricket-example",
+    "href": "week10/index.html#a-quick-recall-of-the-cricket-example",
+    "title": "Week 10: Bayesian Decision Analysis",
+    "section": "A quick recall of the cricket example",
+    "text": "A quick recall of the cricket example\nIn Week 09, organizing the match gave payoffs of 180 and -50 thousand LKR under high and low attendance. Not organizing gave zero. The prior probabilities were 0.25 and 0.75. A favourable report had likelihoods 0.50 and 0.10 respectively.\nThe prior EMV of organizing was 7.5 thousand LKR. After a favourable report, the posterior probability of high attendance was \\(0.125/0.20=0.625\\), and the conditional EMV was 93.75 thousand LKR. The expected payoff with sample information, averaging over all reports and their optimal actions, was 18.75 thousand LKR. EVSI was 11.25 thousand LKR. These are different quantities: the payoff conditional on a favourable report is not the expected payoff before purchasing the survey."
+  },
+  {
+    "objectID": "week10/index.html#step-1.-prior-expected-payoff",
+    "href": "week10/index.html#step-1.-prior-expected-payoff",
+    "title": "Week 10: Bayesian Decision Analysis",
+    "section": "Step 1. Prior expected payoff",
+    "text": "Step 1. Prior expected payoff\nMultiply each payoff by the prior probability of its column. Add across each row.\n\n\n\nAlternative\nPoor weighted\nFair weighted\nGood weighted\nEMV\n\n\n\n\nA\n0.15\n0.50\n0.30\n0.95\n\n\nB\n0\n0.75\n0.50\n1.25\n\n\nC\n-0.45\n0.25\n0.70\n0.50\n\n\n\nChoose B before obtaining information."
+  },
+  {
+    "objectID": "week10/index.html#step-2.-construct-conditional-opportunity-loss",
+    "href": "week10/index.html#step-2.-construct-conditional-opportunity-loss",
+    "title": "Week 10: Bayesian Decision Analysis",
+    "section": "Step 2. Construct conditional opportunity loss",
+    "text": "Step 2. Construct conditional opportunity loss\nThe column maxima are 0.50, 1.50 and 3.50. For example, under good demand, choosing B gives 2.50 rather than 3.50, so regret is 1.00. Under poor demand, C gives -1.50 rather than 0.50, so regret is 2.00.\n\n\n\nAlternative\nPoor\nFair\nGood\nPrior EOL\n\n\n\n\nA\n0\n0.50\n2.00\n0.65\n\n\nB\n0.50\n0\n1.00\n0.35\n\n\nC\n2.00\n1.00\n0\n1.10\n\n\n\nFor B, \\(EOL=0.30(0.50)+0.50(0)+0.20(1)=0.35\\). Every regret is nonnegative and every state column has a zero.\n\\[EPPI=0.30(0.50)+0.50(1.50)+0.20(3.50)=1.60.\\]\n\\[EVPI=1.60-1.25=0.35.\\]"
+  },
+  {
+    "objectID": "week10/index.html#step-3.-joint-and-marginal-probabilities",
+    "href": "week10/index.html#step-3.-joint-and-marginal-probabilities",
+    "title": "Week 10: Bayesian Decision Analysis",
+    "section": "Step 3. Joint and marginal probabilities",
+    "text": "Step 3. Joint and marginal probabilities\nMultiply each likelihood by the prior at the top of its state column. For example, \\(\\Pr(X=\\text{Poor},S=\\text{Poor})=0.70(0.30)=0.21\\). Add across each report row to obtain its marginal probability.\n\n\n\nReport\nPoor\nFair\nGood\nMarginal\n\n\n\n\nPoor\n0.21\n0.10\n0\n0.31\n\n\nFair\n0.06\n0.35\n0.04\n0.45\n\n\nGood\n0.03\n0.05\n0.16\n0.24\n\n\nTotal\n0.30\n0.50\n0.20\n1"
+  },
+  {
+    "objectID": "week10/index.html#step-4.-posterior-probabilities",
+    "href": "week10/index.html#step-4.-posterior-probabilities",
+    "title": "Week 10: Bayesian Decision Analysis",
+    "section": "Step 4. Posterior probabilities",
+    "text": "Step 4. Posterior probabilities\nDivide each joint probability by the marginal probability at the end of its row. For a good report, the posterior probability of good demand is \\(0.16/0.24=0.6667\\).\n\n\n\nReport\nPoor\nFair\nGood\n\n\n\n\nPoor\n0.6774\n0.3226\n0\n\n\nFair\n0.1333\n0.7778\n0.0889\n\n\nGood\n0.1250\n0.2083\n0.6667\n\n\n\nEach row sums to one, subject to rounding. The original likelihood columns, rather than rows, sum to one."
+  },
+  {
+    "objectID": "week10/index.html#step-5.-posterior-expected-payoff",
+    "href": "week10/index.html#step-5.-posterior-expected-payoff",
+    "title": "Week 10: Bayesian Decision Analysis",
+    "section": "Step 5. Posterior expected payoff",
+    "text": "Step 5. Posterior expected payoff\nFor each report, multiply the original payoff entries by the corresponding posterior probabilities and sum across each alternative row. For a poor report the weighted table is:\n\n\n\nAlternative\nPoor weighted\nFair weighted\nGood weighted\nEMV\n\n\n\n\nA\n0.3387\n0.3226\n0\n0.6613\n\n\nB\n0\n0.4839\n0\n0.4839\n\n\nC\n-1.0161\n0.1613\n0\n-0.8548\n\n\n\nFor a fair report:\n\n\n\nAlternative\nPoor weighted\nFair weighted\nGood weighted\nEMV\n\n\n\n\nA\n0.0667\n0.7778\n0.1333\n0.9778\n\n\nB\n0\n1.1667\n0.2222\n1.3889\n\n\nC\n-0.2000\n0.3889\n0.3111\n0.5000\n\n\n\nFor a good report:\n\n\n\nAlternative\nPoor weighted\nFair weighted\nGood weighted\nEMV\n\n\n\n\nA\n0.0625\n0.2083\n1.0000\n1.2708\n\n\nB\n0\n0.3125\n1.6667\n1.9792\n\n\nC\n-0.1875\n0.1042\n2.3333\n2.2500\n\n\n\nUse unrounded probabilities for calculations. The policy is A after a poor report, B after a fair report, and C after a good report."
+  },
+  {
+    "objectID": "week10/index.html#step-6.-verify-using-posterior-expected-regret",
+    "href": "week10/index.html#step-6.-verify-using-posterior-expected-regret",
+    "title": "Week 10: Bayesian Decision Analysis",
+    "section": "Step 6. Verify using posterior expected regret",
+    "text": "Step 6. Verify using posterior expected regret\nFor a good report, multiply the regret matrix by the posterior probabilities for that report.\n\n\n\nAlternative\nPoor weighted\nFair weighted\nGood weighted\nEOL\n\n\n\n\nA\n0\n0.1042\n1.3333\n1.4375\n\n\nB\n0.0625\n0\n0.6667\n0.7292\n\n\nC\n0.2500\n0.2083\n0\n0.4583\n\n\n\nSimilarly the minimum posterior EOL for poor and fair reports is 0.161290 and 0.155556, attained by A and B respectively. Both methods produce the same policy."
+  },
+  {
+    "objectID": "week10/index.html#step-7.-evaluate-the-policy-before-sampling",
+    "href": "week10/index.html#step-7.-evaluate-the-policy-before-sampling",
+    "title": "Week 10: Bayesian Decision Analysis",
+    "section": "Step 7. Evaluate the policy before sampling",
+    "text": "Step 7. Evaluate the policy before sampling\nWeight the best conditional EMV for each report by its marginal probability. Do not average the three conditional EMVs equally.\n\n\n\nReport\nProbability\nAction\nBest conditional EMV\nWeighted EMV\n\n\n\n\nPoor\n0.31\nA\n0.661290\n0.205\n\n\nFair\n0.45\nB\n1.388889\n0.625\n\n\nGood\n0.24\nC\n2.250000\n0.540\n\n\nTotal\n1\n\n\n1.370\n\n\n\n\\[EVSI=1.370-1.250=0.120.\\]\nThe survey costs 0.100 million LKR. The net expected gain is 0.020 million LKR (20,000). Purchase the survey under the assumed expected monetary value criterion. The maximum acceptable cost is LKR 120,000.\nThe expected remaining regret is \\(0.31(0.161290)+0.45(0.155556)+0.24(0.458333)=0.230\\) million. Thus \\(EVPI=EVSI+0.230=0.350\\) million.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nThe printed answer to Exercise 3 gives smaller monetary figures than those implied by its payoff matrix in millions. The calculations here retain the stated payoff units and use the matrix directly. The survey cost is an added teaching assumption."
+  },
+  {
+    "objectID": "week10/index.html#information-quality",
+    "href": "week10/index.html#information-quality",
+    "title": "Week 10: Bayesian Decision Analysis",
+    "section": "Information quality",
+    "text": "Information quality\nAn uninformative report has the same likelihood under every state, so the posterior equals the prior and EVSI is zero. Perfect information identifies the state and gives EVSI equal to EVPI. An informative report can still have zero EVSI if the same action remains optimal for every possible report."
+  },
+  {
+    "objectID": "week10/index.html#question-1-outdoor-sports-tournament",
+    "href": "week10/index.html#question-1-outdoor-sports-tournament",
+    "title": "Week 10: Bayesian Decision Analysis",
+    "section": "Question 1: Outdoor sports tournament",
+    "text": "Question 1: Outdoor sports tournament\nA tournament organizer must choose an outdoor or indoor venue. Payoffs in LKR thousands are:\n\n\n\nAlternative\nDry\nRain\n\n\n\n\nPrior probability\n0.60\n0.40\n\n\nOutdoor\n120\n-40\n\n\nIndoor\n60\n40\n\n\n\nA forecast reports dry with probability 0.80 under dry conditions and 0.20 under rain. The other report is rain. Calculate the prior action, regret matrix, posterior policy, EVPI and EVSI. Should the organizer pay LKR 8,000 for the forecast?\n\n\n\n\n\n\nTipWorked answer\n\n\n\n\n\nPrior EMVs are 56 and 52. Choose outdoor. Column maxima are 120 and 40. Regret rows are (0,80) and (60,0), giving prior EOLs 32 and 36. EPPI = 88 and EVPI = 32.\n\n\n\nReport\nDry joint\nRain joint\nMarginal\n\n\n\n\nDry\n0.48\n0.08\n0.56\n\n\nRain\n0.12\n0.32\n0.44\n\n\n\nDivide each row by its marginal. For a dry report, outdoor EMV is 54.4/0.56 = 97.1429, indoor is 32/0.56 = 57.1429. For a rain report, outdoor EMV is 1.6/0.44 = 3.6364, indoor is 20/0.44 = 45.4545. Choose outdoor after dry and indoor after rain. Expected payoff with information = 54.4+20=74.4. EVSI = 18.4. Net gain = 10.4 thousand LKR. Purchase the forecast."
+  },
+  {
+    "objectID": "week10/index.html#question-2-conceptual-checks",
+    "href": "week10/index.html#question-2-conceptual-checks",
+    "title": "Week 10: Bayesian Decision Analysis",
+    "section": "Question 2: Conceptual checks",
+    "text": "Question 2: Conceptual checks\n\nCan the most probable state differ from the state under which an optimal action earns its largest payoff?\nCan posterior expected loss increase after observing a report?\nCan an informative report have zero EVSI?\nWhy must the expected value with information use marginal report probabilities?\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\n\nYes. The Bayes rule uses all state probabilities and consequences, not just the modal state.\nYes. A particular report may indicate a less favourable state distribution.\nYes. If one action remains optimal for every report, the report does not improve the optimal expected payoff.\nBefore sampling, reports are random and generally not equally probable. Their marginal probabilities are the correct weights."
   }
 ]
