@@ -1,0 +1,484 @@
+---
+title: "Week 09: Bayes Decision Rule and Value of Sample Information"
+subtitle: "From posterior probabilities to optimal decisions | STA 313 1.0"
+author: "Dr. Rajitha M. Silva"
+toc: true
+toc-depth: 3
+number-sections: false
+---
+
+<div class="back-home-wrap"><a href="../index.html" class="back-home">← Back to course homepage</a></div>
+
+# 1. Learning outcomes
+
+By the end of this lesson, you should be able to calculate prior and posterior expected payoffs and losses, apply the Bayes decision rule, calculate the expected value of sample information (EVSI), distinguish EVSI from EVPI, and decide whether to purchase information.
+
+# 2. Revision: from Week 08 to Week 09
+
+Last week we revised probabilities using evidence. This week we use those probabilities to choose an action. Before commissioning a survey, we must also consider every possible survey result, not just the favourable result.
+
+```{mermaid}
+flowchart TD
+ A[Prior probabilities and payoff matrix] --> B[Best decision without survey]
+ A --> C[Possible survey results and likelihoods]
+ C --> D[Joint and marginal probabilities]
+ D --> E[Posterior probabilities for each result]
+ E --> F[Best action for each result]
+ F --> G[Expected value with sample information]
+ B --> H[EVSI: improvement in expected payoff]
+ G --> H
+ H --> I[Compare EVSI with survey cost]
+```
+
+Let $S_j$ denote a state of nature, $A_i$ an alternative, $a_{ij}$ its conditional payoff, and $X=x$ a survey or inspection result. Write $p_j=\Pr(S_j)$, $l_{xj}=\Pr(X=x\mid S_j)$ and $m_x=\Pr(X=x)$.
+
+$$\Pr(S_j,X=x)=p_j l_{xj},\qquad m_x=\sum_j p_j l_{xj}.$$
+
+$$\Pr(S_j\mid X=x)=\frac{p_j l_{xj}}{m_x},\quad m_x>0.$$
+
+::: {.callout-note}
+## Table convention
+All payoff, cost and regret matrices have alternatives in rows and states of nature in columns. In likelihood, joint and posterior probability matrices, observations occupy rows and states occupy columns. A policy summary may instead list observations and their recommended actions.
+:::
+
+# 3. The Bayes decision rule
+
+Without additional information, choose the action with the highest prior expected payoff:
+
+$$V_0=\max_i\sum_j a_{ij}p_j.$$
+
+After observing $X=x$, calculate the posterior expected payoff for each action and select the largest:
+
+$$V(x)=\max_i\sum_j a_{ij}\Pr(S_j\mid X=x).$$
+
+For a cost or loss matrix replace maximization by minimization. The Bayes rule minimizes posterior expected loss, or equivalently maximizes posterior expected reward. It does not necessarily select the action that is best under the most probable state.
+
+## 3.1 Value before observing the survey
+
+The survey result is not known when deciding whether to buy the survey. Average the optimal conditional payoffs using the marginal probabilities of all possible reports:
+
+$$V_{SI}=\sum_{x:m_x>0}m_x V(x).$$
+
+$$\boxed{EVSI=V_{SI}-V_0}.$$
+
+The net expected gain from buying a survey costing $c$ is $EVSI-c$. Buy if this is positive, decline if negative, and be indifferent if zero (under the expected monetary value criterion).
+
+For costs, define $C_0$ as minimum prior expected cost and $C_{SI}$ as the average minimum posterior expected cost. Then $EVSI=C_0-C_{SI}$.
+
+## 3.2 Perfect versus sample information
+
+Perfect information reveals the state before the action. Sample information provides an imperfect signal. For payoffs,
+
+$$EPPI=\sum_j p_j\max_i a_{ij},\qquad EVPI=EPPI-V_0.$$
+
+$$0\le EVSI\le EVPI.$$
+
+The lower bound follows because one can ignore the survey and use the prior-optimal action. The upper bound follows because knowing the state allows the best action in that state. These statements assume the same actions and payoffs, and information received before the action, with information costs excluded from the gross values.
+
+# 4. Worked example 1: cricket exhibition match
+
+This continues the Week 08 example. A cricket club is considering a large exhibition match. Attendance can be high ($H$) or low ($L$). The club can commission a spectator-interest survey for LKR 10,000 before deciding whether to organize the match. All monetary entries in the following tables are in **LKR thousands**. Probabilities and payoffs are illustrative, not actual survey data.
+
+| Alternative | High attendance | Low attendance |
+|:---|---:|---:|
+| Prior probability | 0.25 | 0.75 |
+| Organize | 180 | -50 |
+| Do not organize | 0 | 0 |
+
+| Survey result | High attendance | Low attendance |
+|:---|---:|---:|
+| Favourable (F) | 0.50 | 0.10 |
+| Inconclusive (I) | 0.30 | 0.50 |
+| Unfavourable (U) | 0.20 | 0.40 |
+
+Determine the optimal decision without the survey, the optimal decision after each report, EVPI, EVSI and whether the survey should be purchased.
+
+## Step 1. Prior expected payoff
+
+The payoff of organizing is 180 if attendance is high and -50 if low. Not organizing is the reference action with zero incremental profit. Multiply each payoff by the prior probability at the top of its column and add across the row.
+
+| Alternative | High: weighted payoff | Low: weighted payoff | Prior EMV |
+|:---|---:|---:|---:|
+| Organize | 45.00 | -37.50 | **7.50** |
+| Do not organize | 0 | 0 | 0 |
+
+$$EMV(\text{organize})=180(0.25)-50(0.75)=7.50.$$
+
+Without a survey, organize the match. The expected profit is LKR 7,500.
+
+## Step 2. Calculate EVPI
+
+Find the maximum payoff separately in each state column. Under high attendance the best action is organize (180). Under low attendance the best action is do not organize (0).
+
+| Calculation | High attendance | Low attendance | Total |
+|:---|---:|---:|---:|
+| Maximum payoff | 180 | 0 | |
+| Prior probability | 0.25 | 0.75 | 1 |
+| Weighted maximum | 45 | 0 | 45 |
+
+$EPPI=45$ and $EVPI=45-7.50=37.50$ thousand LKR. This is an upper bound on the value of the survey, not its actual value.
+
+## Step 3. Construct the joint probability table
+
+Multiply every likelihood in the high-attendance column by 0.25 and every likelihood in the low-attendance column by 0.75. Add across each row for its marginal probability.
+
+| Report | High attendance | Low attendance | Marginal probability |
+|:---|---:|---:|---:|
+| F | 0.125 | 0.075 | 0.200 |
+| I | 0.075 | 0.375 | 0.450 |
+| U | 0.050 | 0.300 | 0.350 |
+| Total | 0.250 | 0.750 | 1.000 |
+
+For instance, $\Pr(H,F)=0.25(0.50)=0.125$ and $\Pr(F)=0.125+0.075=0.20$.
+
+## Step 4. Construct the posterior probability table
+
+Divide each joint probability by the marginal probability in the same row. For F, divide both 0.125 and 0.075 by 0.20. For I, divide by 0.45. For U, divide by 0.35.
+
+| Report | High attendance | Low attendance | Total |
+|:---|---:|---:|---:|
+| F | 0.625000 | 0.375000 | 1 |
+| I | 0.166667 | 0.833333 | 1 |
+| U | 0.142857 | 0.857143 | 1 |
+
+Use unrounded probabilities in subsequent calculations.
+
+## Step 5. Construct posterior expected payoff tables
+
+The payoff matrix remains unchanged. Only the probability weights change. For a favourable report, multiply the high-attendance payoff by 0.625 and the low-attendance payoff by 0.375.
+
+### Favourable report
+
+| Alternative | High: weighted payoff | Low: weighted payoff | Posterior EMV |
+|:---|---:|---:|---:|
+| Organize | 112.50 | -18.75 | **93.75** |
+| Do not organize | 0 | 0 | 0 |
+
+### Inconclusive report
+
+| Alternative | High: weighted payoff | Low: weighted payoff | Posterior EMV |
+|:---|---:|---:|---:|
+| Organize | 30.00 | -41.67 | -11.67 |
+| Do not organize | 0 | 0 | **0** |
+
+### Unfavourable report
+
+| Alternative | High: weighted payoff | Low: weighted payoff | Posterior EMV |
+|:---|---:|---:|---:|
+| Organize | 25.71 | -42.86 | -17.14 |
+| Do not organize | 0 | 0 | **0** |
+
+For each report, compare the row totals and select the larger one. Organize only after a favourable report. This is a decision policy, not a single action chosen before observing the report.
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 3.8
+v <- cbind(c(93.75,-35/3,-120/7),c(0,0,0))
+barplot(t(v),beside=TRUE,names.arg=c("Favourable","Inconclusive","Unfavourable"),col=c("#0d9488","#94a3b8"),ylim=c(-25,110),ylab="Posterior EMV (LKR thousands)",legend.text=c("Organize","Do not organize"),args.legend=list(x="topright",bty="n"))
+abline(h=0)
+```
+
+## Step 6. Calculate expected payoff with sample information
+
+Use the marginal probability of each report from Step 3, not the posterior probability of high attendance. Multiply it by the best posterior EMV for that report, then add.
+
+| Report | Marginal probability | Optimal action | Best posterior EMV | Weighted value |
+|:---|---:|:---|---:|---:|
+| F | 0.20 | Organize | 93.75 | 18.75 |
+| I | 0.45 | Do not organize | 0 | 0 |
+| U | 0.35 | Do not organize | 0 | 0 |
+| Total | 1.00 | | | **18.75** |
+
+$$V_{SI}=0.20(93.75)+0.45(0)+0.35(0)=18.75.$$
+
+## Step 7. Calculate EVSI and decide whether to buy the survey
+
+$$EVSI=18.75-7.50=11.25.$$
+
+The maximum survey price is LKR 11,250. At the quoted LKR 10,000, the net expected payoff with the survey is LKR 8,750, compared with LKR 7,500 without it. The net expected gain is LKR 1,250. Buy the survey under the stated assumptions.
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 3.5
+vals <- c(7.5,18.75,45,8.75)
+b <- barplot(vals,names.arg=c("Without survey","With survey (gross)","Perfect info","With survey (net)"),col=c("#64748b","#0d9488","#2563eb","#d97706"),ylim=c(0,52),ylab="Expected payoff (LKR thousands)",cex.names=.75)
+text(b,vals+2,format(vals,nsmall=2),cex=.9)
+```
+
+::: {.callout-important}
+A favourable report's EMV of LKR 93,750 is conditional on receiving that report. It is not the expected value of the survey. EVSI is calculated before the report is known, averaging optimal decisions over all possible reports.
+:::
+
+# 5. The same problem using expected opportunity loss
+
+For each state, subtract each payoff from the maximum in that column. The column maxima are 180 and 0.
+
+| Alternative | High attendance | Low attendance | Prior EOL |
+|:---|---:|---:|---:|
+| Organize | 0 | 50 | 37.50 |
+| Do not organize | 180 | 0 | 45.00 |
+
+For example, not organizing under high attendance loses the opportunity to earn 180, so regret is 180 - 0 = 180. Organizing under low attendance incurs regret 0 - (-50) = 50. Multiply each regret by the prior probability and sum across its row. Minimum prior EOL is 37.50, equal to EVPI.
+
+For each report, repeat the weighted sum using the posterior probabilities. For example, after F, the EOL of organizing is $0(0.625)+50(0.375)=18.75$.
+
+| Alternative | EOL after F | EOL after I | EOL after U |
+|:---|---:|---:|---:|
+| Organize | 18.75 | 41.67 | 42.86 |
+| Do not organize | 112.50 | 30.00 | 25.71 |
+| Minimum EOL | 18.75 | 30.00 | 25.71 |
+
+Here the columns are observations, not states: this is a summary of conditional expected losses, not a conditional regret matrix. The optimal policy is unchanged.
+
+Average the minimum posterior EOLs over the reports, using unrounded values:
+
+$$R_{SI}=0.20(18.75)+0.45(30)+0.35(180/7)=26.25.$$
+
+$$EVSI=\min_i EOL_i-R_{SI}=37.50-26.25=11.25.$$
+
+In general, $R_{SI}=EPPI-V_{SI}=EVPI-EVSI$. It is the expected opportunity loss remaining after observing sample information.
+
+# 6. Worked example 2: sports equipment retail launch
+
+A sports retailer plans to introduce a new range of badminton rackets. It can launch a full, partial or minimal range. The market response may be good, fair or poor. The retailer can conduct a test-marketing survey for LKR 15,000, producing a favourable or unfavourable report. The following hypothetical data are adapted from Exercise 2, Section 9.9-1 of the reference book. Payoffs are in LKR thousands.
+
+| Alternative | Good | Fair | Poor |
+|:---|---:|---:|---:|
+| Prior probability | 0.20 | 0.40 | 0.40 |
+| Full | 180 | 150 | -65 |
+| Partial | 140 | 120 | -20 |
+| Minimal | 100 | 90 | 0 |
+
+| Report | Good | Fair | Poor |
+|:---|---:|---:|---:|
+| Favourable | 0.85 | 0.62 | 0.21 |
+| Unfavourable | 0.15 | 0.38 | 0.79 |
+
+The second likelihood row is constructed by subtracting the first row from one within each state, because the two reports are exhaustive and mutually exclusive.
+
+## Step 1. Prior analysis
+
+| Alternative | Good: weighted | Fair: weighted | Poor: weighted | EMV |
+|:---|---:|---:|---:|---:|
+| Full | 36 | 60 | -26 | **70** |
+| Partial | 28 | 48 | -8 | 68 |
+| Minimal | 20 | 36 | 0 | 56 |
+
+For example, the full launch has EMV $180(0.20)+150(0.40)-65(0.40)=70$. Choose full without the survey.
+
+The statewise maxima are 180, 150 and 0. Hence $EPPI=36+60+0=96$ and $EVPI=96-70=26$.
+
+## Step 2. Joint and marginal probabilities
+
+Multiply each likelihood by its column prior. For a favourable report and fair market, $0.62(0.40)=0.248$. Sum across each row to obtain the report probability.
+
+| Report | Good | Fair | Poor | Marginal |
+|:---|---:|---:|---:|---:|
+| Favourable | 0.170 | 0.248 | 0.084 | 0.502 |
+| Unfavourable | 0.030 | 0.152 | 0.316 | 0.498 |
+| Total | 0.200 | 0.400 | 0.400 | 1.000 |
+
+## Step 3. Posterior probabilities
+
+Divide each joint probability by its row total. For example, $\Pr(\text{Good}\mid F)=0.170/0.502=0.338645$.
+
+| Report | Good | Fair | Poor |
+|:---|---:|---:|---:|
+| Favourable | 0.338645 | 0.494024 | 0.167331 |
+| Unfavourable | 0.060241 | 0.305221 | 0.634538 |
+
+## Step 4. Posterior decisions
+
+Multiply the original payoff in each column by the corresponding posterior probability. For full launch after F, the expected payoff is $(180(0.170)+150(0.248)-65(0.084))/0.502=124.1833$.
+
+| Alternative | Good: weighted | Fair: weighted | Poor: weighted | EMV after F |
+|:---|---:|---:|---:|---:|
+| Full | 60.96 | 74.10 | -10.88 | **124.18** |
+| Partial | 47.41 | 59.28 | -3.35 | 103.35 |
+| Minimal | 33.86 | 44.46 | 0 | 78.33 |
+
+| Alternative | Good: weighted | Fair: weighted | Poor: weighted | EMV after U |
+|:---|---:|---:|---:|---:|
+| Full | 10.84 | 45.78 | -41.24 | 15.38 |
+| Partial | 8.43 | 36.63 | -12.69 | 32.37 |
+| Minimal | 6.02 | 27.47 | 0 | **33.49** |
+
+Displayed cells and totals are independently rounded. Choose full after F and minimal after U.
+
+## Step 5. Value and cost of the survey
+
+| Report | Marginal probability | Best action | Best conditional EMV | Weighted value |
+|:---|---:|:---|---:|---:|
+| Favourable | 0.502 | Full | 124.1833 | 62.34 |
+| Unfavourable | 0.498 | Minimal | 33.4940 | 16.68 |
+| Total | 1 | | | **79.02** |
+
+$$EVSI=79.02-70=9.02.$$
+
+The maximum worthwhile price is LKR 9,020. The quoted cost is LKR 15,000. Net expected payoff with the survey is LKR 64,020, which is LKR 5,980 less than the prior-optimal payoff. Do not purchase the survey. Launch the full range using prior information.
+
+Notice that the survey changes the optimal action for one possible report, but its expected benefit does not justify its cost.
+
+# 7. Interactive demonstration: how much should we pay for information?
+
+Return to the cricket match. Change the survey cost. The expected payoffs and probabilities remain fixed. Observe when the recommendation changes.
+
+```{=html}
+<div style="border:1px solid #94a3b8;border-radius:10px;padding:1rem">
+<label for="w9cost">Survey cost (LKR): <strong id="w9costv">10,000</strong></label>
+<input id="w9cost" type="range" min="0" max="40000" step="250" value="10000" style="width:100%">
+<p>Expected profit without survey: LKR 7,500</p>
+<p>Expected profit with survey before cost: LKR 18,750</p>
+<p>Net expected profit with survey: <strong id="w9net"></strong></p>
+<p>Net expected gain: <strong id="w9gain"></strong></p>
+<p id="w9decision" aria-live="polite"></p>
+</div>
+<script>
+(function(){const el=id=>document.getElementById(id);const fmt=n=>n.toLocaleString('en-US');function update(){const c=+el('w9cost').value,g=11250-c;el('w9costv').textContent=fmt(c);el('w9net').textContent='LKR '+fmt(18750-c);el('w9gain').textContent='LKR '+fmt(g);el('w9decision').textContent=g>0?'Purchase the survey.':g<0?'Do not purchase the survey.':'Indifferent under the EMV criterion.';}el('w9cost').addEventListener('input',update);update();})();
+</script>
+```
+
+# 8. Verification using R
+
+The following function uses payoff rows for alternatives, likelihood rows for observations and state columns in both matrices. It works for any finite number of actions, states and observations. Zero-probability reports are excluded from posterior calculations.
+
+```{r}
+bayes_decision <- function(A, prior, L, cost=0) {
+  stopifnot(ncol(A)==length(prior), ncol(L)==length(prior),
+            all(prior>=0), abs(sum(prior)-1)<1e-8,
+            all(L>=0), all(abs(colSums(L)-1)<1e-8))
+  prior_emv <- drop(A %*% prior)
+  J <- sweep(L, 2, prior, "*")
+  m <- rowSums(J)
+  keep <- m>0
+  P <- sweep(J[keep,,drop=FALSE], 1, m[keep], "/")
+  posterior_emv <- A %*% t(P)
+  best <- apply(posterior_emv, 2, max)
+  policy <- apply(posterior_emv, 2, function(z)
+    paste(rownames(A)[abs(z-max(z))<1e-8], collapse=" / "))
+  V0 <- max(prior_emv)
+  VSI <- sum(m[keep]*best)
+  EPPI <- sum(prior*apply(A,2,max))
+  list(prior_emv=prior_emv, joint=J, marginal=m, posterior=P,
+       posterior_emv=posterior_emv, policy=policy,
+       V0=V0, VSI=VSI, EPPI=EPPI, EVPI=EPPI-V0,
+       EVSI=VSI-V0, net_gain=VSI-V0-cost)
+}
+A <- rbind(Organize=c(180,-50), Do_not_organize=c(0,0))
+L <- rbind(F=c(.5,.1), I=c(.3,.5), U=c(.2,.4))
+colnames(A) <- colnames(L) <- c("High","Low")
+result <- bayes_decision(A,c(.25,.75),L,cost=10)
+result
+```
+
+The function returns monetary quantities in the same units as the payoff matrix. For cost minimization, apply it to negative costs (including a positive information fee in the `cost` argument). Convert expected negative costs back to positive costs when interpreting the results.
+
+# 9. Practice questions
+
+## Question 1: badminton tournament venue
+
+A club must choose an indoor or outdoor venue. The weather will be dry with probability 0.70 and rainy with probability 0.30. Payoffs (LKR thousands) are:
+
+| Alternative | Dry | Rainy |
+|:---|---:|---:|
+| Outdoor | 100 | -60 |
+| Indoor | 50 | 40 |
+
+A forecast reports dry or rainy. Its probability of reporting dry is 0.80 if the weather is dry and 0.20 if rainy. The forecast costs LKR 5,000. Calculate prior EMVs, posterior probabilities, optimal actions, EVPI, EVSI and net gain.
+
+::: {.callout-note collapse="true"}
+## Worked answer
+Prior EMVs: outdoor 52, indoor 47. Choose outdoor. EPPI = 0.70(100)+0.30(40)=82, EVPI=30.
+
+| Report | Dry: joint | Rainy: joint | Marginal |
+|:---|---:|---:|---:|
+| Dry | 0.56 | 0.06 | 0.62 |
+| Rainy | 0.14 | 0.24 | 0.38 |
+
+Posterior probabilities are (0.56/0.62, 0.06/0.62) and (0.14/0.38, 0.24/0.38). Multiply each payoff by the appropriate posterior and sum across states. The expected payoff contributions (conditional EMV times report probability) are:
+
+| Alternative | Dry report | Rainy report |
+|:---|---:|---:|
+| Outdoor | 52.4 | -0.4 |
+| Indoor | 30.4 | 16.6 |
+
+Choose outdoor after dry and indoor after rainy. VSI = 52.4+16.6=69. EVSI=17. Net gain=12. Buy the forecast.
+:::
+
+## Question 2: equipment inspection and expected cost
+
+A training centre receives a batch of equipment. The batch is good with probability 0.80 and poor with probability 0.20. Accepting a poor batch costs LKR 100,000. Rejecting a good batch costs LKR 15,000. Other costs are zero. An inspection reports pass or fail. The pass probability is 0.95 for good batches and 0.25 for poor batches. The inspection costs LKR 3,000. Determine the prior and posterior actions and whether to inspect.
+
+::: {.callout-note collapse="true"}
+## Worked answer
+All costs below are in LKR thousands.
+
+| Alternative | Good | Poor | Prior expected cost |
+|:---|---:|---:|---:|
+| Accept | 0 | 100 | 20 |
+| Reject | 15 | 0 | 12 |
+
+Choose reject without inspection.
+
+| Report | Good: joint | Poor: joint | Marginal |
+|:---|---:|---:|---:|
+| Pass | 0.76 | 0.05 | 0.81 |
+| Fail | 0.04 | 0.15 | 0.19 |
+
+Divide by row totals for posteriors. After pass, accept costs 5/0.81 and reject costs 11.4/0.81. Choose accept. After fail, accept costs 15/0.19 and reject costs 0.6/0.19. Choose reject. Expected cost with inspection before fee is 5+0.6=5.6. EVSI=12-5.6=6.4. Net expected saving=6.4-3=3.4. Inspect. Perfect information yields zero cost, so EVPI=12.
+:::
+
+## Question 3: conceptual understanding
+
+1. If every possible report leads to the same prior-optimal action, what is EVSI?
+2. Can EVSI exceed EVPI under the assumptions of this lesson?
+3. Why is the posterior EMV after a favourable report not the value of the survey?
+4. If a survey has positive EVSI, must it be purchased?
+
+::: {.callout-note collapse="true"}
+## Answers
+1. Zero. Averaging the expected payoff of the same action over reports recovers its prior EMV.
+2. No. Perfect information permits the best action in each state.
+3. It is conditional on one report. The survey's gross expected payoff must average optimal conditional payoffs over all reports, then subtract the prior-optimal EMV to obtain EVSI.
+4. No. Compare EVSI with the survey fee and any other incremental acquisition costs.
+:::
+
+# 10. Memory sheet
+
+| Quantity | Calculation for rewards |
+|:---|:---|
+| Prior EMV | $\sum_j a_{ij}p_j$ |
+| Joint probability | $p_j l_{xj}$ |
+| Marginal probability | $\sum_j p_j l_{xj}$ |
+| Posterior probability | $p_j l_{xj}/m_x$ |
+| Posterior EMV | $\sum_j a_{ij}\Pr(S_j\mid X=x)$ |
+| Expected payoff with sample information | $\sum_x m_x\max_i EMV_i(x)$ |
+| EVSI | $V_{SI}-V_0$ |
+| EVPI | $EPPI-V_0$ |
+| Net gain | $EVSI-c$ |
+
+```{mermaid}
+flowchart LR
+ A[Prior optimal EMV] -->|Add EVSI| B[Expected payoff with sample info]
+ B -->|Add remaining expected regret| C[EPPI]
+```
+
+**Remember:** maximize separately for each report, then average. Averaging first and maximizing afterwards gives the prior decision value, not the value of acting on the report.
+
+# 11. Suggested one-hour lecture
+
+| Activity | Minutes |
+|:---|---:|
+| Week 08 revision and Bayes rule | 10 |
+| Cricket example and EVSI | 20 |
+| EOL interpretation | 5 |
+| Racket launch example | 15 |
+| Interactive exercise and discussion | 10 |
+
+Independent learning (3 hours): complete the practice problems manually, reproduce the two worked examples in R, and explain the effect of increasing survey cost.
+
+# Reference
+
+Gupta, P. K., Hira, D. S., & Kamboj, A. (2012). *Introduction to Operations Research*. S Chand. Chapter 9, Section 9.9-1, printed pp. 678–682, especially Example 9.9-1.2 and Exercise 2. Sports scenarios are adaptations for this course. The textbook labels the value of imperfect additional information as EVPI in Example 9.9-1.2. This lesson uses EVSI for imperfect sample information and reserves EVPI for perfect information. Posterior calculations retain full precision until final reporting.

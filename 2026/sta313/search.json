@@ -936,5 +936,131 @@
     "title": "Week 08: Prior Information and Bayesian Updating",
     "section": "Reference and adaptation notes",
     "text": "Reference and adaptation notes\nGupta, P. K., Hira, D. S., & Kamboj, A. (2012). Introduction to Operations Research. S Chand. Chapter 9, Section 9.9-1, pp. 678–681. Examples 9.9-1.1 and 9.9-1.2 motivate the two original sports adaptations. The first uses a coherent binomial inspection model instead of the supplied textbook likelihoods, which assign positive probability to observing defects in a defect-free batch. The second retains the textbook prior and forecast likelihood structure. The value of imperfect survey information is EVSI, not EVPI. Detailed information valuation is deferred to Week 09. All sports data are illustrative."
+  },
+  {
+    "objectID": "week09/index.html",
+    "href": "week09/index.html",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "",
+    "text": "← Back to course homepage"
+  },
+  {
+    "objectID": "week09/index.html#value-before-observing-the-survey",
+    "href": "week09/index.html#value-before-observing-the-survey",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "3.1 Value before observing the survey",
+    "text": "3.1 Value before observing the survey\nThe survey result is not known when deciding whether to buy the survey. Average the optimal conditional payoffs using the marginal probabilities of all possible reports:\n\\[V_{SI}=\\sum_{x:m_x&gt;0}m_x V(x).\\]\n\\[\\boxed{EVSI=V_{SI}-V_0}.\\]\nThe net expected gain from buying a survey costing \\(c\\) is \\(EVSI-c\\). Buy if this is positive, decline if negative, and be indifferent if zero (under the expected monetary value criterion).\nFor costs, define \\(C_0\\) as minimum prior expected cost and \\(C_{SI}\\) as the average minimum posterior expected cost. Then \\(EVSI=C_0-C_{SI}\\)."
+  },
+  {
+    "objectID": "week09/index.html#perfect-versus-sample-information",
+    "href": "week09/index.html#perfect-versus-sample-information",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "3.2 Perfect versus sample information",
+    "text": "3.2 Perfect versus sample information\nPerfect information reveals the state before the action. Sample information provides an imperfect signal. For payoffs,\n\\[EPPI=\\sum_j p_j\\max_i a_{ij},\\qquad EVPI=EPPI-V_0.\\]\n\\[0\\le EVSI\\le EVPI.\\]\nThe lower bound follows because one can ignore the survey and use the prior-optimal action. The upper bound follows because knowing the state allows the best action in that state. These statements assume the same actions and payoffs, and information received before the action, with information costs excluded from the gross values."
+  },
+  {
+    "objectID": "week09/index.html#step-1.-prior-expected-payoff",
+    "href": "week09/index.html#step-1.-prior-expected-payoff",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Step 1. Prior expected payoff",
+    "text": "Step 1. Prior expected payoff\nThe payoff of organizing is 180 if attendance is high and -50 if low. Not organizing is the reference action with zero incremental profit. Multiply each payoff by the prior probability at the top of its column and add across the row.\n\n\n\n\n\n\n\n\n\nAlternative\nHigh: weighted payoff\nLow: weighted payoff\nPrior EMV\n\n\n\n\nOrganize\n45.00\n-37.50\n7.50\n\n\nDo not organize\n0\n0\n0\n\n\n\n\\[EMV(\\text{organize})=180(0.25)-50(0.75)=7.50.\\]\nWithout a survey, organize the match. The expected profit is LKR 7,500."
+  },
+  {
+    "objectID": "week09/index.html#step-2.-calculate-evpi",
+    "href": "week09/index.html#step-2.-calculate-evpi",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Step 2. Calculate EVPI",
+    "text": "Step 2. Calculate EVPI\nFind the maximum payoff separately in each state column. Under high attendance the best action is organize (180). Under low attendance the best action is do not organize (0).\n\n\n\nCalculation\nHigh attendance\nLow attendance\nTotal\n\n\n\n\nMaximum payoff\n180\n0\n\n\n\nPrior probability\n0.25\n0.75\n1\n\n\nWeighted maximum\n45\n0\n45\n\n\n\n\\(EPPI=45\\) and \\(EVPI=45-7.50=37.50\\) thousand LKR. This is an upper bound on the value of the survey, not its actual value."
+  },
+  {
+    "objectID": "week09/index.html#step-3.-construct-the-joint-probability-table",
+    "href": "week09/index.html#step-3.-construct-the-joint-probability-table",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Step 3. Construct the joint probability table",
+    "text": "Step 3. Construct the joint probability table\nMultiply every likelihood in the high-attendance column by 0.25 and every likelihood in the low-attendance column by 0.75. Add across each row for its marginal probability.\n\n\n\nReport\nHigh attendance\nLow attendance\nMarginal probability\n\n\n\n\nF\n0.125\n0.075\n0.200\n\n\nI\n0.075\n0.375\n0.450\n\n\nU\n0.050\n0.300\n0.350\n\n\nTotal\n0.250\n0.750\n1.000\n\n\n\nFor instance, \\(\\Pr(H,F)=0.25(0.50)=0.125\\) and \\(\\Pr(F)=0.125+0.075=0.20\\)."
+  },
+  {
+    "objectID": "week09/index.html#step-4.-construct-the-posterior-probability-table",
+    "href": "week09/index.html#step-4.-construct-the-posterior-probability-table",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Step 4. Construct the posterior probability table",
+    "text": "Step 4. Construct the posterior probability table\nDivide each joint probability by the marginal probability in the same row. For F, divide both 0.125 and 0.075 by 0.20. For I, divide by 0.45. For U, divide by 0.35.\n\n\n\nReport\nHigh attendance\nLow attendance\nTotal\n\n\n\n\nF\n0.625000\n0.375000\n1\n\n\nI\n0.166667\n0.833333\n1\n\n\nU\n0.142857\n0.857143\n1\n\n\n\nUse unrounded probabilities in subsequent calculations."
+  },
+  {
+    "objectID": "week09/index.html#step-5.-construct-posterior-expected-payoff-tables",
+    "href": "week09/index.html#step-5.-construct-posterior-expected-payoff-tables",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Step 5. Construct posterior expected payoff tables",
+    "text": "Step 5. Construct posterior expected payoff tables\nThe payoff matrix remains unchanged. Only the probability weights change. For a favourable report, multiply the high-attendance payoff by 0.625 and the low-attendance payoff by 0.375.\n\nFavourable report\n\n\n\n\n\n\n\n\n\nAlternative\nHigh: weighted payoff\nLow: weighted payoff\nPosterior EMV\n\n\n\n\nOrganize\n112.50\n-18.75\n93.75\n\n\nDo not organize\n0\n0\n0\n\n\n\n\n\nInconclusive report\n\n\n\n\n\n\n\n\n\nAlternative\nHigh: weighted payoff\nLow: weighted payoff\nPosterior EMV\n\n\n\n\nOrganize\n30.00\n-41.67\n-11.67\n\n\nDo not organize\n0\n0\n0\n\n\n\n\n\nUnfavourable report\n\n\n\n\n\n\n\n\n\nAlternative\nHigh: weighted payoff\nLow: weighted payoff\nPosterior EMV\n\n\n\n\nOrganize\n25.71\n-42.86\n-17.14\n\n\nDo not organize\n0\n0\n0\n\n\n\nFor each report, compare the row totals and select the larger one. Organize only after a favourable report. This is a decision policy, not a single action chosen before observing the report."
+  },
+  {
+    "objectID": "week09/index.html#step-6.-calculate-expected-payoff-with-sample-information",
+    "href": "week09/index.html#step-6.-calculate-expected-payoff-with-sample-information",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Step 6. Calculate expected payoff with sample information",
+    "text": "Step 6. Calculate expected payoff with sample information\nUse the marginal probability of each report from Step 3, not the posterior probability of high attendance. Multiply it by the best posterior EMV for that report, then add.\n\n\n\n\n\n\n\n\n\n\nReport\nMarginal probability\nOptimal action\nBest posterior EMV\nWeighted value\n\n\n\n\nF\n0.20\nOrganize\n93.75\n18.75\n\n\nI\n0.45\nDo not organize\n0\n0\n\n\nU\n0.35\nDo not organize\n0\n0\n\n\nTotal\n1.00\n\n\n18.75\n\n\n\n\\[V_{SI}=0.20(93.75)+0.45(0)+0.35(0)=18.75.\\]"
+  },
+  {
+    "objectID": "week09/index.html#step-7.-calculate-evsi-and-decide-whether-to-buy-the-survey",
+    "href": "week09/index.html#step-7.-calculate-evsi-and-decide-whether-to-buy-the-survey",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Step 7. Calculate EVSI and decide whether to buy the survey",
+    "text": "Step 7. Calculate EVSI and decide whether to buy the survey\n\\[EVSI=18.75-7.50=11.25.\\]\nThe maximum survey price is LKR 11,250. At the quoted LKR 10,000, the net expected payoff with the survey is LKR 8,750, compared with LKR 7,500 without it. The net expected gain is LKR 1,250. Buy the survey under the stated assumptions.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nImportant\n\n\n\nA favourable report’s EMV of LKR 93,750 is conditional on receiving that report. It is not the expected value of the survey. EVSI is calculated before the report is known, averaging optimal decisions over all possible reports."
+  },
+  {
+    "objectID": "week09/index.html#step-1.-prior-analysis",
+    "href": "week09/index.html#step-1.-prior-analysis",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Step 1. Prior analysis",
+    "text": "Step 1. Prior analysis\n\n\n\nAlternative\nGood: weighted\nFair: weighted\nPoor: weighted\nEMV\n\n\n\n\nFull\n36\n60\n-26\n70\n\n\nPartial\n28\n48\n-8\n68\n\n\nMinimal\n20\n36\n0\n56\n\n\n\nFor example, the full launch has EMV \\(180(0.20)+150(0.40)-65(0.40)=70\\). Choose full without the survey.\nThe statewise maxima are 180, 150 and 0. Hence \\(EPPI=36+60+0=96\\) and \\(EVPI=96-70=26\\)."
+  },
+  {
+    "objectID": "week09/index.html#step-2.-joint-and-marginal-probabilities",
+    "href": "week09/index.html#step-2.-joint-and-marginal-probabilities",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Step 2. Joint and marginal probabilities",
+    "text": "Step 2. Joint and marginal probabilities\nMultiply each likelihood by its column prior. For a favourable report and fair market, \\(0.62(0.40)=0.248\\). Sum across each row to obtain the report probability.\n\n\n\nReport\nGood\nFair\nPoor\nMarginal\n\n\n\n\nFavourable\n0.170\n0.248\n0.084\n0.502\n\n\nUnfavourable\n0.030\n0.152\n0.316\n0.498\n\n\nTotal\n0.200\n0.400\n0.400\n1.000"
+  },
+  {
+    "objectID": "week09/index.html#step-3.-posterior-probabilities",
+    "href": "week09/index.html#step-3.-posterior-probabilities",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Step 3. Posterior probabilities",
+    "text": "Step 3. Posterior probabilities\nDivide each joint probability by its row total. For example, \\(\\Pr(\\text{Good}\\mid F)=0.170/0.502=0.338645\\).\n\n\n\nReport\nGood\nFair\nPoor\n\n\n\n\nFavourable\n0.338645\n0.494024\n0.167331\n\n\nUnfavourable\n0.060241\n0.305221\n0.634538"
+  },
+  {
+    "objectID": "week09/index.html#step-4.-posterior-decisions",
+    "href": "week09/index.html#step-4.-posterior-decisions",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Step 4. Posterior decisions",
+    "text": "Step 4. Posterior decisions\nMultiply the original payoff in each column by the corresponding posterior probability. For full launch after F, the expected payoff is \\((180(0.170)+150(0.248)-65(0.084))/0.502=124.1833\\).\n\n\n\n\n\n\n\n\n\n\nAlternative\nGood: weighted\nFair: weighted\nPoor: weighted\nEMV after F\n\n\n\n\nFull\n60.96\n74.10\n-10.88\n124.18\n\n\nPartial\n47.41\n59.28\n-3.35\n103.35\n\n\nMinimal\n33.86\n44.46\n0\n78.33\n\n\n\n\n\n\n\n\n\n\n\n\n\nAlternative\nGood: weighted\nFair: weighted\nPoor: weighted\nEMV after U\n\n\n\n\nFull\n10.84\n45.78\n-41.24\n15.38\n\n\nPartial\n8.43\n36.63\n-12.69\n32.37\n\n\nMinimal\n6.02\n27.47\n0\n33.49\n\n\n\nDisplayed cells and totals are independently rounded. Choose full after F and minimal after U."
+  },
+  {
+    "objectID": "week09/index.html#step-5.-value-and-cost-of-the-survey",
+    "href": "week09/index.html#step-5.-value-and-cost-of-the-survey",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Step 5. Value and cost of the survey",
+    "text": "Step 5. Value and cost of the survey\n\n\n\n\n\n\n\n\n\n\nReport\nMarginal probability\nBest action\nBest conditional EMV\nWeighted value\n\n\n\n\nFavourable\n0.502\nFull\n124.1833\n62.34\n\n\nUnfavourable\n0.498\nMinimal\n33.4940\n16.68\n\n\nTotal\n1\n\n\n79.02\n\n\n\n\\[EVSI=79.02-70=9.02.\\]\nThe maximum worthwhile price is LKR 9,020. The quoted cost is LKR 15,000. Net expected payoff with the survey is LKR 64,020, which is LKR 5,980 less than the prior-optimal payoff. Do not purchase the survey. Launch the full range using prior information.\nNotice that the survey changes the optimal action for one possible report, but its expected benefit does not justify its cost."
+  },
+  {
+    "objectID": "week09/index.html#question-1-badminton-tournament-venue",
+    "href": "week09/index.html#question-1-badminton-tournament-venue",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Question 1: badminton tournament venue",
+    "text": "Question 1: badminton tournament venue\nA club must choose an indoor or outdoor venue. The weather will be dry with probability 0.70 and rainy with probability 0.30. Payoffs (LKR thousands) are:\n\n\n\nAlternative\nDry\nRainy\n\n\n\n\nOutdoor\n100\n-60\n\n\nIndoor\n50\n40\n\n\n\nA forecast reports dry or rainy. Its probability of reporting dry is 0.80 if the weather is dry and 0.20 if rainy. The forecast costs LKR 5,000. Calculate prior EMVs, posterior probabilities, optimal actions, EVPI, EVSI and net gain.\n\n\n\n\n\n\nNoteWorked answer\n\n\n\n\n\nPrior EMVs: outdoor 52, indoor 47. Choose outdoor. EPPI = 0.70(100)+0.30(40)=82, EVPI=30.\n\n\n\nReport\nDry: joint\nRainy: joint\nMarginal\n\n\n\n\nDry\n0.56\n0.06\n0.62\n\n\nRainy\n0.14\n0.24\n0.38\n\n\n\nPosterior probabilities are (0.56/0.62, 0.06/0.62) and (0.14/0.38, 0.24/0.38). Multiply each payoff by the appropriate posterior and sum across states. The expected payoff contributions (conditional EMV times report probability) are:\n\n\n\nAlternative\nDry report\nRainy report\n\n\n\n\nOutdoor\n52.4\n-0.4\n\n\nIndoor\n30.4\n16.6\n\n\n\nChoose outdoor after dry and indoor after rainy. VSI = 52.4+16.6=69. EVSI=17. Net gain=12. Buy the forecast."
+  },
+  {
+    "objectID": "week09/index.html#question-2-equipment-inspection-and-expected-cost",
+    "href": "week09/index.html#question-2-equipment-inspection-and-expected-cost",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Question 2: equipment inspection and expected cost",
+    "text": "Question 2: equipment inspection and expected cost\nA training centre receives a batch of equipment. The batch is good with probability 0.80 and poor with probability 0.20. Accepting a poor batch costs LKR 100,000. Rejecting a good batch costs LKR 15,000. Other costs are zero. An inspection reports pass or fail. The pass probability is 0.95 for good batches and 0.25 for poor batches. The inspection costs LKR 3,000. Determine the prior and posterior actions and whether to inspect.\n\n\n\n\n\n\nNoteWorked answer\n\n\n\n\n\nAll costs below are in LKR thousands.\n\n\n\nAlternative\nGood\nPoor\nPrior expected cost\n\n\n\n\nAccept\n0\n100\n20\n\n\nReject\n15\n0\n12\n\n\n\nChoose reject without inspection.\n\n\n\nReport\nGood: joint\nPoor: joint\nMarginal\n\n\n\n\nPass\n0.76\n0.05\n0.81\n\n\nFail\n0.04\n0.15\n0.19\n\n\n\nDivide by row totals for posteriors. After pass, accept costs 5/0.81 and reject costs 11.4/0.81. Choose accept. After fail, accept costs 15/0.19 and reject costs 0.6/0.19. Choose reject. Expected cost with inspection before fee is 5+0.6=5.6. EVSI=12-5.6=6.4. Net expected saving=6.4-3=3.4. Inspect. Perfect information yields zero cost, so EVPI=12."
+  },
+  {
+    "objectID": "week09/index.html#question-3-conceptual-understanding",
+    "href": "week09/index.html#question-3-conceptual-understanding",
+    "title": "Week 09: Bayes Decision Rule and Value of Sample Information",
+    "section": "Question 3: conceptual understanding",
+    "text": "Question 3: conceptual understanding\n\nIf every possible report leads to the same prior-optimal action, what is EVSI?\nCan EVSI exceed EVPI under the assumptions of this lesson?\nWhy is the posterior EMV after a favourable report not the value of the survey?\nIf a survey has positive EVSI, must it be purchased?\n\n\n\n\n\n\n\nNoteAnswers\n\n\n\n\n\n\nZero. Averaging the expected payoff of the same action over reports recovers its prior EMV.\nNo. Perfect information permits the best action in each state.\nIt is conditional on one report. The survey’s gross expected payoff must average optimal conditional payoffs over all reports, then subtract the prior-optimal EMV to obtain EVSI.\nNo. Compare EVSI with the survey fee and any other incremental acquisition costs."
   }
 ]
