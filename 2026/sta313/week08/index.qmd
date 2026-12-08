@@ -1,0 +1,299 @@
+---
+title: "Week 08: Prior Information and Bayesian Updating"
+subtitle: "From prior probabilities to posterior probabilities | STA 313 1.0"
+author: "Dr. Rajitha M. Silva"
+toc: true
+toc-depth: 3
+number-sections: false
+---
+
+<div class="back-home-wrap"><a href="../index.html" class="back-home">← Back to course homepage</a></div>
+
+# 1. Learning outcomes
+
+By the end of this lesson, you should be able to distinguish prior probabilities, likelihoods, joint probabilities, marginal probabilities and posterior probabilities, construct Bayesian updating tables and interpret revised probabilities in a decision problem.
+
+# 2. Revision: what changes this week?
+
+In Weeks 05–07 we used probabilities of states of nature to calculate expected profits and costs. Those probabilities were available before a decision was made. Suppose we can now obtain a weather forecast, an equipment inspection result or a survey of spectator interest. How should we revise the probabilities?
+
+```{mermaid}
+flowchart LR
+ A[Historical information] --> B[Prior probabilities]
+ C[New observation] --> D[Likelihood]
+ B --> E[Bayes theorem]
+ D --> E
+ E --> F[Posterior probabilities]
+ F --> G[Revised decision analysis]
+```
+
+The states of nature do not change. Our information about them changes. The payoff matrix also remains unchanged if the new information only changes our beliefs and does not alter the consequences of the actions.
+
+Recall that for rewards, $EMV_i=\sum_j a_{ij}p_j$, $EOL_i=\sum_j r_{ij}p_j$, and $EVPI=EPPI-\max_i EMV_i=\min_i EOL_i$. This week we focus on how to obtain revised values of $p_j$.
+
+# 3. Probability foundations
+
+## 3.1 States and observations
+
+Let $S_1,\ldots,S_m$ denote mutually exclusive and exhaustive states of nature. Let $X$ denote the result of an experiment, survey or inspection. We write $X=x$ for the observed result.
+
+| Quantity | Notation | Meaning |
+|:---|:---|:---|
+| Prior | $\Pr(S_j)$ | Probability before observing the new information |
+| Likelihood | $\Pr(X=x\mid S_j)$ | Probability of the observed result if state $S_j$ is true |
+| Joint | $\Pr(S_j,X=x)$ | Probability of both the state and the observation |
+| Marginal | $\Pr(X=x)$ | Overall probability of the observation |
+| Posterior | $\Pr(S_j\mid X=x)$ | Revised probability of the state after observing the result |
+
+The prior probabilities sum to one. For a fixed state, probabilities of all mutually exclusive and exhaustive observation outcomes sum to one. Likelihoods for a fixed observation across different states do **not** generally sum to one.
+
+## 3.2 Multiplication and total probability
+
+The definition of conditional probability gives
+
+$$\Pr(S_j,X=x)=\Pr(S_j)\Pr(X=x\mid S_j).$$
+
+Since the states partition the sample space,
+
+$$\Pr(X=x)=\sum_{k=1}^{m}\Pr(S_k)\Pr(X=x\mid S_k).$$
+
+## 3.3 Bayes' theorem
+
+Provided $\Pr(X=x)>0$,
+
+$$\boxed{\Pr(S_j\mid X=x)=\frac{\Pr(S_j)\Pr(X=x\mid S_j)}{\sum_{k=1}^{m}\Pr(S_k)\Pr(X=x\mid S_k)}}.$$
+
+```{mermaid}
+flowchart TD
+ A[Prior probability] --> C[Multiply]
+ B[Likelihood of observation] --> C
+ C --> D[Joint probability for each state]
+ D --> E[Sum joint probabilities: marginal]
+ D --> F[Divide each joint by marginal]
+ E --> F
+ F --> G[Posterior probabilities: sum to one]
+```
+
+::: {.callout-important}
+## Do not reverse the conditioning
+$\Pr(X=x\mid S_j)$ is not generally equal to $\Pr(S_j\mid X=x)$. A forecast can be likely when attendance is high without high attendance being equally likely whenever that forecast is issued.
+:::
+
+# 4. Worked example 1: inspection of sports equipment
+
+A university sports centre receives a large shipment of training balls. Historical supplier records suggest three possible batch defect rates: 0%, 2% and 5%, with prior probabilities 0.50, 0.30 and 0.20 respectively. Ten balls are randomly inspected and two are defective. Assume perfect inspection and independent Bernoulli outcomes conditional on the defect rate (a large-batch approximation).
+
+Find the posterior probabilities of the three possible defect rates. Then illustrate how these probabilities affect an accept-or-reject decision.
+
+## Step 1. Specify the prior
+
+| State of nature | 0% defective | 2% defective | 5% defective |
+|:---|---:|---:|---:|
+| Prior probability | 0.50 | 0.30 | 0.20 |
+
+## Step 2. Construct the likelihood row
+
+Let $X$ be the number of defective balls among the ten inspected. Conditional on defect rate $\theta$,
+
+$$X\mid\theta\sim\operatorname{Binomial}(10,\theta).$$
+
+The observed result is $X=2$. Hence
+
+$$\Pr(X=2\mid\theta)=\binom{10}{2}\theta^2(1-\theta)^8.$$
+
+For a 2% defect rate, the likelihood is $45(0.02)^2(0.98)^8=0.015314$ approximately. For a 5% defect rate it is $45(0.05)^2(0.95)^8=0.074635$ approximately. For a defect-free batch it is zero. Observing two defects rules out that state under the stated assumptions.
+
+## Step 3. Construct the Bayesian updating table
+
+| Calculation | 0% defective | 2% defective | 5% defective | Total |
+|:---|---:|---:|---:|---:|
+| Prior | 0.500000 | 0.300000 | 0.200000 | 1 |
+| Likelihood of two defects | 0 | 0.015314 | 0.074635 | Not required |
+| Joint probability | 0 | 0.004594 | 0.014927 | 0.019521 |
+| Posterior probability | 0 | 0.2353 | 0.7647 | 1 |
+
+Multiply the prior by the likelihood **within each state column**. For the 2% state, $0.30(0.015314)=0.004594$ approximately. Add the joint probabilities across the row to obtain the marginal probability of two defects. Divide each joint probability by this common marginal probability.
+
+$$\Pr(\theta=0.05\mid X=2)\approx\frac{0.014927}{0.019521}=0.7647.$$
+
+The probability of the 5% defect-rate state increases from 20% to approximately 76.5%. This is not the probability that an individual ball is defective.
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 3.5
+prior <- c(.5,.3,.2)
+lik <- dbinom(2,10,c(0,.02,.05))
+post <- prior*lik/sum(prior*lik)
+barplot(rbind(prior,post), beside=TRUE, names.arg=c("0%","2%","5%"), col=c("#94a3b8","#0d9488"), ylim=c(0,1), ylab="Probability", xlab="Batch defect rate", legend.text=c("Prior","Posterior"), args.legend=list(x="topleft",bty="n"))
+```
+
+## Step 4. A bridge to decision-making
+
+Suppose the following additional costs (LKR) apply. Rejecting a good shipment incurs replacement and delay costs. Accepting a defective shipment incurs replacement costs. These are illustrative costs, not measured data.
+
+| Alternative | 0% defective | 2% defective | 5% defective |
+|:---|---:|---:|---:|
+| Accept | 0 | 40,000 | 60,000 |
+| Reject | 20,000 | 0 | 0 |
+
+Each cell is the cost of a particular action-state combination. Alternatives are in rows and states of nature are in columns. Using prior probabilities, expected costs are 24,000 for accepting and 10,000 for rejecting. Using posterior probabilities, accepting costs approximately LKR 55,294 in expectation and rejecting costs zero under this simplified cost model. Rejecting is preferred under both sets of probabilities. The observation strengthens the case for rejection.
+
+# 5. Worked example 2: forecasting attendance at a sports event
+
+A sports club is considering a large exhibition cricket match. Attendance may be high ($H$) or low ($L$). Based on comparable events, the club assigns prior probabilities 0.25 and 0.75. A survey can report favourable ($F$), inconclusive ($I$) or unfavourable ($U$) spectator interest. Assume the following hypothetical survey accuracy, conditional on actual attendance.
+
+## Step 1. Construct the likelihood matrix
+
+| Survey result | High attendance $H$ | Low attendance $L$ |
+|:---|---:|---:|
+| Favourable $F$ | 0.50 | 0.10 |
+| Inconclusive $I$ | 0.30 | 0.50 |
+| Unfavourable $U$ | 0.20 | 0.40 |
+| Column total | 1.00 | 1.00 |
+
+The rows are possible observations, not decision alternatives. States of nature remain in columns. For example, 0.50 is $\Pr(F\mid H)$, not $\Pr(H\mid F)$. Each column sums to one because exactly one survey result occurs conditional on each attendance state.
+
+## Step 2. Construct the joint probability matrix
+
+Multiply each likelihood column by its corresponding prior: 0.25 for high attendance and 0.75 for low attendance.
+
+| Survey result | High attendance | Low attendance | Marginal probability |
+|:---|---:|---:|---:|
+| Favourable | 0.125 | 0.075 | 0.200 |
+| Inconclusive | 0.075 | 0.375 | 0.450 |
+| Unfavourable | 0.050 | 0.300 | 0.350 |
+| Column total | 0.250 | 0.750 | 1.000 |
+
+For example, $\Pr(H,F)=0.25(0.50)=0.125$. The marginal probability of a favourable report is $0.125+0.075=0.20$. The joint matrix sums to one overall. Its column totals reproduce the prior probabilities.
+
+```{mermaid}
+flowchart LR
+ A[Before survey] -->|0.25| H[High attendance]
+ A -->|0.75| L[Low attendance]
+ H -->|0.50| HF[F: joint 0.125]
+ H -->|0.30| HI[I: joint 0.075]
+ H -->|0.20| HU[U: joint 0.050]
+ L -->|0.10| LF[F: joint 0.075]
+ L -->|0.50| LI[I: joint 0.375]
+ L -->|0.40| LU[U: joint 0.300]
+```
+
+This is a probability tree, not yet a decision tree. Multiply probabilities along a path to obtain a joint probability.
+
+## Step 3. Construct the posterior probability matrix
+
+Divide each joint probability by the marginal probability **in its row**. For example,
+
+$$\Pr(H\mid F)=\frac{0.125}{0.200}=0.625,\qquad \Pr(L\mid F)=\frac{0.075}{0.200}=0.375.$$
+
+| Survey result | High attendance | Low attendance | Row total |
+|:---|---:|---:|---:|
+| Favourable | 0.6250 | 0.3750 | 1 |
+| Inconclusive | 0.1667 | 0.8333 | 1 |
+| Unfavourable | 0.1429 | 0.8571 | 1 |
+
+Each row now represents a complete probability distribution over the states given a particular observation. Only the row corresponding to the actual survey result is used after observing that result.
+
+```{r}
+#| echo: false
+#| fig-width: 7
+#| fig-height: 3.5
+p <- c(.25,.75)
+L <- matrix(c(.5,.1,.3,.5,.2,.4),ncol=2,byrow=TRUE)
+J <- sweep(L,2,p,"*")
+m <- rowSums(J)
+P <- sweep(J,1,m,"/")
+barplot(t(rbind(p,P)),names.arg=c("Prior","Favourable","Inconclusive","Unfavourable"),col=c("#0d9488","#94a3b8"),ylim=c(0,1),ylab="Probability",legend.text=c("High","Low"),args.legend=list(x="topright",bty="n"),cex.names=.85)
+```
+
+## Step 4. Interpret the results
+
+A favourable report raises the probability of high attendance from 25% to 62.5%. An inconclusive report lowers it to 16.7%, because inconclusive reports are more likely under low attendance. An unfavourable report lowers it to 14.3%. The survey is imperfect: even a favourable report leaves a 37.5% probability of low attendance.
+
+## Step 5. Prepare for Week 09
+
+| Alternative (profit in LKR thousands) | High attendance | Low attendance |
+|:---|---:|---:|
+| Organize large match | 180 | -50 |
+| Do not organize | 0 | 0 |
+
+Before the survey, organizing has EMV $180(0.25)-50(0.75)=7.5$ thousand LKR. After a favourable report, it has EMV $180(0.625)-50(0.375)=93.75$ thousand LKR. The other action has zero profit in both states. In Week 09 we will compare optimal actions for every possible report and calculate the value and cost of sample information. A favourable report's conditional EMV alone is not the value of the survey.
+
+# 6. Interactive classroom demonstration
+
+Change the prior probability of high attendance and the probabilities of a favourable report. The chart and posterior probability update immediately. This demonstration runs in the browser without a Shiny server.
+
+```{=html}
+<div id="sta313-bayes" style="border:1px solid #94a3b8;border-radius:10px;padding:1rem;margin:1rem 0">
+<label for="b8prior">Prior probability of high attendance: <strong id="b8pv"></strong></label><br>
+<input id="b8prior" type="range" min="0.01" max="0.99" step="0.01" value="0.25" style="width:100%"><br>
+<label for="b8high">Pr(favourable | high): <strong id="b8hv"></strong></label><br>
+<input id="b8high" type="range" min="0" max="1" step="0.01" value="0.50" style="width:100%"><br>
+<label for="b8low">Pr(favourable | low): <strong id="b8lv"></strong></label><br>
+<input id="b8low" type="range" min="0" max="1" step="0.01" value="0.10" style="width:100%">
+<p id="b8calc" aria-live="polite"></p>
+<div>Prior high attendance</div><div style="background:#e2e8f0;height:20px;border-radius:4px"><div id="b8bar1" style="height:20px;background:#64748b;border-radius:4px"></div></div>
+<div style="margin-top:8px">Posterior high attendance</div><div style="background:#e2e8f0;height:20px;border-radius:4px"><div id="b8bar2" style="height:20px;background:#0d9488;border-radius:4px"></div></div>
+</div>
+<script>
+(function(){const el=id=>document.getElementById(id);function update(){const p=+el('b8prior').value,h=+el('b8high').value,l=+el('b8low').value;const a=p*h,b=(1-p)*l,m=a+b;el('b8pv').textContent=p.toFixed(2);el('b8hv').textContent=h.toFixed(2);el('b8lv').textContent=l.toFixed(2);el('b8bar1').style.width=(100*p)+'%';el('b8bar2').style.width=(m>0?100*a/m:0)+'%';el('b8calc').textContent=m>0?'Posterior = '+a.toFixed(4)+' / ('+a.toFixed(4)+' + '+b.toFixed(4)+') = '+(a/m).toFixed(4):'Posterior undefined: the observed report has zero probability.';}['b8prior','b8high','b8low'].forEach(id=>el(id).addEventListener('input',update));update();})();
+</script>
+```
+
+Try setting both likelihoods equal to 0.50. The posterior equals the prior because the observation does not distinguish the states. Next set the low-attendance likelihood to zero while keeping the high-attendance likelihood positive. Explain the resulting posterior.
+
+# 7. Verify the calculations in R
+
+```{r}
+prior <- c(High=.25, Low=.75)
+likelihood <- matrix(c(.50,.10,.30,.50,.20,.40),
+                     nrow=3, byrow=TRUE,
+                     dimnames=list(c("Favourable","Inconclusive","Unfavourable"),names(prior)))
+joint <- sweep(likelihood, 2, prior, "*")
+marginal <- rowSums(joint)
+posterior <- sweep(joint, 1, marginal, "/")
+round(joint,4)
+round(marginal,4)
+round(posterior,4)
+stopifnot(all(abs(colSums(likelihood)-1)<1e-10),
+          abs(sum(joint)-1)<1e-10,
+          all(abs(rowSums(posterior)-1)<1e-10))
+```
+
+`sweep()` multiplies each column by its prior in the first calculation and divides each row by its marginal probability in the second. The checks confirm the probability identities. All marginal probabilities here are positive.
+
+# 8. Practice questions
+
+1. A cricket pitch is expected to favour pace with probability 0.60 and spin with probability 0.40. A pitch inspection reports a dry surface with probabilities 0.20 and 0.80 under the respective states. Given a dry report, calculate the posterior probabilities. Construct the complete updating table.
+2. Repeat Example 1 when no defective balls are found in ten inspections. Does this prove that the batch is defect-free?
+3. In Example 2, change the prior probability of high attendance to 0.40. Construct the joint, marginal and posterior probability tables for all three reports.
+4. Explain why an inconclusive report can change prior probabilities. Under what condition would an observation leave all prior probabilities unchanged?
+
+::: {.callout-tip collapse="true"}
+## Worked answers
+
+1. Joint probabilities: $0.60(0.20)=0.12$ and $0.40(0.80)=0.32$. Marginal: 0.44. Posterior probabilities: 0.2727 and 0.7273.
+2. Likelihoods are $1,0.98^{10},0.95^{10}$. Joint probabilities are approximately 0.5000, 0.2451 and 0.1197. Divide by their sum, approximately 0.8649, to obtain posterior probabilities approximately 0.5781, 0.2834 and 0.1385. A zero-defect sample does not establish that the batch has zero defects.
+3. Joint rows: (0.20,0.06), (0.12,0.30), (0.08,0.24). Marginals: 0.26, 0.42, 0.32. Posterior rows: (0.7692,0.2308), (0.2857,0.7143), (0.25,0.75).
+4. An inconclusive result may have different likelihoods under different states. If its likelihood is the same positive constant for all states with positive prior probability, the posterior equals the prior.
+:::
+
+# 9. Memory sheet and independent learning
+
+| Operation | Rule |
+|:---|:---|
+| Start | Specify mutually exclusive and exhaustive states and priors |
+| Observe | Specify likelihood of the evidence under each state |
+| Multiply | Prior × likelihood gives joint probability |
+| Add | Sum joint probabilities over states to obtain marginal probability |
+| Divide | Joint / marginal gives posterior probability |
+| Check | Posterior probabilities sum to one for each possible observation |
+
+Read Section 9.9-1 and reproduce the probability tables in the two worked examples. Spend approximately 10 minutes on revision, 15 minutes on probability foundations, 15 minutes on inspection and 20 minutes on survey updating and discussion. Use the practice questions for independent learning.
+
+**Next week:** Bayes decision rule and value of sample information.
+
+## Reference and adaptation notes
+
+Gupta, P. K., Hira, D. S., & Kamboj, A. (2012). *Introduction to Operations Research*. S Chand. Chapter 9, Section 9.9-1, pp. 678–681. Examples 9.9-1.1 and 9.9-1.2 motivate the two original sports adaptations. The first uses a coherent binomial inspection model instead of the supplied textbook likelihoods, which assign positive probability to observing defects in a defect-free batch. The second retains the textbook prior and forecast likelihood structure. The value of imperfect survey information is EVSI, not EVPI. Detailed information valuation is deferred to Week 09. All sports data are illustrative.

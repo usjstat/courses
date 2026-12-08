@@ -838,5 +838,103 @@
     "title": "Week 06: Decision under Risk II",
     "section": "Reference",
     "text": "Reference\nGupta, P. K., Hira, D. S., & Kamboj, A. (2012). Introduction to Operations Research. S. Chand. Chapter 9, Section 9.5, Examples 9.5-3 to 9.5-5, adapted to sports settings."
+  },
+  {
+    "objectID": "week08/index.html",
+    "href": "week08/index.html",
+    "title": "Week 08: Prior Information and Bayesian Updating",
+    "section": "",
+    "text": "← Back to course homepage"
+  },
+  {
+    "objectID": "week08/index.html#states-and-observations",
+    "href": "week08/index.html#states-and-observations",
+    "title": "Week 08: Prior Information and Bayesian Updating",
+    "section": "3.1 States and observations",
+    "text": "3.1 States and observations\nLet \\(S_1,\\ldots,S_m\\) denote mutually exclusive and exhaustive states of nature. Let \\(X\\) denote the result of an experiment, survey or inspection. We write \\(X=x\\) for the observed result.\n\n\n\n\n\n\n\n\nQuantity\nNotation\nMeaning\n\n\n\n\nPrior\n\\(\\Pr(S_j)\\)\nProbability before observing the new information\n\n\nLikelihood\n\\(\\Pr(X=x\\mid S_j)\\)\nProbability of the observed result if state \\(S_j\\) is true\n\n\nJoint\n\\(\\Pr(S_j,X=x)\\)\nProbability of both the state and the observation\n\n\nMarginal\n\\(\\Pr(X=x)\\)\nOverall probability of the observation\n\n\nPosterior\n\\(\\Pr(S_j\\mid X=x)\\)\nRevised probability of the state after observing the result\n\n\n\nThe prior probabilities sum to one. For a fixed state, probabilities of all mutually exclusive and exhaustive observation outcomes sum to one. Likelihoods for a fixed observation across different states do not generally sum to one."
+  },
+  {
+    "objectID": "week08/index.html#multiplication-and-total-probability",
+    "href": "week08/index.html#multiplication-and-total-probability",
+    "title": "Week 08: Prior Information and Bayesian Updating",
+    "section": "3.2 Multiplication and total probability",
+    "text": "3.2 Multiplication and total probability\nThe definition of conditional probability gives\n\\[\\Pr(S_j,X=x)=\\Pr(S_j)\\Pr(X=x\\mid S_j).\\]\nSince the states partition the sample space,\n\\[\\Pr(X=x)=\\sum_{k=1}^{m}\\Pr(S_k)\\Pr(X=x\\mid S_k).\\]"
+  },
+  {
+    "objectID": "week08/index.html#bayes-theorem",
+    "href": "week08/index.html#bayes-theorem",
+    "title": "Week 08: Prior Information and Bayesian Updating",
+    "section": "3.3 Bayes’ theorem",
+    "text": "3.3 Bayes’ theorem\nProvided \\(\\Pr(X=x)&gt;0\\),\n\\[\\boxed{\\Pr(S_j\\mid X=x)=\\frac{\\Pr(S_j)\\Pr(X=x\\mid S_j)}{\\sum_{k=1}^{m}\\Pr(S_k)\\Pr(X=x\\mid S_k)}}.\\]\n\n\n\n\n\n\nflowchart TD\n A[Prior probability] --&gt; C[Multiply]\n B[Likelihood of observation] --&gt; C\n C --&gt; D[Joint probability for each state]\n D --&gt; E[Sum joint probabilities: marginal]\n D --&gt; F[Divide each joint by marginal]\n E --&gt; F\n F --&gt; G[Posterior probabilities: sum to one]\n\n\n\n\n\n\n\n\n\n\n\n\nImportantDo not reverse the conditioning\n\n\n\n\\(\\Pr(X=x\\mid S_j)\\) is not generally equal to \\(\\Pr(S_j\\mid X=x)\\). A forecast can be likely when attendance is high without high attendance being equally likely whenever that forecast is issued."
+  },
+  {
+    "objectID": "week08/index.html#step-1.-specify-the-prior",
+    "href": "week08/index.html#step-1.-specify-the-prior",
+    "title": "Week 08: Prior Information and Bayesian Updating",
+    "section": "Step 1. Specify the prior",
+    "text": "Step 1. Specify the prior\n\n\n\nState of nature\n0% defective\n2% defective\n5% defective\n\n\n\n\nPrior probability\n0.50\n0.30\n0.20"
+  },
+  {
+    "objectID": "week08/index.html#step-2.-construct-the-likelihood-row",
+    "href": "week08/index.html#step-2.-construct-the-likelihood-row",
+    "title": "Week 08: Prior Information and Bayesian Updating",
+    "section": "Step 2. Construct the likelihood row",
+    "text": "Step 2. Construct the likelihood row\nLet \\(X\\) be the number of defective balls among the ten inspected. Conditional on defect rate \\(\\theta\\),\n\\[X\\mid\\theta\\sim\\operatorname{Binomial}(10,\\theta).\\]\nThe observed result is \\(X=2\\). Hence\n\\[\\Pr(X=2\\mid\\theta)=\\binom{10}{2}\\theta^2(1-\\theta)^8.\\]\nFor a 2% defect rate, the likelihood is \\(45(0.02)^2(0.98)^8=0.015314\\) approximately. For a 5% defect rate it is \\(45(0.05)^2(0.95)^8=0.074635\\) approximately. For a defect-free batch it is zero. Observing two defects rules out that state under the stated assumptions."
+  },
+  {
+    "objectID": "week08/index.html#step-3.-construct-the-bayesian-updating-table",
+    "href": "week08/index.html#step-3.-construct-the-bayesian-updating-table",
+    "title": "Week 08: Prior Information and Bayesian Updating",
+    "section": "Step 3. Construct the Bayesian updating table",
+    "text": "Step 3. Construct the Bayesian updating table\n\n\n\nCalculation\n0% defective\n2% defective\n5% defective\nTotal\n\n\n\n\nPrior\n0.500000\n0.300000\n0.200000\n1\n\n\nLikelihood of two defects\n0\n0.015314\n0.074635\nNot required\n\n\nJoint probability\n0\n0.004594\n0.014927\n0.019521\n\n\nPosterior probability\n0\n0.2353\n0.7647\n1\n\n\n\nMultiply the prior by the likelihood within each state column. For the 2% state, \\(0.30(0.015314)=0.004594\\) approximately. Add the joint probabilities across the row to obtain the marginal probability of two defects. Divide each joint probability by this common marginal probability.\n\\[\\Pr(\\theta=0.05\\mid X=2)\\approx\\frac{0.014927}{0.019521}=0.7647.\\]\nThe probability of the 5% defect-rate state increases from 20% to approximately 76.5%. This is not the probability that an individual ball is defective."
+  },
+  {
+    "objectID": "week08/index.html#step-4.-a-bridge-to-decision-making",
+    "href": "week08/index.html#step-4.-a-bridge-to-decision-making",
+    "title": "Week 08: Prior Information and Bayesian Updating",
+    "section": "Step 4. A bridge to decision-making",
+    "text": "Step 4. A bridge to decision-making\nSuppose the following additional costs (LKR) apply. Rejecting a good shipment incurs replacement and delay costs. Accepting a defective shipment incurs replacement costs. These are illustrative costs, not measured data.\n\n\n\nAlternative\n0% defective\n2% defective\n5% defective\n\n\n\n\nAccept\n0\n40,000\n60,000\n\n\nReject\n20,000\n0\n0\n\n\n\nEach cell is the cost of a particular action-state combination. Alternatives are in rows and states of nature are in columns. Using prior probabilities, expected costs are 24,000 for accepting and 10,000 for rejecting. Using posterior probabilities, accepting costs approximately LKR 55,294 in expectation and rejecting costs zero under this simplified cost model. Rejecting is preferred under both sets of probabilities. The observation strengthens the case for rejection."
+  },
+  {
+    "objectID": "week08/index.html#step-1.-construct-the-likelihood-matrix",
+    "href": "week08/index.html#step-1.-construct-the-likelihood-matrix",
+    "title": "Week 08: Prior Information and Bayesian Updating",
+    "section": "Step 1. Construct the likelihood matrix",
+    "text": "Step 1. Construct the likelihood matrix\n\n\n\nSurvey result\nHigh attendance \\(H\\)\nLow attendance \\(L\\)\n\n\n\n\nFavourable \\(F\\)\n0.50\n0.10\n\n\nInconclusive \\(I\\)\n0.30\n0.50\n\n\nUnfavourable \\(U\\)\n0.20\n0.40\n\n\nColumn total\n1.00\n1.00\n\n\n\nThe rows are possible observations, not decision alternatives. States of nature remain in columns. For example, 0.50 is \\(\\Pr(F\\mid H)\\), not \\(\\Pr(H\\mid F)\\). Each column sums to one because exactly one survey result occurs conditional on each attendance state."
+  },
+  {
+    "objectID": "week08/index.html#step-2.-construct-the-joint-probability-matrix",
+    "href": "week08/index.html#step-2.-construct-the-joint-probability-matrix",
+    "title": "Week 08: Prior Information and Bayesian Updating",
+    "section": "Step 2. Construct the joint probability matrix",
+    "text": "Step 2. Construct the joint probability matrix\nMultiply each likelihood column by its corresponding prior: 0.25 for high attendance and 0.75 for low attendance.\n\n\n\n\n\n\n\n\n\nSurvey result\nHigh attendance\nLow attendance\nMarginal probability\n\n\n\n\nFavourable\n0.125\n0.075\n0.200\n\n\nInconclusive\n0.075\n0.375\n0.450\n\n\nUnfavourable\n0.050\n0.300\n0.350\n\n\nColumn total\n0.250\n0.750\n1.000\n\n\n\nFor example, \\(\\Pr(H,F)=0.25(0.50)=0.125\\). The marginal probability of a favourable report is \\(0.125+0.075=0.20\\). The joint matrix sums to one overall. Its column totals reproduce the prior probabilities.\n\n\n\n\n\n\nflowchart LR\n A[Before survey] --&gt;|0.25| H[High attendance]\n A --&gt;|0.75| L[Low attendance]\n H --&gt;|0.50| HF[F: joint 0.125]\n H --&gt;|0.30| HI[I: joint 0.075]\n H --&gt;|0.20| HU[U: joint 0.050]\n L --&gt;|0.10| LF[F: joint 0.075]\n L --&gt;|0.50| LI[I: joint 0.375]\n L --&gt;|0.40| LU[U: joint 0.300]\n\n\n\n\n\n\nThis is a probability tree, not yet a decision tree. Multiply probabilities along a path to obtain a joint probability."
+  },
+  {
+    "objectID": "week08/index.html#step-3.-construct-the-posterior-probability-matrix",
+    "href": "week08/index.html#step-3.-construct-the-posterior-probability-matrix",
+    "title": "Week 08: Prior Information and Bayesian Updating",
+    "section": "Step 3. Construct the posterior probability matrix",
+    "text": "Step 3. Construct the posterior probability matrix\nDivide each joint probability by the marginal probability in its row. For example,\n\\[\\Pr(H\\mid F)=\\frac{0.125}{0.200}=0.625,\\qquad \\Pr(L\\mid F)=\\frac{0.075}{0.200}=0.375.\\]\n\n\n\nSurvey result\nHigh attendance\nLow attendance\nRow total\n\n\n\n\nFavourable\n0.6250\n0.3750\n1\n\n\nInconclusive\n0.1667\n0.8333\n1\n\n\nUnfavourable\n0.1429\n0.8571\n1\n\n\n\nEach row now represents a complete probability distribution over the states given a particular observation. Only the row corresponding to the actual survey result is used after observing that result."
+  },
+  {
+    "objectID": "week08/index.html#step-4.-interpret-the-results",
+    "href": "week08/index.html#step-4.-interpret-the-results",
+    "title": "Week 08: Prior Information and Bayesian Updating",
+    "section": "Step 4. Interpret the results",
+    "text": "Step 4. Interpret the results\nA favourable report raises the probability of high attendance from 25% to 62.5%. An inconclusive report lowers it to 16.7%, because inconclusive reports are more likely under low attendance. An unfavourable report lowers it to 14.3%. The survey is imperfect: even a favourable report leaves a 37.5% probability of low attendance."
+  },
+  {
+    "objectID": "week08/index.html#step-5.-prepare-for-week-09",
+    "href": "week08/index.html#step-5.-prepare-for-week-09",
+    "title": "Week 08: Prior Information and Bayesian Updating",
+    "section": "Step 5. Prepare for Week 09",
+    "text": "Step 5. Prepare for Week 09\n\n\n\n\n\n\n\n\nAlternative (profit in LKR thousands)\nHigh attendance\nLow attendance\n\n\n\n\nOrganize large match\n180\n-50\n\n\nDo not organize\n0\n0\n\n\n\nBefore the survey, organizing has EMV \\(180(0.25)-50(0.75)=7.5\\) thousand LKR. After a favourable report, it has EMV \\(180(0.625)-50(0.375)=93.75\\) thousand LKR. The other action has zero profit in both states. In Week 09 we will compare optimal actions for every possible report and calculate the value and cost of sample information. A favourable report’s conditional EMV alone is not the value of the survey."
+  },
+  {
+    "objectID": "week08/index.html#reference-and-adaptation-notes",
+    "href": "week08/index.html#reference-and-adaptation-notes",
+    "title": "Week 08: Prior Information and Bayesian Updating",
+    "section": "Reference and adaptation notes",
+    "text": "Reference and adaptation notes\nGupta, P. K., Hira, D. S., & Kamboj, A. (2012). Introduction to Operations Research. S Chand. Chapter 9, Section 9.9-1, pp. 678–681. Examples 9.9-1.1 and 9.9-1.2 motivate the two original sports adaptations. The first uses a coherent binomial inspection model instead of the supplied textbook likelihoods, which assign positive probability to observing defects in a defect-free batch. The second retains the textbook prior and forecast likelihood structure. The value of imperfect survey information is EVSI, not EVPI. Detailed information valuation is deferred to Week 09. All sports data are illustrative."
   }
 ]

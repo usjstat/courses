@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Dr.&nbsp;Rajitha M. Silva">
+
+<title>Week 08: Prior Information and Bayesian Updating – STA 313 1.0</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-7e6692596b77f3f1d0561110cc8ee58a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+<script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">STA 313 1.0</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html#course-overview"> 
+<span class="menu-text">Overview</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html#weekly-lessons"> 
+<span class="menu-text">Weekly Lessons</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html#assessment"> 
+<span class="menu-text">Assessment</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html#reference"> 
+<span class="menu-text">Reference</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#learning-outcomes" id="toc-learning-outcomes" class="nav-link active" data-scroll-target="#learning-outcomes">1. Learning outcomes</a></li>
+  <li><a href="#revision-what-changes-this-week" id="toc-revision-what-changes-this-week" class="nav-link" data-scroll-target="#revision-what-changes-this-week">2. Revision: what changes this week?</a></li>
+  <li><a href="#probability-foundations" id="toc-probability-foundations" class="nav-link" data-scroll-target="#probability-foundations">3. Probability foundations</a>
+  <ul class="collapse">
+  <li><a href="#states-and-observations" id="toc-states-and-observations" class="nav-link" data-scroll-target="#states-and-observations">3.1 States and observations</a></li>
+  <li><a href="#multiplication-and-total-probability" id="toc-multiplication-and-total-probability" class="nav-link" data-scroll-target="#multiplication-and-total-probability">3.2 Multiplication and total probability</a></li>
+  <li><a href="#bayes-theorem" id="toc-bayes-theorem" class="nav-link" data-scroll-target="#bayes-theorem">3.3 Bayes’ theorem</a></li>
+  </ul></li>
+  <li><a href="#worked-example-1-inspection-of-sports-equipment" id="toc-worked-example-1-inspection-of-sports-equipment" class="nav-link" data-scroll-target="#worked-example-1-inspection-of-sports-equipment">4. Worked example 1: inspection of sports equipment</a>
+  <ul class="collapse">
+  <li><a href="#step-1.-specify-the-prior" id="toc-step-1.-specify-the-prior" class="nav-link" data-scroll-target="#step-1.-specify-the-prior">Step 1. Specify the prior</a></li>
+  <li><a href="#step-2.-construct-the-likelihood-row" id="toc-step-2.-construct-the-likelihood-row" class="nav-link" data-scroll-target="#step-2.-construct-the-likelihood-row">Step 2. Construct the likelihood row</a></li>
+  <li><a href="#step-3.-construct-the-bayesian-updating-table" id="toc-step-3.-construct-the-bayesian-updating-table" class="nav-link" data-scroll-target="#step-3.-construct-the-bayesian-updating-table">Step 3. Construct the Bayesian updating table</a></li>
+  <li><a href="#step-4.-a-bridge-to-decision-making" id="toc-step-4.-a-bridge-to-decision-making" class="nav-link" data-scroll-target="#step-4.-a-bridge-to-decision-making">Step 4. A bridge to decision-making</a></li>
+  </ul></li>
+  <li><a href="#worked-example-2-forecasting-attendance-at-a-sports-event" id="toc-worked-example-2-forecasting-attendance-at-a-sports-event" class="nav-link" data-scroll-target="#worked-example-2-forecasting-attendance-at-a-sports-event">5. Worked example 2: forecasting attendance at a sports event</a>
+  <ul class="collapse">
+  <li><a href="#step-1.-construct-the-likelihood-matrix" id="toc-step-1.-construct-the-likelihood-matrix" class="nav-link" data-scroll-target="#step-1.-construct-the-likelihood-matrix">Step 1. Construct the likelihood matrix</a></li>
+  <li><a href="#step-2.-construct-the-joint-probability-matrix" id="toc-step-2.-construct-the-joint-probability-matrix" class="nav-link" data-scroll-target="#step-2.-construct-the-joint-probability-matrix">Step 2. Construct the joint probability matrix</a></li>
+  <li><a href="#step-3.-construct-the-posterior-probability-matrix" id="toc-step-3.-construct-the-posterior-probability-matrix" class="nav-link" data-scroll-target="#step-3.-construct-the-posterior-probability-matrix">Step 3. Construct the posterior probability matrix</a></li>
+  <li><a href="#step-4.-interpret-the-results" id="toc-step-4.-interpret-the-results" class="nav-link" data-scroll-target="#step-4.-interpret-the-results">Step 4. Interpret the results</a></li>
+  <li><a href="#step-5.-prepare-for-week-09" id="toc-step-5.-prepare-for-week-09" class="nav-link" data-scroll-target="#step-5.-prepare-for-week-09">Step 5. Prepare for Week 09</a></li>
+  </ul></li>
+  <li><a href="#interactive-classroom-demonstration" id="toc-interactive-classroom-demonstration" class="nav-link" data-scroll-target="#interactive-classroom-demonstration">6. Interactive classroom demonstration</a></li>
+  <li><a href="#verify-the-calculations-in-r" id="toc-verify-the-calculations-in-r" class="nav-link" data-scroll-target="#verify-the-calculations-in-r">7. Verify the calculations in R</a></li>
+  <li><a href="#practice-questions" id="toc-practice-questions" class="nav-link" data-scroll-target="#practice-questions">8. Practice questions</a></li>
+  <li><a href="#memory-sheet-and-independent-learning" id="toc-memory-sheet-and-independent-learning" class="nav-link" data-scroll-target="#memory-sheet-and-independent-learning">9. Memory sheet and independent learning</a>
+  <ul class="collapse">
+  <li><a href="#reference-and-adaptation-notes" id="toc-reference-and-adaptation-notes" class="nav-link" data-scroll-target="#reference-and-adaptation-notes">Reference and adaptation notes</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Week 08: Prior Information and Bayesian Updating</h1>
+<p class="subtitle lead">From prior probabilities to posterior probabilities | STA 313 1.0</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Dr.&nbsp;Rajitha M. Silva </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="back-home-wrap">
+<a href="../index.html" class="back-home">← Back to course homepage</a>
+</div>
+<section id="learning-outcomes" class="level1">
+<h1>1. Learning outcomes</h1>
+<p>By the end of this lesson, you should be able to distinguish prior probabilities, likelihoods, joint probabilities, marginal probabilities and posterior probabilities, construct Bayesian updating tables and interpret revised probabilities in a decision problem.</p>
+</section>
+<section id="revision-what-changes-this-week" class="level1">
+<h1>2. Revision: what changes this week?</h1>
+<p>In Weeks 05–07 we used probabilities of states of nature to calculate expected profits and costs. Those probabilities were available before a decision was made. Suppose we can now obtain a weather forecast, an equipment inspection result or a survey of spectator interest. How should we revise the probabilities?</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+ A[Historical information] --&gt; B[Prior probabilities]
+ C[New observation] --&gt; D[Likelihood]
+ B --&gt; E[Bayes theorem]
+ D --&gt; E
+ E --&gt; F[Posterior probabilities]
+ F --&gt; G[Revised decision analysis]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>The states of nature do not change. Our information about them changes. The payoff matrix also remains unchanged if the new information only changes our beliefs and does not alter the consequences of the actions.</p>
+<p>Recall that for rewards, <span class="math inline">\(EMV_i=\sum_j a_{ij}p_j\)</span>, <span class="math inline">\(EOL_i=\sum_j r_{ij}p_j\)</span>, and <span class="math inline">\(EVPI=EPPI-\max_i EMV_i=\min_i EOL_i\)</span>. This week we focus on how to obtain revised values of <span class="math inline">\(p_j\)</span>.</p>
+</section>
+<section id="probability-foundations" class="level1">
+<h1>3. Probability foundations</h1>
+<section id="states-and-observations" class="level2">
+<h2 class="anchored" data-anchor-id="states-and-observations">3.1 States and observations</h2>
+<p>Let <span class="math inline">\(S_1,\ldots,S_m\)</span> denote mutually exclusive and exhaustive states of nature. Let <span class="math inline">\(X\)</span> denote the result of an experiment, survey or inspection. We write <span class="math inline">\(X=x\)</span> for the observed result.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: left;">Notation</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Prior</td>
+<td style="text-align: left;"><span class="math inline">\(\Pr(S_j)\)</span></td>
+<td style="text-align: left;">Probability before observing the new information</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Likelihood</td>
+<td style="text-align: left;"><span class="math inline">\(\Pr(X=x\mid S_j)\)</span></td>
+<td style="text-align: left;">Probability of the observed result if state <span class="math inline">\(S_j\)</span> is true</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Joint</td>
+<td style="text-align: left;"><span class="math inline">\(\Pr(S_j,X=x)\)</span></td>
+<td style="text-align: left;">Probability of both the state and the observation</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Marginal</td>
+<td style="text-align: left;"><span class="math inline">\(\Pr(X=x)\)</span></td>
+<td style="text-align: left;">Overall probability of the observation</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Posterior</td>
+<td style="text-align: left;"><span class="math inline">\(\Pr(S_j\mid X=x)\)</span></td>
+<td style="text-align: left;">Revised probability of the state after observing the result</td>
+</tr>
+</tbody>
+</table>
+<p>The prior probabilities sum to one. For a fixed state, probabilities of all mutually exclusive and exhaustive observation outcomes sum to one. Likelihoods for a fixed observation across different states do <strong>not</strong> generally sum to one.</p>
+</section>
+<section id="multiplication-and-total-probability" class="level2">
+<h2 class="anchored" data-anchor-id="multiplication-and-total-probability">3.2 Multiplication and total probability</h2>
+<p>The definition of conditional probability gives</p>
+<p><span class="math display">\[\Pr(S_j,X=x)=\Pr(S_j)\Pr(X=x\mid S_j).\]</span></p>
+<p>Since the states partition the sample space,</p>
+<p><span class="math display">\[\Pr(X=x)=\sum_{k=1}^{m}\Pr(S_k)\Pr(X=x\mid S_k).\]</span></p>
+</section>
+<section id="bayes-theorem" class="level2">
+<h2 class="anchored" data-anchor-id="bayes-theorem">3.3 Bayes’ theorem</h2>
+<p>Provided <span class="math inline">\(\Pr(X=x)&gt;0\)</span>,</p>
+<p><span class="math display">\[\boxed{\Pr(S_j\mid X=x)=\frac{\Pr(S_j)\Pr(X=x\mid S_j)}{\sum_{k=1}^{m}\Pr(S_k)\Pr(X=x\mid S_k)}}.\]</span></p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+ A[Prior probability] --&gt; C[Multiply]
+ B[Likelihood of observation] --&gt; C
+ C --&gt; D[Joint probability for each state]
+ D --&gt; E[Sum joint probabilities: marginal]
+ D --&gt; F[Divide each joint by marginal]
+ E --&gt; F
+ F --&gt; G[Posterior probabilities: sum to one]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Do not reverse the conditioning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\Pr(X=x\mid S_j)\)</span> is not generally equal to <span class="math inline">\(\Pr(S_j\mid X=x)\)</span>. A forecast can be likely when attendance is high without high attendance being equally likely whenever that forecast is issued.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="worked-example-1-inspection-of-sports-equipment" class="level1">
+<h1>4. Worked example 1: inspection of sports equipment</h1>
+<p>A university sports centre receives a large shipment of training balls. Historical supplier records suggest three possible batch defect rates: 0%, 2% and 5%, with prior probabilities 0.50, 0.30 and 0.20 respectively. Ten balls are randomly inspected and two are defective. Assume perfect inspection and independent Bernoulli outcomes conditional on the defect rate (a large-batch approximation).</p>
+<p>Find the posterior probabilities of the three possible defect rates. Then illustrate how these probabilities affect an accept-or-reject decision.</p>
+<section id="step-1.-specify-the-prior" class="level2">
+<h2 class="anchored" data-anchor-id="step-1.-specify-the-prior">Step 1. Specify the prior</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">State of nature</th>
+<th style="text-align: right;">0% defective</th>
+<th style="text-align: right;">2% defective</th>
+<th style="text-align: right;">5% defective</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Prior probability</td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">0.20</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="step-2.-construct-the-likelihood-row" class="level2">
+<h2 class="anchored" data-anchor-id="step-2.-construct-the-likelihood-row">Step 2. Construct the likelihood row</h2>
+<p>Let <span class="math inline">\(X\)</span> be the number of defective balls among the ten inspected. Conditional on defect rate <span class="math inline">\(\theta\)</span>,</p>
+<p><span class="math display">\[X\mid\theta\sim\operatorname{Binomial}(10,\theta).\]</span></p>
+<p>The observed result is <span class="math inline">\(X=2\)</span>. Hence</p>
+<p><span class="math display">\[\Pr(X=2\mid\theta)=\binom{10}{2}\theta^2(1-\theta)^8.\]</span></p>
+<p>For a 2% defect rate, the likelihood is <span class="math inline">\(45(0.02)^2(0.98)^8=0.015314\)</span> approximately. For a 5% defect rate it is <span class="math inline">\(45(0.05)^2(0.95)^8=0.074635\)</span> approximately. For a defect-free batch it is zero. Observing two defects rules out that state under the stated assumptions.</p>
+</section>
+<section id="step-3.-construct-the-bayesian-updating-table" class="level2">
+<h2 class="anchored" data-anchor-id="step-3.-construct-the-bayesian-updating-table">Step 3. Construct the Bayesian updating table</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Calculation</th>
+<th style="text-align: right;">0% defective</th>
+<th style="text-align: right;">2% defective</th>
+<th style="text-align: right;">5% defective</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Prior</td>
+<td style="text-align: right;">0.500000</td>
+<td style="text-align: right;">0.300000</td>
+<td style="text-align: right;">0.200000</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Likelihood of two defects</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.015314</td>
+<td style="text-align: right;">0.074635</td>
+<td style="text-align: right;">Not required</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Joint probability</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.004594</td>
+<td style="text-align: right;">0.014927</td>
+<td style="text-align: right;">0.019521</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Posterior probability</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.2353</td>
+<td style="text-align: right;">0.7647</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Multiply the prior by the likelihood <strong>within each state column</strong>. For the 2% state, <span class="math inline">\(0.30(0.015314)=0.004594\)</span> approximately. Add the joint probabilities across the row to obtain the marginal probability of two defects. Divide each joint probability by this common marginal probability.</p>
+<p><span class="math display">\[\Pr(\theta=0.05\mid X=2)\approx\frac{0.014927}{0.019521}=0.7647.\]</span></p>
+<p>The probability of the 5% defect-rate state increases from 20% to approximately 76.5%. This is not the probability that an individual ball is defective.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="step-4.-a-bridge-to-decision-making" class="level2">
+<h2 class="anchored" data-anchor-id="step-4.-a-bridge-to-decision-making">Step 4. A bridge to decision-making</h2>
+<p>Suppose the following additional costs (LKR) apply. Rejecting a good shipment incurs replacement and delay costs. Accepting a defective shipment incurs replacement costs. These are illustrative costs, not measured data.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Alternative</th>
+<th style="text-align: right;">0% defective</th>
+<th style="text-align: right;">2% defective</th>
+<th style="text-align: right;">5% defective</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Accept</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">40,000</td>
+<td style="text-align: right;">60,000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Reject</td>
+<td style="text-align: right;">20,000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>Each cell is the cost of a particular action-state combination. Alternatives are in rows and states of nature are in columns. Using prior probabilities, expected costs are 24,000 for accepting and 10,000 for rejecting. Using posterior probabilities, accepting costs approximately LKR 55,294 in expectation and rejecting costs zero under this simplified cost model. Rejecting is preferred under both sets of probabilities. The observation strengthens the case for rejection.</p>
+</section>
+</section>
+<section id="worked-example-2-forecasting-attendance-at-a-sports-event" class="level1">
+<h1>5. Worked example 2: forecasting attendance at a sports event</h1>
+<p>A sports club is considering a large exhibition cricket match. Attendance may be high (<span class="math inline">\(H\)</span>) or low (<span class="math inline">\(L\)</span>). Based on comparable events, the club assigns prior probabilities 0.25 and 0.75. A survey can report favourable (<span class="math inline">\(F\)</span>), inconclusive (<span class="math inline">\(I\)</span>) or unfavourable (<span class="math inline">\(U\)</span>) spectator interest. Assume the following hypothetical survey accuracy, conditional on actual attendance.</p>
+<section id="step-1.-construct-the-likelihood-matrix" class="level2">
+<h2 class="anchored" data-anchor-id="step-1.-construct-the-likelihood-matrix">Step 1. Construct the likelihood matrix</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Survey result</th>
+<th style="text-align: right;">High attendance <span class="math inline">\(H\)</span></th>
+<th style="text-align: right;">Low attendance <span class="math inline">\(L\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Favourable <span class="math inline">\(F\)</span></td>
+<td style="text-align: right;">0.50</td>
+<td style="text-align: right;">0.10</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Inconclusive <span class="math inline">\(I\)</span></td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">0.50</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Unfavourable <span class="math inline">\(U\)</span></td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.40</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Column total</td>
+<td style="text-align: right;">1.00</td>
+<td style="text-align: right;">1.00</td>
+</tr>
+</tbody>
+</table>
+<p>The rows are possible observations, not decision alternatives. States of nature remain in columns. For example, 0.50 is <span class="math inline">\(\Pr(F\mid H)\)</span>, not <span class="math inline">\(\Pr(H\mid F)\)</span>. Each column sums to one because exactly one survey result occurs conditional on each attendance state.</p>
+</section>
+<section id="step-2.-construct-the-joint-probability-matrix" class="level2">
+<h2 class="anchored" data-anchor-id="step-2.-construct-the-joint-probability-matrix">Step 2. Construct the joint probability matrix</h2>
+<p>Multiply each likelihood column by its corresponding prior: 0.25 for high attendance and 0.75 for low attendance.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Survey result</th>
+<th style="text-align: right;">High attendance</th>
+<th style="text-align: right;">Low attendance</th>
+<th style="text-align: right;">Marginal probability</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Favourable</td>
+<td style="text-align: right;">0.125</td>
+<td style="text-align: right;">0.075</td>
+<td style="text-align: right;">0.200</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Inconclusive</td>
+<td style="text-align: right;">0.075</td>
+<td style="text-align: right;">0.375</td>
+<td style="text-align: right;">0.450</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Unfavourable</td>
+<td style="text-align: right;">0.050</td>
+<td style="text-align: right;">0.300</td>
+<td style="text-align: right;">0.350</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Column total</td>
+<td style="text-align: right;">0.250</td>
+<td style="text-align: right;">0.750</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+</tbody>
+</table>
+<p>For example, <span class="math inline">\(\Pr(H,F)=0.25(0.50)=0.125\)</span>. The marginal probability of a favourable report is <span class="math inline">\(0.125+0.075=0.20\)</span>. The joint matrix sums to one overall. Its column totals reproduce the prior probabilities.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+ A[Before survey] --&gt;|0.25| H[High attendance]
+ A --&gt;|0.75| L[Low attendance]
+ H --&gt;|0.50| HF[F: joint 0.125]
+ H --&gt;|0.30| HI[I: joint 0.075]
+ H --&gt;|0.20| HU[U: joint 0.050]
+ L --&gt;|0.10| LF[F: joint 0.075]
+ L --&gt;|0.50| LI[I: joint 0.375]
+ L --&gt;|0.40| LU[U: joint 0.300]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<p>This is a probability tree, not yet a decision tree. Multiply probabilities along a path to obtain a joint probability.</p>
+</section>
+<section id="step-3.-construct-the-posterior-probability-matrix" class="level2">
+<h2 class="anchored" data-anchor-id="step-3.-construct-the-posterior-probability-matrix">Step 3. Construct the posterior probability matrix</h2>
+<p>Divide each joint probability by the marginal probability <strong>in its row</strong>. For example,</p>
+<p><span class="math display">\[\Pr(H\mid F)=\frac{0.125}{0.200}=0.625,\qquad \Pr(L\mid F)=\frac{0.075}{0.200}=0.375.\]</span></p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Survey result</th>
+<th style="text-align: right;">High attendance</th>
+<th style="text-align: right;">Low attendance</th>
+<th style="text-align: right;">Row total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Favourable</td>
+<td style="text-align: right;">0.6250</td>
+<td style="text-align: right;">0.3750</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Inconclusive</td>
+<td style="text-align: right;">0.1667</td>
+<td style="text-align: right;">0.8333</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Unfavourable</td>
+<td style="text-align: right;">0.1429</td>
+<td style="text-align: right;">0.8571</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>Each row now represents a complete probability distribution over the states given a particular observation. Only the row corresponding to the actual survey result is used after observing that result.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="step-4.-interpret-the-results" class="level2">
+<h2 class="anchored" data-anchor-id="step-4.-interpret-the-results">Step 4. Interpret the results</h2>
+<p>A favourable report raises the probability of high attendance from 25% to 62.5%. An inconclusive report lowers it to 16.7%, because inconclusive reports are more likely under low attendance. An unfavourable report lowers it to 14.3%. The survey is imperfect: even a favourable report leaves a 37.5% probability of low attendance.</p>
+</section>
+<section id="step-5.-prepare-for-week-09" class="level2">
+<h2 class="anchored" data-anchor-id="step-5.-prepare-for-week-09">Step 5. Prepare for Week 09</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Alternative (profit in LKR thousands)</th>
+<th style="text-align: right;">High attendance</th>
+<th style="text-align: right;">Low attendance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Organize large match</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">-50</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Do not organize</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>Before the survey, organizing has EMV <span class="math inline">\(180(0.25)-50(0.75)=7.5\)</span> thousand LKR. After a favourable report, it has EMV <span class="math inline">\(180(0.625)-50(0.375)=93.75\)</span> thousand LKR. The other action has zero profit in both states. In Week 09 we will compare optimal actions for every possible report and calculate the value and cost of sample information. A favourable report’s conditional EMV alone is not the value of the survey.</p>
+</section>
+</section>
+<section id="interactive-classroom-demonstration" class="level1">
+<h1>6. Interactive classroom demonstration</h1>
+<p>Change the prior probability of high attendance and the probabilities of a favourable report. The chart and posterior probability update immediately. This demonstration runs in the browser without a Shiny server.</p>
+<div id="sta313-bayes" style="border:1px solid #94a3b8;border-radius:10px;padding:1rem;margin:1rem 0">
+<label for="b8prior">Prior probability of high attendance: <strong id="b8pv"></strong></label><br>
+<input id="b8prior" type="range" min="0.01" max="0.99" step="0.01" value="0.25" style="width:100%"><br>
+<label for="b8high">Pr(favourable | high): <strong id="b8hv"></strong></label><br>
+<input id="b8high" type="range" min="0" max="1" step="0.01" value="0.50" style="width:100%"><br>
+<label for="b8low">Pr(favourable | low): <strong id="b8lv"></strong></label><br>
+<input id="b8low" type="range" min="0" max="1" step="0.01" value="0.10" style="width:100%">
+<p id="b8calc" aria-live="polite"></p>
+<div>Prior high attendance</div><div style="background:#e2e8f0;height:20px;border-radius:4px"><div id="b8bar1" style="height:20px;background:#64748b;border-radius:4px"></div></div>
+<div style="margin-top:8px">Posterior high attendance</div><div style="background:#e2e8f0;height:20px;border-radius:4px"><div id="b8bar2" style="height:20px;background:#0d9488;border-radius:4px"></div></div>
+</div>
+<script>
+(function(){const el=id=>document.getElementById(id);function update(){const p=+el('b8prior').value,h=+el('b8high').value,l=+el('b8low').value;const a=p*h,b=(1-p)*l,m=a+b;el('b8pv').textContent=p.toFixed(2);el('b8hv').textContent=h.toFixed(2);el('b8lv').textContent=l.toFixed(2);el('b8bar1').style.width=(100*p)+'%';el('b8bar2').style.width=(m>0?100*a/m:0)+'%';el('b8calc').textContent=m>0?'Posterior = '+a.toFixed(4)+' / ('+a.toFixed(4)+' + '+b.toFixed(4)+') = '+(a/m).toFixed(4):'Posterior undefined: the observed report has zero probability.';}['b8prior','b8high','b8low'].forEach(id=>el(id).addEventListener('input',update));update();})();
+</script>
+<p>Try setting both likelihoods equal to 0.50. The posterior equals the prior because the observation does not distinguish the states. Next set the low-attendance likelihood to zero while keeping the high-attendance likelihood positive. Explain the resulting posterior.</p>
+</section>
+<section id="verify-the-calculations-in-r" class="level1">
+<h1>7. Verify the calculations in R</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>prior <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">High=</span>.<span class="dv">25</span>, <span class="at">Low=</span>.<span class="dv">75</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>likelihood <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(.<span class="dv">50</span>,.<span class="dv">10</span>,.<span class="dv">30</span>,.<span class="dv">50</span>,.<span class="dv">20</span>,.<span class="dv">40</span>),</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>                     <span class="at">nrow=</span><span class="dv">3</span>, <span class="at">byrow=</span><span class="cn">TRUE</span>,</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>                     <span class="at">dimnames=</span><span class="fu">list</span>(<span class="fu">c</span>(<span class="st">"Favourable"</span>,<span class="st">"Inconclusive"</span>,<span class="st">"Unfavourable"</span>),<span class="fu">names</span>(prior)))</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>joint <span class="ot">&lt;-</span> <span class="fu">sweep</span>(likelihood, <span class="dv">2</span>, prior, <span class="st">"*"</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>marginal <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(joint)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>posterior <span class="ot">&lt;-</span> <span class="fu">sweep</span>(joint, <span class="dv">1</span>, marginal, <span class="st">"/"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(joint,<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              High   Low
+Favourable   0.125 0.075
+Inconclusive 0.075 0.375
+Unfavourable 0.050 0.300</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(marginal,<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>  Favourable Inconclusive Unfavourable 
+        0.20         0.45         0.35 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(posterior,<span class="dv">4</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>               High    Low
+Favourable   0.6250 0.3750
+Inconclusive 0.1667 0.8333
+Unfavourable 0.1429 0.8571</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">abs</span>(<span class="fu">colSums</span>(likelihood)<span class="sc">-</span><span class="dv">1</span>)<span class="sc">&lt;</span><span class="fl">1e-10</span>),</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>          <span class="fu">abs</span>(<span class="fu">sum</span>(joint)<span class="sc">-</span><span class="dv">1</span>)<span class="sc">&lt;</span><span class="fl">1e-10</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>          <span class="fu">all</span>(<span class="fu">abs</span>(<span class="fu">rowSums</span>(posterior)<span class="sc">-</span><span class="dv">1</span>)<span class="sc">&lt;</span><span class="fl">1e-10</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>sweep()</code> multiplies each column by its prior in the first calculation and divides each row by its marginal probability in the second. The checks confirm the probability identities. All marginal probabilities here are positive.</p>
+</section>
+<section id="practice-questions" class="level1">
+<h1>8. Practice questions</h1>
+<ol type="1">
+<li>A cricket pitch is expected to favour pace with probability 0.60 and spin with probability 0.40. A pitch inspection reports a dry surface with probabilities 0.20 and 0.80 under the respective states. Given a dry report, calculate the posterior probabilities. Construct the complete updating table.</li>
+<li>Repeat Example 1 when no defective balls are found in ten inspections. Does this prove that the batch is defect-free?</li>
+<li>In Example 2, change the prior probability of high attendance to 0.40. Construct the joint, marginal and posterior probability tables for all three reports.</li>
+<li>Explain why an inconclusive report can change prior probabilities. Under what condition would an observation leave all prior probabilities unchanged?</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Worked answers
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Joint probabilities: <span class="math inline">\(0.60(0.20)=0.12\)</span> and <span class="math inline">\(0.40(0.80)=0.32\)</span>. Marginal: 0.44. Posterior probabilities: 0.2727 and 0.7273.</li>
+<li>Likelihoods are <span class="math inline">\(1,0.98^{10},0.95^{10}\)</span>. Joint probabilities are approximately 0.5000, 0.2451 and 0.1197. Divide by their sum, approximately 0.8649, to obtain posterior probabilities approximately 0.5781, 0.2834 and 0.1385. A zero-defect sample does not establish that the batch has zero defects.</li>
+<li>Joint rows: (0.20,0.06), (0.12,0.30), (0.08,0.24). Marginals: 0.26, 0.42, 0.32. Posterior rows: (0.7692,0.2308), (0.2857,0.7143), (0.25,0.75).</li>
+<li>An inconclusive result may have different likelihoods under different states. If its likelihood is the same positive constant for all states with positive prior probability, the posterior equals the prior.</li>
+</ol>
+</div>
+</div>
+</div>
+</section>
+<section id="memory-sheet-and-independent-learning" class="level1">
+<h1>9. Memory sheet and independent learning</h1>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Operation</th>
+<th style="text-align: left;">Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Start</td>
+<td style="text-align: left;">Specify mutually exclusive and exhaustive states and priors</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Observe</td>
+<td style="text-align: left;">Specify likelihood of the evidence under each state</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Multiply</td>
+<td style="text-align: left;">Prior × likelihood gives joint probability</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Add</td>
+<td style="text-align: left;">Sum joint probabilities over states to obtain marginal probability</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Divide</td>
+<td style="text-align: left;">Joint / marginal gives posterior probability</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Check</td>
+<td style="text-align: left;">Posterior probabilities sum to one for each possible observation</td>
+</tr>
+</tbody>
+</table>
+<p>Read Section 9.9-1 and reproduce the probability tables in the two worked examples. Spend approximately 10 minutes on revision, 15 minutes on probability foundations, 15 minutes on inspection and 20 minutes on survey updating and discussion. Use the practice questions for independent learning.</p>
+<p><strong>Next week:</strong> Bayes decision rule and value of sample information.</p>
+<section id="reference-and-adaptation-notes" class="level2">
+<h2 class="anchored" data-anchor-id="reference-and-adaptation-notes">Reference and adaptation notes</h2>
+<p>Gupta, P. K., Hira, D. S., &amp; Kamboj, A. (2012). <em>Introduction to Operations Research</em>. S Chand. Chapter 9, Section 9.9-1, pp.&nbsp;678–681. Examples 9.9-1.1 and 9.9-1.2 motivate the two original sports adaptations. The first uses a coherent binomial inspection model instead of the supplied textbook likelihoods, which assign positive probability to observing defects in a defect-free batch. The second retains the textbook prior and forecast likelihood structure. The value of imperfect survey information is EVSI, not EVPI. Detailed information valuation is deferred to Week 09. All sports data are illustrative.</p>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
