@@ -1,5 +1,299 @@
 [
   {
+    "objectID": "week07/index.html",
+    "href": "week07/index.html",
+    "title": "Week 07: Extensions of Expected-Value Decisions",
+    "section": "",
+    "text": "← Back to course homepage"
+  },
+  {
+    "objectID": "week07/index.html#decision-framework",
+    "href": "week07/index.html#decision-framework",
+    "title": "Week 07: Extensions of Expected-Value Decisions",
+    "section": "Decision framework",
+    "text": "Decision framework\n\n\n\n\n\n\nflowchart TD\n A[Decision problem] --&gt; B[Alternatives: rows]\n A --&gt; C[States of nature: columns]\n B --&gt; D[Conditional payoff or cost matrix]\n C --&gt; D\n D --&gt; E{Information available?}\n E --&gt;|State known| F[Certainty: best action in that state]\n E --&gt;|Probabilities unknown| G[Uncertainty: classical criteria]\n E --&gt;|Probabilities known| H[Risk: expected values]\n\n\n\n\n\n\nAn alternative is an action we control. A state of nature is a condition we do not control. A conditional payoff is the consequence of a particular action-state combination."
+  },
+  {
+    "objectID": "week07/index.html#decisions-under-uncertainty",
+    "href": "week07/index.html#decisions-under-uncertainty",
+    "title": "Week 07: Extensions of Expected-Value Decisions",
+    "section": "Decisions under uncertainty",
+    "text": "Decisions under uncertainty\n\n\n\nAlternative\nPace\nSpin\nMixed\nRow maximum\nRow minimum\n\n\n\n\nBatter A\n32\n14\n10\n32\n10\n\n\nBatter B\n24\n20\n16\n24\n16\n\n\nBatter C\n26\n23\n19\n26\n19\n\n\nColumn maximum\n32\n23\n19\n\n\n\n\n\nLet \\(a_{ij}\\) be the reward from action \\(i\\) in state \\(j\\). For rewards, regret is \\(r_{ij}=\\max_k a_{kj}-a_{ij}\\).\n\n\n\nAlternative\nPace\nSpin\nMixed\nMaximum regret\n\n\n\n\nA\n0\n9\n9\n9\n\n\nB\n8\n3\n3\n8\n\n\nC\n6\n0\n0\n6\n\n\n\nSubtract each payoff from the maximum in its column. For example, regret for A under spin is \\(23-14=9\\).\n\n\n\n\n\n\n\n\n\nCriterion\nRow calculation\nChoice for rewards\nResult\n\n\n\n\nMaximax\n\\(\\max_j a_{ij}\\)\nLargest\nA\n\n\nMaximin\n\\(\\min_j a_{ij}\\)\nLargest\nC\n\n\nMinimax regret\n\\(\\max_j r_{ij}\\)\nSmallest\nC\n\n\nHurwicz\n\\(\\alpha\\max_j a_{ij}+(1-\\alpha)\\min_j a_{ij}\\)\nLargest\nA and C at \\(\\alpha=0.6\\)\n\n\nLaplace\n\\(\\sum_j a_{ij}/n\\)\nLargest\nC\n\n\n\nHurwicz scores at \\(\\alpha=0.6\\) are 23.2, 20.8 and 23.2. The coefficient is optimism, not a state probability. For costs, use Minimin (optimistic), Minimax (conservative), cost regret \\(a_{ij}-\\min_k a_{kj}\\), and minimize Hurwicz’s weighted best (minimum) and worst (maximum) costs or Laplace average cost."
+  },
+  {
+    "objectID": "week07/index.html#decisions-under-risk-cricket-souvenir-booklets",
+    "href": "week07/index.html#decisions-under-risk-cricket-souvenir-booklets",
+    "title": "Week 07: Extensions of Expected-Value Decisions",
+    "section": "Decisions under risk: cricket souvenir booklets",
+    "text": "Decisions under risk: cricket souvenir booklets\nPrinting costs LKR 200 per booklet, selling price is LKR 500, and unsold booklets have no resale value. The illustrative demand distribution is:\n\n\n\nDemand\n100\n150\n200\n250\n300\n\n\n\n\nProbability\n.10\n.20\n.35\n.25\n.10\n\n\n\n\n\n\n\n\n\nflowchart LR\n A[Print Q] --&gt; B[Sell min Q,D]\n A --&gt; C[Unsold max Q-D,0]\n B --&gt; E[Revenue minus printing cost]\n C --&gt; E\n E --&gt; F[Conditional profit]\n\n\n\n\n\n\n\\(\\pi(Q,D)=500\\min(Q,D)-200Q\\). For \\(Q=250,D=200\\), revenue is 100,000 and cost is 50,000, giving profit 50,000.\nConditional profit (LKR thousands):\n\n\n\nPrint quantity\n100\n150\n200\n250\n300\nEMV\n\n\n\n\nProbability\n.10\n.20\n.35\n.25\n.10\n\n\n\n100\n30\n30\n30\n30\n30\n30\n\n\n150\n20\n45\n45\n45\n45\n42.5\n\n\n200\n10\n35\n60\n60\n60\n50\n\n\n250\n0\n25\n50\n75\n75\n48.75\n\n\n300\n-10\n15\n40\n65\n90\n41.25\n\n\nColumn maximum\n30\n45\n60\n75\n90\n\n\n\n\nMultiply each cell by its column probability and sum across the row. For 200 booklets, \\(EMV=0.1(10)+0.2(35)+0.35(60)+0.25(60)+0.1(60)=50\\) thousand LKR.\nConditional opportunity loss (LKR thousands):\n\n\n\nPrint quantity\n100\n150\n200\n250\n300\nEOL\n\n\n\n\nProbability\n.10\n.20\n.35\n.25\n.10\n\n\n\n100\n0\n15\n30\n45\n60\n30.75\n\n\n150\n10\n0\n15\n30\n45\n18.25\n\n\n200\n20\n10\n0\n15\n30\n10.75\n\n\n250\n30\n20\n10\n0\n15\n12\n\n\n300\n40\n30\n20\n10\n0\n19.5\n\n\n\nFor demand 200, the maximum profit is 60. Printing 250 earns 50, so regret is 10. Every column has a zero. EOL is the probability-weighted row sum. Both criteria select 200 booklets.\n\n\n\n\n\n\nflowchart TD\n A[Payoff matrix] --&gt; B[Weighted row sums: EMV]\n A --&gt; C[Column maxima]\n C --&gt; D[Subtract each payoff: regret]\n D --&gt; E[Weighted row sums: EOL]\n C --&gt; F[Weighted column maxima: EPPI]\n B --&gt; G[Maximum EMV]\n F --&gt; H[EVPI = EPPI minus maximum EMV]\n G --&gt; H\n E --&gt; I[Minimum EOL equals EVPI]\n\n\n\n\n\n\n\\(EPPI=0.1(30)+0.2(45)+0.35(60)+0.25(75)+0.1(90)=60.75\\) thousand LKR.\n\\[EVPI=EPPI-\\max_i EMV_i=\\min_i EOL_i=10,750\\text{ LKR}.\\]\nPerfect information means observing demand before choosing stock. EVPI is the additional expected profit, not the total profit with information."
+  },
+  {
+    "objectID": "week07/index.html#salvage-and-marginal-analysis",
+    "href": "week07/index.html#salvage-and-marginal-analysis",
+    "title": "Week 07: Extensions of Expected-Value Decisions",
+    "section": "Salvage and marginal analysis",
+    "text": "Salvage and marginal analysis\nWith selling price \\(p\\), cost \\(c\\) and salvage \\(s\\), profit is\n\\[\\pi(Q,D)=p\\min(Q,D)+s\\max(Q-D,0)-cQ.\\]\nThe gain on an additional sold unit is \\(IP=p-c\\). The loss on an additional unsold unit is \\(IL=c-s\\). Order an additional unit when its probability of sale is at least \\(IL/(IP+IL)\\). Equivalently, for continuous demand the optimal quantile is \\(IP/(IP+IL)\\).\n\n\n\n\n\n\nTipQuick revision answers\n\n\n\n\n\n\nStates of nature belong in columns.\nMaximax is optimistic, Maximin conservative.\nRegret compares alternatives within the same state.\nMaximize EMV and minimize EOL for rewards.\nA positive profit can still have positive regret.\nEVPI equals minimum EOL."
+  },
+  {
+    "objectID": "week07/index.html#learning-outcomes",
+    "href": "week07/index.html#learning-outcomes",
+    "title": "Week 07: Extensions of Expected-Value Decisions",
+    "section": "Learning outcomes",
+    "text": "Learning outcomes\nApply the maximum likelihood criterion, distinguish it from EMV, extend inventory decisions to continuous demand, derive the critical probability, and interpret the effect of salvage value. Reference: Sections 9.6–9.8, with selected applications. All sports data below are hypothetical teaching examples."
+  },
+  {
+    "objectID": "week07/index.html#maximum-likelihood-criterion-section-9.6",
+    "href": "week07/index.html#maximum-likelihood-criterion-section-9.6",
+    "title": "Week 07: Extensions of Expected-Value Decisions",
+    "section": "1. Maximum likelihood criterion (Section 9.6)",
+    "text": "1. Maximum likelihood criterion (Section 9.6)\nSelect the state with the highest probability, then choose the action with the largest payoff in that column (smallest cost for a cost matrix). This is a decision heuristic, not maximum likelihood estimation of a statistical parameter.\nIn the booklet example the modal demand is 200 (probability .35). The largest payoff in that column is LKR 60,000, so print 200. EMV agrees in this case, but need not agree in general.\n\nWorked example: choosing a venue for a volleyball tournament\nNet proceeds (LKR thousands) are estimated for two venues under three attendance states. These are given conditional estimates, not calculated from ticket prices.\n\n\n\nVenue\nLow\nModerate\nHigh\nEMV\n\n\n\n\nProbability\n.30\n.40\n.30\n\n\n\nSmall hall\n40\n60\n65\n55.5\n\n\nLarge hall\n-30\n70\n90\n46\n\n\n\nMaximum likelihood chooses the moderate column and the large hall (70 &gt; 60). EMV chooses the small hall: \\(0.3(40)+0.4(60)+0.3(65)=55.5\\), versus \\(0.3(-30)+0.4(70)+0.3(90)=46\\). The modal-state rule ignores the other states, including the loss under low attendance. Ties in modal states require an explicit tie rule."
+  },
+  {
+    "objectID": "week07/index.html#continuous-demand-section-9.7",
+    "href": "week07/index.html#continuous-demand-section-9.7",
+    "title": "Week 07: Extensions of Expected-Value Decisions",
+    "section": "2. Continuous demand (Section 9.7)",
+    "text": "2. Continuous demand (Section 9.7)\nIn Week 05, demand took five discrete values. For water supplied at a sports event, demand can instead be measured continuously in litres. A density \\(f(d)\\) describes demand, with cumulative distribution \\(F(q)=\\Pr(D\\le q)\\). Individual points have probability zero.\nFor a fixed quantity \\(q\\), replace the weighted sum by an integral:\n\\[E[\\pi(q,D)]=\\int \\pi(q,d)f(d)\\,\\mathrm{d}d.\\]\nFor nonnegative demand and \\(s&lt;c&lt;p\\), split at \\(q\\):\n\\[E[\\pi(q,D)]=\\int_0^q[(p-s)d+(s-c)q]f(d)\\,\\mathrm{d}d+\\int_q^\\infty(p-c)q f(d)\\,\\mathrm{d}d.\\]\nThe first integral represents excess stock and the second represents selling all stock. Differentiating gives\n\\[\\frac{\\mathrm{d}}{\\mathrm{d}q}E[\\pi(q,D)]=(p-c)-(p-s)F(q).\\]\nSet the derivative to zero. Because \\(F\\) is nondecreasing, the derivative decreases with quantity.\n\\[F(q^*)=\\frac{p-c}{p-s}=\\frac{IP}{IP+IL}.\\]\nThe equivalent right-tail probability is \\(\\Pr(D&gt;q^*)=IL/(IP+IL)\\). Do not confuse these two complementary probabilities."
+  },
+  {
+    "objectID": "week07/index.html#worked-example-hydration-supply-adapted-from-example-9.7-1",
+    "href": "week07/index.html#worked-example-hydration-supply-adapted-from-example-9.7-1",
+    "title": "Week 07: Extensions of Expected-Value Decisions",
+    "section": "3. Worked example: hydration supply (adapted from Example 9.7-1)",
+    "text": "3. Worked example: hydration supply (adapted from Example 9.7-1)\nA sports event purchases hydration drink at LKR 450 per litre, sells it at LKR 800 per litre, and can return unused sealed stock at LKR 150 per litre. For planning, demand is approximated by a normal distribution with mean 300 litres and standard deviation 90 litres. Find the optimal quantity. The normal approximation assigns about 0.043% probability to negative demand. We use the textbook’s normal approximation, with the understanding that physical demand cannot be negative.\n\nSolution\nAn additional litre sold earns \\(IP=800-450=350\\). An unsold litre loses \\(IL=450-150=300\\).\n\\[\\Pr(D&gt;q^*)=\\frac{300}{350+300}=0.461538.\\]\n\\[F(q^*)=1-0.461538=0.538462.\\]\nFrom the standard normal distribution, \\(z=\\Phi^{-1}(0.538462)\\approx0.0966\\).\n\\[q^*=300+90(0.0966)\\approx308.69\\text{ litres}.\\]\nRecommend approximately 309 litres if quantities are restricted to whole litres. For a discrete stock restriction, compare expected profits at adjacent feasible quantities rather than assuming rounding always works.\n\n\n\n\n0.53850.4615q* = 308.69 LDemand (schematic normal curve)\n\n\nR verification (optional)\np &lt;- 800; c &lt;- 450; s &lt;- 150\ncritical &lt;- (p-c)/(p-s)\nqnorm(critical, mean=300, sd=90)\n\n\nClassroom activity: effect of salvage value\nIf salvage increases to LKR 300, the critical probability increases to \\(350/500=0.70\\). The optimal quantity increases to approximately 347.2 litres. A higher salvage value reduces the cost of excess stock."
+  },
+  {
+    "objectID": "week07/index.html#integrated-application-adapted-from-example-9.8-1",
+    "href": "week07/index.html#integrated-application-adapted-from-example-9.8-1",
+    "title": "Week 07: Extensions of Expected-Value Decisions",
+    "section": "4. Integrated application (adapted from Example 9.8-1)",
+    "text": "4. Integrated application (adapted from Example 9.8-1)\nA sports club buys event wristbands for LKR 250 each and sells them for LKR 400. Unsold wristbands have no value. Demand and possible stock quantities are 150, 160, 170, 180, 190 and 200. The demand probabilities are .04, .19, .33, .26, .11 and .07. Find EMV, EPPI and EVPI.\nThe conditional profit is \\(400\\min(Q,D)-250Q\\). For example, stock 180 and demand 170 gives \\(400(170)-250(180)=23,000\\). If demand is 190, all 180 sell and profit is \\(150(180)=27,000\\).\n\nConditional profit table (LKR)\n\n\n\nStock\n150\n160\n170\n180\n190\n200\nEMV\n\n\n\n\nProbability\n0.04\n0.19\n0.33\n0.26\n0.11\n0.07\n\n\n\n150\n22,500\n22,500\n22,500\n22,500\n22,500\n22,500\n22,500\n\n\n160\n20,000\n24,000\n24,000\n24,000\n24,000\n24,000\n23,840\n\n\n170\n17,500\n21,500\n25,500\n25,500\n25,500\n25,500\n24,420\n\n\n180\n15,000\n19,000\n23,000\n27,000\n27,000\n27,000\n23,680\n\n\n190\n12,500\n16,500\n20,500\n24,500\n28,500\n28,500\n21,900\n\n\n200\n10,000\n14,000\n18,000\n22,000\n26,000\n30,000\n19,680\n\n\n\n\n\nProbability-weighted profit table (LKR)\nMultiply each payoff by the probability above its column. For stock 180 and demand 170, the weighted contribution is \\(0.33(23,000)=7,590\\). Sum each row.\n\n\n\nStock\n150\n160\n170\n180\n190\n200\nEMV\n\n\n\n\nProbability\n0.04\n0.19\n0.33\n0.26\n0.11\n0.07\n\n\n\n150\n900\n4,275\n7,425\n5,850\n2,475\n1,575\n22,500\n\n\n160\n800\n4,560\n7,920\n6,240\n2,640\n1,680\n23,840\n\n\n170\n700\n4,085\n8,415\n6,630\n2,805\n1,785\n24,420\n\n\n180\n600\n3,610\n7,590\n7,020\n2,970\n1,890\n23,680\n\n\n190\n500\n3,135\n6,765\n6,370\n3,135\n1,995\n21,900\n\n\n200\n400\n2,660\n5,940\n5,720\n2,860\n2,100\n19,680\n\n\n\nMaximum EMV is LKR 24,420, achieved at 170 wristbands.\n\n\nPerfect information\n\n\n\n\n\n\n\n\n\n\n\n\n\nDemand\n150\n160\n170\n180\n190\n200\nTotal\n\n\n\n\nProbability\n0.04\n0.19\n0.33\n0.26\n0.11\n0.07\n\n\n\nColumn maximum\n22,500\n24,000\n25,500\n27,000\n28,500\n30,000\n\n\n\nWeighted maximum\n900\n4,560\n8,415\n7,020\n3,135\n2,100\n26,130\n\n\n\nEVPI = 26,130 − 24,420 = LKR 1,710. This is an upper bound on the value of a market survey, not its actual value unless the survey reveals demand perfectly."
+  },
+  {
+    "objectID": "week07/index.html#practice-and-exit-check",
+    "href": "week07/index.html#practice-and-exit-check",
+    "title": "Week 07: Extensions of Expected-Value Decisions",
+    "section": "5. Practice and exit check",
+    "text": "5. Practice and exit check\n\nIn the volleyball venue example, explain why maximum likelihood and EMV disagree.\nA tennis tournament buys drinks at LKR 120 per litre, sells them at LKR 200 and receives LKR 40 for unsold stock. Demand is approximately normal with mean 100 litres and standard deviation 15 litres. Find the optimal quantity.\nRepeat Question 2 with no salvage. Explain the change.\nExplain why the probability of selling an additional unit is a right-tail probability, not a cumulative probability.\n\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\n\nThe modal-state rule ignores low and high attendance. EMV weights all three states.\nCritical cumulative probability is \\(80/160=0.5\\). The optimal quantity is 100 litres.\nCritical cumulative probability is \\(80/200=0.4\\). The optimal quantity is approximately \\(100-0.2533(15)=96.2\\) litres. Lower salvage increases the loss from excess stock.\nAn additional unit is sold only when demand exceeds the current stock quantity."
+  },
+  {
+    "objectID": "week07/index.html#independent-learning",
+    "href": "week07/index.html#independent-learning",
+    "title": "Week 07: Extensions of Expected-Value Decisions",
+    "section": "Independent learning",
+    "text": "Independent learning\nRead Sections 9.6 and 9.7 and selected examples in Section 9.8. Construct a continuous-demand inventory example and compare the optimal stock under two salvage values. Explain all assumptions and verify the quantiles in R.\nNext week: Prior information and Bayesian updating."
+  },
+  {
+    "objectID": "week07/index.html#reference",
+    "href": "week07/index.html#reference",
+    "title": "Week 07: Extensions of Expected-Value Decisions",
+    "section": "Reference",
+    "text": "Reference\nGupta, P. K., Hira, D. S., & Kamboj, A. (2012). Introduction to Operations Research. S Chand. Chapter 9, Sections 9.6–9.8, pp. 652–663. The sports scenarios are original teaching adaptations, not quotations from the book."
+  },
+  {
+    "objectID": "week05/index.html",
+    "href": "week05/index.html",
+    "title": "Week 05: Decision under Risk I",
+    "section": "",
+    "text": "← Back to course homepage\nWEEK 05 · DECISION UNDER RISK I"
+  },
+  {
+    "objectID": "week05/index.html#learning-outcomes",
+    "href": "week05/index.html#learning-outcomes",
+    "title": "Week 05: Decision under Risk I",
+    "section": "Learning outcomes",
+    "text": "Learning outcomes\n\nIdentify actions, states, probabilities and conditional payoffs.\nCalculate EMV for each action and select the optimal action.\nConstruct opportunity-loss tables and minimize EOL.\nExplain why EMV maximization and EOL minimization agree."
+  },
+  {
+    "objectID": "week05/index.html#suggested-lesson-sequence",
+    "href": "week05/index.html#suggested-lesson-sequence",
+    "title": "Week 05: Decision under Risk I",
+    "section": "Suggested lesson sequence",
+    "text": "Suggested lesson sequence\n\n\n\nActivity\nTime\n\n\n\n\nRisk and EMV\n15 min\n\n\nWorked example 9.5-1: conditional profit and EMV\n25 min\n\n\nEOL and worked example 9.5-2\n25 min\n\n\nPractice and discussion\n15 min"
+  },
+  {
+    "objectID": "week05/index.html#decision-making-under-risk",
+    "href": "week05/index.html#decision-making-under-risk",
+    "title": "Week 05: Decision under Risk I",
+    "section": "1. Decision-making under risk",
+    "text": "1. Decision-making under risk\nLet \\(a_i\\) denote an available action, \\(s_j\\) a state of nature, \\(x_{ij}\\) the monetary payoff under action \\(a_i\\) and state \\(s_j\\), and \\(p_j=\\Pr(s_j)\\) its probability. We require \\(p_j\\geq 0\\) and \\(\\sum_j p_j=1\\).\nFor a profit/payoff problem:\n\\[\n\\operatorname{EMV}(a_i)=\\sum_{j=1}^{m}p_jx_{ij},\n\\qquad a^*=\\arg\\max_i\\operatorname{EMV}(a_i).\n\\]\nFor a cost problem, calculate the same probability-weighted average but select the action with the smallest expected cost.\nProcedure: (1) specify feasible actions and states, (2) assign probabilities, (3) calculate conditional payoffs, (4) multiply each payoff by its state’s probability and sum, and (5) select the action with the best expected outcome.\n\n\n\n\n\n\nNote\n\n\n\nAn EMV is a long-run probability-weighted average, not a promise about the next match or event. A decision with the largest EMV may still give a poor outcome in a particular state."
+  },
+  {
+    "objectID": "week05/index.html#worked-example-9.5-1-adapted-how-many-souvenir-booklets-should-a-cricket-club-print",
+    "href": "week05/index.html#worked-example-9.5-1-adapted-how-many-souvenir-booklets-should-a-cricket-club-print",
+    "title": "Week 05: Decision under Risk I",
+    "section": "2. Worked example 9.5-1 adapted: How many souvenir booklets should a cricket club print?",
+    "text": "2. Worked example 9.5-1 adapted: How many souvenir booklets should a cricket club print?\nA cricket club is organizing a special exhibition match featuring several well-known players. The club plans to sell souvenir booklets containing player profiles, photographs, team information and highlights of the club’s history.\nEach booklet costs LKR 200 to print and sells for LKR 500. Any unsold booklets have no resale value after the event. Based on attendance and souvenir sales at comparable events, the club estimates the following hypothetical demand distribution.\n\n\n\nDemand (booklets)\n100\n150\n200\n250\n300\n\n\n\n\nProbability\n0.10\n0.20\n0.35\n0.25\n0.10\n\n\n\nThe club must decide whether to print 100, 150, 200, 250 or 300 booklets before knowing the demand.\nQuestion: Which printing quantity maximizes expected profit?\n\n\n\n\n\n\nNote\n\n\n\nThe probabilities are illustrative, not actual historical sales estimates. They sum to one, with moderate demand (200 booklets) more likely than either extreme. For a real decision, the club should estimate probabilities from relevant past events.\n\n\n\nStep 1: Define conditional profit\nLet \\(Q\\) be the number printed and \\(D\\) the demand. The number sold is \\(\\min(Q,D)\\), so\n\\[\nCP(Q,D)=500\\min(Q,D)-200Q.\n\\]\nEach booklet sold contributes LKR 300 after printing costs. Each unsold booklet represents a LKR 200 printing cost with no sales revenue.\nFor example, printing 150 when demand is 100 gives\n\\[\nCP(150,100)=500(100)-200(150)=\\text{LKR }20,000.\n\\]\nPrinting 200 when demand is 250 gives\n\\[\nCP(200,250)=500(200)-200(200)=\\text{LKR }60,000.\n\\]\n\n\nStep 2: Construct the conditional profit table (LKR)\nTable convention throughout this lesson: decision alternatives (printing quantities) are in rows and states of nature (demand levels) are in columns. The probabilities are shown directly below the demand headings.\n\n\n\n\n\n\n\n\n\n\n\nPrinting alternative\nDemand 100\nDemand 150\nDemand 200\nDemand 250\nDemand 300\n\n\n\n\nProbability\n0.10\n0.20\n0.35\n0.25\n0.10\n\n\nPrint 100\n30,000\n30,000\n30,000\n30,000\n30,000\n\n\nPrint 150\n20,000\n45,000\n45,000\n45,000\n45,000\n\n\nPrint 200\n10,000\n35,000\n60,000\n60,000\n60,000\n\n\nPrint 250\n0\n25,000\n50,000\n75,000\n75,000\n\n\nPrint 300\n-10,000\n15,000\n40,000\n65,000\n90,000\n\n\n\n\n\nStep 3: Calculate the probability-weighted payoffs (LKR)\nMultiply each conditional profit by the probability at the top of its column, then add across each alternative’s row to obtain EMV.\n\n\n\n\n\n\n\n\n\n\n\n\nPrinting alternative\nDemand 100 (0.10)\nDemand 150 (0.20)\nDemand 200 (0.35)\nDemand 250 (0.25)\nDemand 300 (0.10)\nEMV\n\n\n\n\nPrint 100\n3,000\n6,000\n10,500\n7,500\n3,000\n30,000\n\n\nPrint 150\n2,000\n9,000\n15,750\n11,250\n4,500\n42,500\n\n\nPrint 200\n1,000\n7,000\n21,000\n15,000\n6,000\n50,000\n\n\nPrint 250\n0\n5,000\n17,500\n18,750\n7,500\n48,750\n\n\nPrint 300\n-1,000\n3,000\n14,000\n16,250\n9,000\n41,250\n\n\n\nFor printing 200 booklets,\n\\[\n\\begin{aligned}\nEMV(200)&=0.10(10,000)+0.20(35,000)+0.35(60,000)\\\\\n&\\quad+0.25(60,000)+0.10(60,000)\\\\\n&=\\boxed{\\text{LKR }50,000}.\n\\end{aligned}\n\\]\nDecision: Print 200 booklets, which gives the highest EMV of LKR 50,000. This is a probability-weighted average, not a guaranteed profit for this match."
+  },
+  {
+    "objectID": "week05/index.html#expected-opportunity-loss-eol",
+    "href": "week05/index.html#expected-opportunity-loss-eol",
+    "title": "Week 05: Decision under Risk I",
+    "section": "3. Expected Opportunity Loss (EOL)",
+    "text": "3. Expected Opportunity Loss (EOL)\nThe conditional opportunity loss (regret) compares the payoff from a chosen action with the best payoff that could have been obtained if demand had been known:\n\\[\nCOL(a_i,s_j)=\\max_k x_{kj}-x_{ij}.\n\\]\nThe expected opportunity loss is\n\\[\nEOL(a_i)=\\sum_j p_j COL(a_i,s_j).\n\\]\nSelect the action with the smallest EOL. Use the same states and probabilities as in the EMV calculation."
+  },
+  {
+    "objectID": "week05/index.html#worked-example-9.5-2-adapted-solve-the-booklet-problem-using-eol",
+    "href": "week05/index.html#worked-example-9.5-2-adapted-solve-the-booklet-problem-using-eol",
+    "title": "Week 05: Decision under Risk I",
+    "section": "4. Worked example 9.5-2 adapted: Solve the booklet problem using EOL",
+    "text": "4. Worked example 9.5-2 adapted: Solve the booklet problem using EOL\n\nStep 1: Identify the maximum profit for each state of nature\nBegin with the conditional profit table from Worked Example 9.5-1. Keep the printing alternatives in rows and demand states in columns. For each demand column, find the largest profit among all five printing alternatives. These column maxima are the profits achievable if the club knew demand before printing.\n\n\n\n\n\n\n\n\n\n\n\nPrinting alternative\nDemand 100\nDemand 150\nDemand 200\nDemand 250\nDemand 300\n\n\n\n\nProbability\n0.10\n0.20\n0.35\n0.25\n0.10\n\n\nPrint 100\n30,000\n30,000\n30,000\n30,000\n30,000\n\n\nPrint 150\n20,000\n45,000\n45,000\n45,000\n45,000\n\n\nPrint 200\n10,000\n35,000\n60,000\n60,000\n60,000\n\n\nPrint 250\n0\n25,000\n50,000\n75,000\n75,000\n\n\nPrint 300\n-10,000\n15,000\n40,000\n65,000\n90,000\n\n\nColumn maximum\n30,000\n45,000\n60,000\n75,000\n90,000\n\n\n\nFor instance, when demand is 200, the best profit is LKR 60,000, achieved by printing 200 booklets. When demand is 300, the best profit is LKR 90,000, achieved by printing 300 booklets.\n\n\nStep 2: Subtract each payoff from its column maximum\nThe conditional opportunity loss is\n\\[\nCOL(Q,D)=\\max_{Q'}CP(Q',D)-CP(Q,D).\n\\]\nWork down each demand column, subtracting every conditional profit from that column’s maximum. Do not compare profits across different demand columns.\nFor demand of 200 booklets, the maximum conditional profit is LKR 60,000. The five opportunity losses, in the order of printing 100, 150, 200, 250 and 300, are:\n\\[\n\\begin{aligned}\nCOL(100,200)&=60,000-30,000=30,000,\\\\\nCOL(150,200)&=60,000-45,000=15,000,\\\\\nCOL(200,200)&=60,000-60,000=0,\\\\\nCOL(250,200)&=60,000-50,000=10,000,\\\\\nCOL(300,200)&=60,000-40,000=20,000.\n\\end{aligned}\n\\]\nSimilarly, when demand is 100 but the club prints 200, the opportunity loss is LKR \\(30,000-10,000=20,000\\). When demand is 300 but the club prints 200, it is LKR \\(90,000-60,000=30,000\\).\n\n\nStep 3: Construct the conditional opportunity-loss table (LKR)\nRepeat the column-wise subtraction for every state of nature.\n\n\n\n\n\n\n\n\n\n\n\nPrinting alternative\nDemand 100\nDemand 150\nDemand 200\nDemand 250\nDemand 300\n\n\n\n\nProbability\n0.10\n0.20\n0.35\n0.25\n0.10\n\n\nPrint 100\n0\n15,000\n30,000\n45,000\n60,000\n\n\nPrint 150\n10,000\n0\n15,000\n30,000\n45,000\n\n\nPrint 200\n20,000\n10,000\n0\n15,000\n30,000\n\n\nPrint 250\n30,000\n20,000\n10,000\n0\n15,000\n\n\nPrint 300\n40,000\n30,000\n20,000\n10,000\n0\n\n\n\nEvery opportunity loss is nonnegative, and each demand column contains a zero for the best action in that state. A positive opportunity loss does not necessarily mean the club made a financial loss. It means the club earned less profit than it could have earned with advance knowledge of demand.\n\n\nStep 4: Calculate expected opportunity loss (EOL)\nMultiply each conditional opportunity loss by its demand probability and sum across each printing alternative’s row:\n\\[\nEOL(Q)=\\sum_D\\Pr(D)\\,COL(Q,D).\n\\]\n\n\n\n\n\n\n\n\n\n\n\n\nPrinting alternative\nDemand 100 (0.10)\nDemand 150 (0.20)\nDemand 200 (0.35)\nDemand 250 (0.25)\nDemand 300 (0.10)\nEOL\n\n\n\n\nPrint 100\n0\n3,000\n10,500\n11,250\n6,000\n30,750\n\n\nPrint 150\n1,000\n0\n5,250\n7,500\n4,500\n18,250\n\n\nPrint 200\n2,000\n2,000\n0\n3,750\n3,000\n10,750\n\n\nPrint 250\n3,000\n4,000\n3,500\n0\n1,500\n12,000\n\n\nPrint 300\n4,000\n6,000\n7,000\n2,500\n0\n19,500\n\n\n\nFor printing 200 booklets,\n\\[\n\\begin{aligned}\nEOL(200)&=0.10(20,000)+0.20(10,000)+0.35(0)\\\\\n&\\quad+0.25(15,000)+0.10(30,000)\\\\\n&=2,000+2,000+0+3,750+3,000\\\\\n&=\\boxed{\\text{LKR }10,750}.\n\\end{aligned}\n\\]\nDecision: Print 200 booklets because this alternative has the minimum EOL of LKR 10,750. This agrees with the EMV decision in Worked Example 9.5-1.\n\n\nWhy maximizing EMV and minimizing EOL agree\nLet \\(M_j=\\max_i x_{ij}\\). Then\n\\[\nEOL(a_i)=\\sum_j p_j(M_j-x_{ij})\n=\\underbrace{\\sum_j p_jM_j}_{\\text{same for every action}}-EMV(a_i).\n\\]\nFor this example, the expected payoff under perfect knowledge of demand is\n\\[\nEPPI=0.10(30,000)+0.20(45,000)+0.35(60,000)\n+0.25(75,000)+0.10(90,000)\n=\\text{LKR }60,750.\n\\]\nHence \\(EOL(200)=60,750-50,000=10,750\\) LKR. This equality follows from the definition of regret for a common payoff table and probability distribution.\n\n\n\n\n\n\nNote\n\n\n\nThe expected value of perfect information (EVPI) equals the minimum EOL, here LKR 10,750. Its interpretation and use in valuing information are developed in Week 06."
+  },
+  {
+    "objectID": "week05/index.html#practice-questions",
+    "href": "week05/index.html#practice-questions",
+    "title": "Week 05: Decision under Risk I",
+    "section": "5. Practice questions",
+    "text": "5. Practice questions\nA. Calculate all five conditional profits and the EMV when the club prints 250 booklets. Explain why this is not the optimal action.\nB. Without copying the expected-loss table, calculate EOL when the club prints 150 booklets. Verify the result using \\(EOL=EPPI-EMV\\).\nC. Suppose the probability of demand 300 rises by 0.10, while the probability of demand 100 falls by 0.10. Recalculate the EMVs and identify whether the optimal printing quantity changes.\n\n\n\n\n\n\nTipPractice answers\n\n\n\n\n\n\nA: The conditional profits (for demands 100, 150, 200, 250, 300) are LKR 0, 25,000, 50,000, 75,000 and 75,000. \\(EMV(250)=\\text{LKR }48,750\\), less than LKR 50,000 for printing 200.\nB: \\(EMV(150)=\\text{LKR }42,500\\), so \\(EOL(150)=60,750-42,500=\\text{LKR }18,250\\).\nC: New probabilities are (0, 0.20, 0.35, 0.25, 0.20). The revised EMVs (for printing 100, 150, 200, 250, 300) are LKR 30,000, 45,000, 55,000, 56,250 and 51,250. The preferred quantity changes to 250 booklets."
+  },
+  {
+    "objectID": "week05/index.html#r-verification-optional",
+    "href": "week05/index.html#r-verification-optional",
+    "title": "Week 05: Decision under Risk I",
+    "section": "6. R verification (optional)",
+    "text": "6. R verification (optional)\nThe following code checks Example 1 and can be adapted for other probability-weighted payoff tables.\n\ndemand &lt;- c(100, 150, 200, 250, 300)\nprob &lt;- c(0.10, 0.20, 0.35, 0.25, 0.10)\nstock &lt;- demand\n\npayoff &lt;- outer(stock, demand,\n                Vectorize(function(s, d) 500 * min(s, d) - 200 * s))\nemv &lt;- as.vector(payoff %*% prob)\nregret &lt;- sweep(payoff, 2, apply(payoff, 2, max), FUN = function(x, m) m - x)\neol &lt;- as.vector(regret %*% prob)\n\ndata.frame(stock, EMV = emv, EOL = eol)\nstock[which.max(emv)]"
+  },
+  {
+    "objectID": "week05/index.html#reference",
+    "href": "week05/index.html#reference",
+    "title": "Week 05: Decision under Risk I",
+    "section": "Reference",
+    "text": "Reference\nGupta, P. K., Hira, D. S., & Kamboj, A. (2012). Introduction to Operations Research. S. Chand. Chapter 9, Section 9.5, Examples 9.5-1 and 9.5-2, adapted to a sports setting."
+  },
+  {
+    "objectID": "week03/index.html",
+    "href": "week03/index.html",
+    "title": "Week 03: Decision-Making under Uncertainty I",
+    "section": "",
+    "text": "← Back to course homepage\nWEEK 03"
+  },
+  {
+    "objectID": "week03/index.html#learning-outcomes",
+    "href": "week03/index.html#learning-outcomes",
+    "title": "Week 03: Decision-Making under Uncertainty I",
+    "section": "Learning outcomes",
+    "text": "Learning outcomes\nBy the end of this lesson, you should be able to:\n\nDistinguish a decision under uncertainty from a decision under risk.\nConstruct and interpret payoff and cost matrices for a sports decision.\nApply Maximax and Maximin correctly to a payoff matrix.\nApply the corresponding optimistic and conservative rules to a cost matrix without confusing maximization and minimization.\nExplain why two decision makers may select different actions from the same table."
+  },
+  {
+    "objectID": "week03/index.html#recall-decisions-under-uncertainty",
+    "href": "week03/index.html#recall-decisions-under-uncertainty",
+    "title": "Week 03: Decision-Making under Uncertainty I",
+    "section": "1. Recall: Decisions under uncertainty",
+    "text": "1. Recall: Decisions under uncertainty\nA decision problem involves alternatives (actions available to the decision maker), states of nature (future circumstances outside the decision maker’s control), and consequences (payoffs, losses, or costs).\nUnder uncertainty, the possible states are identified but no defensible probabilities are available. Thus, we do not assign arbitrary probabilities or compute expected monetary values.\n\nDecision structure\nAction + State of nature → Consequence\nPayoff table: larger values are preferred.\nCost table: smaller values are preferred."
+  },
+  {
+    "objectID": "week03/index.html#maximax-the-optimistic-criterion-for-payoffs",
+    "href": "week03/index.html#maximax-the-optimistic-criterion-for-payoffs",
+    "title": "Week 03: Decision-Making under Uncertainty I",
+    "section": "2. Maximax: The optimistic criterion for payoffs",
+    "text": "2. Maximax: The optimistic criterion for payoffs\nSuppose a cricket captain must select one batter to send in during the final overs of a T20 match. The opposition may use a pace-dominated, spin-dominated, or mixed bowling attack, but the captain has no defensible probabilities for these possibilities.\nThe table shows the runs each batter could score under the three bowling approaches. The figures are hypothetical outcomes used to illustrate decision criteria, not predictions or probabilities. Because the entries are runs scored, larger payoffs are better.\n\n\n\n\n\n\n\n\n\nBatter\nPace-dominated attack\nSpin-dominated attack\nMixed attack\n\n\n\n\n\\(A_1\\): Batter A\n32\n14\n10\n\n\n\\(A_2\\): Batter B\n24\n20\n16\n\n\n\\(A_3\\): Batter C\n26\n23\n19\n\n\n\nMaximax selects the action with the largest row maximum.\nFor a payoff \\(P_{ij}\\), where \\(i\\) indexes the batter selected and \\(j\\) the opposition’s bowling approach:\n\\[\nA^*_{\\mathrm{Maximax}} = \\arg\\max_i \\left\\{\\max_j P_{ij}\\right\\}.\n\\]\nStep 1: Find the highest number of runs each batter could score.\n\n\n\nBatter\nRow maximum (runs)\n\n\n\n\nBatter A\n32\n\n\nBatter B\n24\n\n\nBatter C\n26\n\n\n\nStep 2: Choose the largest row maximum.\n\\[\n\\max\\{32,24,26\\}=32.\n\\]\nMaximax selects Batter A, whose best possible outcome is 32 runs against a pace-dominated attack.\nInterpretation: Maximax focuses on the highest attainable score. It does not mean that a pace-dominated attack is more likely than the other bowling approaches.\n\nAsk the class: Would Batter A still be attractive if the opposition used a mixed bowling attack, against which Batter A could score only 10 runs? What does Maximax overlook?\nDiscussion point: Maximax ignores Batter A’s lower payoffs in the other states. A captain concerned about a poor outcome might prefer a different batter."
+  },
+  {
+    "objectID": "week03/index.html#maximin-the-conservative-criterion-for-payoffs",
+    "href": "week03/index.html#maximin-the-conservative-criterion-for-payoffs",
+    "title": "Week 03: Decision-Making under Uncertainty I",
+    "section": "3. Maximin: The conservative criterion for payoffs",
+    "text": "3. Maximin: The conservative criterion for payoffs\nUsing the same cricket payoff table, Maximin selects the batter whose worst possible runs scored are greatest.\n\\[\nA^*_{\\mathrm{Maximin}} = \\arg\\max_i \\left\\{\\min_j P_{ij}\\right\\}.\n\\]\nStep 1: Find the lowest number of runs each batter could score.\n\n\n\nBatter\nRow minimum (runs)\n\n\n\n\nBatter A\n10\n\n\nBatter B\n16\n\n\nBatter C\n19\n\n\n\nStep 2: Choose the largest of the row minima.\n\\[\n\\max\\{10,16,19\\}=19.\n\\]\nMaximin selects Batter C, whose lowest projected score is 19 runs across the three listed bowling approaches, assuming the table describes the possible outcomes accurately.\nMaximin is conservative because it evaluates each batter by the least favorable outcome. It can be appropriate when avoiding a very low score matters more than achieving the highest possible score.\n\nCompare the two decisions\n\n\n\nCriterion\nHow each batter is evaluated\nSelected batter\n\n\n\n\nMaximax\nHighest runs scored in each row\nBatter A\n\n\nMaximin\nLowest runs scored in each row\nBatter C\n\n\n\nNeither rule uses probabilities. They reflect different decision attitudes, not different estimates of which bowling approach is most likely."
+  },
+  {
+    "objectID": "week03/index.html#cost-matrices-an-athletics-example",
+    "href": "week03/index.html#cost-matrices-an-athletics-example",
+    "title": "Week 03: Decision-Making under Uncertainty I",
+    "section": "4. Cost matrices: An athletics example",
+    "text": "4. Cost matrices: An athletics example\nAn athletics coach must choose a training plan for a 100 m sprinter before an important competition. The conditions on race day are uncertain. The table gives the athlete’s projected 100 m finishing time (in seconds) under three possible conditions. The times are hypothetical and used for teaching purposes. Smaller values are better.\n\n\n\nTraining plan\nDry track\nWet track\nWindy conditions\n\n\n\n\n\\(A_1\\): Speed-focused\n10.40\n11.10\n10.90\n\n\n\\(A_2\\): Endurance-focused\n10.80\n10.80\n10.90\n\n\n\\(A_3\\): Balanced\n10.60\n10.70\n10.80\n\n\n\nObjective: Choose a training plan that minimizes the athlete’s 100 m finishing time. Unlike runs scored in the cricket example, finishing time is a cost-type consequence: a lower value is preferable.\nImportant: Do not apply the payoff Maximax and Maximin formulas unchanged to a cost table. With finishing times, lower values are preferred.\n\n4.1 Optimistic choice for costs: Minimin\nAn optimistic coach considers the fastest possible time for each training plan and selects the smallest of these times.\n\\[\nA^*_{\\mathrm{Minimin}} = \\arg\\min_i \\left\\{\\min_j C_{ij}\\right\\}.\n\\]\n\n\n\nTraining plan\nMinimum time (seconds)\n\n\n\n\nSpeed-focused\n10.40\n\n\nEndurance-focused\n10.80\n\n\nBalanced\n10.60\n\n\n\n\\[\n\\min\\{10.40,10.80,10.60\\}=10.40.\n\\]\nMinimin selects the speed-focused plan, whose best-case finishing time is 10.40 seconds.\n\n\n4.2 Conservative choice for costs: Minimax cost\nA conservative coach considers the slowest possible time for each plan and selects the plan with the smallest worst-case time.\n\\[\nA^*_{\\mathrm{Minimax\\ cost}} = \\arg\\min_i \\left\\{\\max_j C_{ij}\\right\\}.\n\\]\n\n\n\nTraining plan\nMaximum time (seconds)\n\n\n\n\nSpeed-focused\n11.10\n\n\nEndurance-focused\n10.90\n\n\nBalanced\n10.80\n\n\n\n\\[\n\\min\\{11.10,10.90,10.80\\}=10.80.\n\\]\nMinimax cost selects the balanced plan, whose worst-case finishing time is 10.80 seconds.\nAsk the class: Why might a coach choose the balanced plan even though the speed-focused plan could produce the fastest race? The balanced plan limits the worst-case finishing time, whereas the speed-focused plan offers the fastest best-case result.\nNote: Wind direction and strength, not merely the presence of wind, affect sprint times. The three columns are simplified hypothetical race-day scenarios rather than measured performance predictions.\n\nPayoff versus cost: Keep the direction straight\n\n\n\n\n\n\n\n\nDecision attitude\nPayoff (larger is better)\nCost (smaller is better)\n\n\n\n\nOptimistic\nMaximax: largest row maximum\nMinimin: smallest row minimum\n\n\nConservative\nMaximin: largest row minimum\nMinimax cost: smallest row maximum\n\n\n\nThese are equivalent ways to express optimism and conservatism when the consequences are coded as benefits versus costs. The term Minimax cost here refers to worst-case costs, not the minimax regret criterion introduced in Week 04."
+  },
+  {
+    "objectID": "week03/index.html#guided-discussion-when-might-the-criteria-disagree",
+    "href": "week03/index.html#guided-discussion-when-might-the-criteria-disagree",
+    "title": "Week 03: Decision-Making under Uncertainty I",
+    "section": "5. Guided discussion: When might the criteria disagree?",
+    "text": "5. Guided discussion: When might the criteria disagree?\nReturn to the cricket example. Batter A could score as many as 32 runs, but only 10 runs against a mixed bowling attack. Batter C’s best-case score is 26 runs, but the lowest score in Batter C’s row is 19 runs.\nDiscuss with a partner:\n\nIf the team needs an exceptionally high score in the final overs to have a chance of winning, which batter might the captain select? Explain the optimistic reasoning.\nIf the captain’s priority is to avoid a very low contribution, which batter might be preferable? Explain the conservative reasoning.\nCan you justify either decision without assuming one bowling approach is more probable than another?\n\nTeaching point: Maximax recommends Batter A because of the 32-run best case. Maximin recommends Batter C because of the 19-run worst case. The appropriate rule depends on the team’s objective and how the captain evaluates unfavorable outcomes, not on invented probabilities."
+  },
+  {
+    "objectID": "week03/index.html#student-activity-volleyball-serving-strategy",
+    "href": "week03/index.html#student-activity-volleyball-serving-strategy",
+    "title": "Week 03: Decision-Making under Uncertainty I",
+    "section": "6. Student activity: Volleyball serving strategy",
+    "text": "6. Student activity: Volleyball serving strategy\nA volleyball coach chooses among three serving strategies. The following values are net points gained per set under three possible receiving formations. Larger values are better. Probabilities are unavailable.\n\n\n\nStrategy\nFormation 1\nFormation 2\nFormation 3\n\n\n\n\n\\(A_1\\): Power serve\n11\n2\n5\n\n\n\\(A_2\\): Float serve\n7\n6\n4\n\n\n\\(A_3\\): Targeted serve\n9\n5\n6\n\n\n\nTasks (6 minutes)\n\nIdentify the alternatives and states of nature.\nCompute each strategy’s row maximum and choose by Maximax.\nCompute each strategy’s row minimum and choose by Maximin.\nExplain the difference in one or two sentences.\n\n\n\n\n\n\n\nNoteInstructor solution\n\n\n\n\n\nRow maxima: power 11, float 7, targeted 9. Maximax chooses power serve.\nRow minima: power 2, float 4, targeted 5. Maximin chooses targeted serve.\nThe optimistic rule emphasizes the highest potential net gain. The conservative rule emphasizes protection against the least favorable receiving formation."
+  },
+  {
+    "objectID": "week03/index.html#common-mistakes-to-avoid",
+    "href": "week03/index.html#common-mistakes-to-avoid",
+    "title": "Week 03: Decision-Making under Uncertainty I",
+    "section": "7. Common mistakes to avoid",
+    "text": "7. Common mistakes to avoid\n\nMixing up payoffs and costs. First identify whether large or small values are desirable.\nChoosing the largest individual payoff for Maximin. Maximin first finds the minimum in each row.\nAssigning probabilities without evidence. That changes the decision setting and requires justification.\nInterpreting Maximax as a prediction. It selects the most attractive best case, not the most likely outcome.\nConfusing Minimax cost with Minimax Regret. Regret requires a separate opportunity-loss table, covered next week."
+  },
+  {
+    "objectID": "week03/index.html#exit-check-4-minutes",
+    "href": "week03/index.html#exit-check-4-minutes",
+    "title": "Week 03: Decision-Making under Uncertainty I",
+    "section": "8. Exit check (4 minutes)",
+    "text": "8. Exit check (4 minutes)\nA team chooses between two tactics with payoffs:\n\n\n\nTactic\nState 1\nState 2\n\n\n\n\n\\(A\\)\n15\n1\n\n\n\\(B\\)\n9\n7\n\n\n\nQuestion 1: Which tactic is selected by Maximax?\nQuestion 2: Which tactic is selected by Maximin?\nQuestion 3: If these numbers were costs instead of payoffs, what would the optimistic and conservative choices be?\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\n\nMaximax: \\(A\\), because \\(15 &gt; 9\\).\nMaximin: \\(B\\), because \\(7 &gt; 1\\).\nMinimin cost: \\(A\\), because \\(1 &lt; 7\\). Minimax cost: \\(B\\), because \\(9 &lt; 15\\)."
+  },
+  {
+    "objectID": "week03/index.html#independent-learning",
+    "href": "week03/index.html#independent-learning",
+    "title": "Week 03: Decision-Making under Uncertainty I",
+    "section": "Independent learning",
+    "text": "Independent learning\nCreate one payoff matrix and one cost matrix for a sports decision of your choice, each with at least three alternatives and three states. Apply both optimistic and conservative criteria. Explain the selected action in words, including why no probabilities were used.\nNext week: Minimax Regret, Hurwicz, and Laplace criteria."
+  },
+  {
+    "objectID": "week03/index.html#reference",
+    "href": "week03/index.html#reference",
+    "title": "Week 03: Decision-Making under Uncertainty I",
+    "section": "Reference",
+    "text": "Reference\nGupta, P. K., Hira, D. S., & Kamboj, A. (2012). Introduction to Operations Research. S Chand. Chapter 9: Decision Theory."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Statistical Decision Theory",
+    "section": "",
+    "text": "Year 3 · Semester 1 · Optional course\n\n\nA practical introduction to making rational decisions when outcomes are uncertain. We move from payoff and loss tables to decisions under uncertainty and risk, Bayesian updating, decision trees, the value of information, and utility-based choice.\n\nExplore weekly lessons View course structure"
+  },
+  {
+    "objectID": "index.html#course-overview",
+    "href": "index.html#course-overview",
+    "title": "Statistical Decision Theory",
+    "section": "Course overview",
+    "text": "Course overview\n\nCOURSE OVERVIEW\n\n\nFrom uncertainty to defensible decisions\nThe course is built around a simple question: when several actions are available and the future is not fully known, how should we choose?\nStudents first learn to formulate the decision problem clearly. Only then do we introduce a decision rule and interpret what that rule means in context.\n\n\n\nWhat we will study\n\nDecision alternatives, states of nature, consequences, payoff and loss tables\nDecision making under certainty, uncertainty, and risk\nMaximax, Maximin, Minimax Regret, Hurwicz, and Laplace criteria\nExpected Monetary Value, Expected Opportunity Loss, and EVPI\nBayesian updating, posterior decisions, and value of sample information\nDecision trees and rollback analysis for sequential decisions\nUtility, certainty equivalents, and risk attitudes\n\n\n\n\nPrerequisites\nProbability and Distribution Theory I & II, and Inferential Statistics.\n\n\nLearning approach. Each week starts with a decision problem. We identify the actions, uncertain events, and consequences before introducing the mathematical rule used to choose among the actions."
+  },
+  {
+    "objectID": "index.html#learning-outcomes",
+    "href": "index.html#learning-outcomes",
+    "title": "Statistical Decision Theory",
+    "section": "Intended learning outcomes",
+    "text": "Intended learning outcomes\n\nINTENDED LEARNING OUTCOMES\n\n\nWhat you should be able to do\n\n\n\n1\n\nFormulate statistical decision problems by identifying alternatives, states of nature, consequences, and available information.\n\n\n\n2\n\nApply and interpret decision criteria under uncertainty and risk, including expected value, opportunity loss, and value of information.\n\n\n\n3\n\nUse Bayes’ theorem, posterior probabilities, Bayes decision rules, and decision trees for sequential decision problems.\n\n\n\n4\n\nEvaluate decisions under risk using utility functions and explain how risk attitudes can alter an optimal decision."
+  },
+  {
+    "objectID": "index.html#weekly-lessons",
+    "href": "index.html#weekly-lessons",
+    "title": "Statistical Decision Theory",
+    "section": "Weekly lessons",
+    "text": "Weekly lessons\n\n15-WEEK LEARNING PATH\n\nOne focused lecture each week, supported by independent problem solving and reading.\n\n\nWeek 01\n\nIntroduction to Statistical Decision Theory\nDecision problems, alternatives, states of nature, consequences, payoff/loss tables, and the decision-theory process.\n\n\n\nWeek 02\n\nDecision-Making Environments\nCertainty, uncertainty, risk, and formulation of statistical decision problems.\n\n\n\nWeek 03\n\nDecision under Uncertainty I\nMaximax and Maximin criteria for payoff and cost tables.\n\n\n\nWeek 04\n\nDecision under Uncertainty II\nMinimax Regret, Hurwicz, and Laplace criteria.\n\n\n\nWeek 05\n\nDecision under Risk I\nExpected Monetary Value and optimal action under known probabilities.\n\n\n\nWeek 06\n\nDecision under Risk II\nExpected Opportunity Loss and Expected Value of Perfect Information.\n\n\n\nWeek 07\n\nExtensions of Expected-Value Decisions\nMaximum likelihood, continuous outcomes, salvage values, and applications.\n\n\n\nWeek 08\n\nPrior Information and Bayesian Updating\nPriors, likelihoods, Bayes’ theorem, and posterior probabilities.\n\n\n\nWeek 09\n\nBayes Decision Rule & Sample Information\nPrior and posterior decisions, value and cost of sample information.\n\n\n\nWeek 10\n\nBayesian Decision Analysis\nPosterior expected payoff/loss and the practical value of additional information.\n\n\n\nWeek 11\n\nDecision Trees I\nDecision nodes, chance nodes, branches, outcomes, probabilities, costs, and payoffs.\n\n\n\nWeek 12\n\nDecision Trees II\nRollback analysis, expected values, optimal choices, and sequential decisions.\n\n\n\nWeek 13\n\nDecision Trees III\nSample information, revised probabilities, and multi-stage decisions.\n\n\n\nWeek 14\n\nUtility Theory I\nUtility of money, certainty equivalent, expected utility, and limits of EMV.\n\n\n\nWeek 15\n\nUtility Theory II & Integrated Analysis\nRisk attitudes, utility-based decisions, and synthesis of decision criteria."
+  },
+  {
+    "objectID": "index.html#assessment",
+    "href": "index.html#assessment",
+    "title": "Statistical Decision Theory",
+    "section": "Assessment",
+    "text": "Assessment\n\nASSESSMENT\n\n\nHow the course is assessed\n\n\n10%\nQuiz\n\n\n10%\nMidterm examination\n\n\n10%\nProblem-based assignment\n\n\n70%\nEnd-semester examination"
+  },
+  {
+    "objectID": "index.html#reference",
+    "href": "index.html#reference",
+    "title": "Statistical Decision Theory",
+    "section": "Primary reference",
+    "text": "Primary reference\n\nGupta, Hira & Kamboj\nGupta, P. K., Hira, D. S., & Kamboj, A. (2012). Introduction to Operations Research. S Chand and Company Limited.\nChapter 9: Decision Theory, pp. 635–711."
+  },
+  {
+    "objectID": "index.html#instructor",
+    "href": "index.html#instructor",
+    "title": "Statistical Decision Theory",
+    "section": "Instructor",
+    "text": "Instructor\n\nDr. Rajitha M. Silva\nDepartment of Statistics\nFaculty of Applied Sciences\nUniversity of Sri Jayewardenepura"
+  },
+  {
     "objectID": "week01/index.html",
     "href": "week01/index.html",
     "title": "Week 01: Introduction to Statistical Decision Theory",
@@ -350,146 +644,6 @@
     "text": "Reference\nGupta, P. K., Hira, D. S., & Kamboj, A. (2012). Introduction to Operations Research. S Chand and Company Limited. Chapter 9: Decision Theory, pp. 635–711."
   },
   {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Statistical Decision Theory",
-    "section": "",
-    "text": "Year 3 · Semester 1 · Optional course\n\n\nA practical introduction to making rational decisions when outcomes are uncertain. We move from payoff and loss tables to decisions under uncertainty and risk, Bayesian updating, decision trees, the value of information, and utility-based choice.\n\nExplore weekly lessons View course structure"
-  },
-  {
-    "objectID": "index.html#course-overview",
-    "href": "index.html#course-overview",
-    "title": "Statistical Decision Theory",
-    "section": "Course overview",
-    "text": "Course overview\n\nCOURSE OVERVIEW\n\n\nFrom uncertainty to defensible decisions\nThe course is built around a simple question: when several actions are available and the future is not fully known, how should we choose?\nStudents first learn to formulate the decision problem clearly. Only then do we introduce a decision rule and interpret what that rule means in context.\n\n\n\nWhat we will study\n\nDecision alternatives, states of nature, consequences, payoff and loss tables\nDecision making under certainty, uncertainty, and risk\nMaximax, Maximin, Minimax Regret, Hurwicz, and Laplace criteria\nExpected Monetary Value, Expected Opportunity Loss, and EVPI\nBayesian updating, posterior decisions, and value of sample information\nDecision trees and rollback analysis for sequential decisions\nUtility, certainty equivalents, and risk attitudes\n\n\n\n\nPrerequisites\nProbability and Distribution Theory I & II, and Inferential Statistics.\n\n\nLearning approach. Each week starts with a decision problem. We identify the actions, uncertain events, and consequences before introducing the mathematical rule used to choose among the actions."
-  },
-  {
-    "objectID": "index.html#learning-outcomes",
-    "href": "index.html#learning-outcomes",
-    "title": "Statistical Decision Theory",
-    "section": "Intended learning outcomes",
-    "text": "Intended learning outcomes\n\nINTENDED LEARNING OUTCOMES\n\n\nWhat you should be able to do\n\n\n\n1\n\nFormulate statistical decision problems by identifying alternatives, states of nature, consequences, and available information.\n\n\n\n2\n\nApply and interpret decision criteria under uncertainty and risk, including expected value, opportunity loss, and value of information.\n\n\n\n3\n\nUse Bayes’ theorem, posterior probabilities, Bayes decision rules, and decision trees for sequential decision problems.\n\n\n\n4\n\nEvaluate decisions under risk using utility functions and explain how risk attitudes can alter an optimal decision."
-  },
-  {
-    "objectID": "index.html#weekly-lessons",
-    "href": "index.html#weekly-lessons",
-    "title": "Statistical Decision Theory",
-    "section": "Weekly lessons",
-    "text": "Weekly lessons\n\n15-WEEK LEARNING PATH\n\nOne focused lecture each week, supported by independent problem solving and reading.\n\n\nWeek 01\n\nIntroduction to Statistical Decision Theory\nDecision problems, alternatives, states of nature, consequences, payoff/loss tables, and the decision-theory process.\n\n\n\nWeek 02\n\nDecision-Making Environments\nCertainty, uncertainty, risk, and formulation of statistical decision problems.\n\n\n\nWeek 03\n\nDecision under Uncertainty I\nMaximax and Maximin criteria for payoff and cost tables.\n\n\n\nWeek 04\n\nDecision under Uncertainty II\nMinimax Regret, Hurwicz, and Laplace criteria.\n\n\n\nWeek 05\n\nDecision under Risk I\nExpected Monetary Value and optimal action under known probabilities.\n\n\n\nWeek 06\n\nDecision under Risk II\nExpected Opportunity Loss and Expected Value of Perfect Information.\n\n\n\nWeek 07\n\nExtensions of Expected-Value Decisions\nMaximum likelihood, continuous outcomes, salvage values, and applications.\n\n\n\nWeek 08\n\nPrior Information and Bayesian Updating\nPriors, likelihoods, Bayes’ theorem, and posterior probabilities.\n\n\n\nWeek 09\n\nBayes Decision Rule & Sample Information\nPrior and posterior decisions, value and cost of sample information.\n\n\n\nWeek 10\n\nBayesian Decision Analysis\nPosterior expected payoff/loss and the practical value of additional information.\n\n\n\nWeek 11\n\nDecision Trees I\nDecision nodes, chance nodes, branches, outcomes, probabilities, costs, and payoffs.\n\n\n\nWeek 12\n\nDecision Trees II\nRollback analysis, expected values, optimal choices, and sequential decisions.\n\n\n\nWeek 13\n\nDecision Trees III\nSample information, revised probabilities, and multi-stage decisions.\n\n\n\nWeek 14\n\nUtility Theory I\nUtility of money, certainty equivalent, expected utility, and limits of EMV.\n\n\n\nWeek 15\n\nUtility Theory II & Integrated Analysis\nRisk attitudes, utility-based decisions, and synthesis of decision criteria."
-  },
-  {
-    "objectID": "index.html#assessment",
-    "href": "index.html#assessment",
-    "title": "Statistical Decision Theory",
-    "section": "Assessment",
-    "text": "Assessment\n\nASSESSMENT\n\n\nHow the course is assessed\n\n\n10%\nQuiz\n\n\n10%\nMidterm examination\n\n\n10%\nProblem-based assignment\n\n\n70%\nEnd-semester examination"
-  },
-  {
-    "objectID": "index.html#reference",
-    "href": "index.html#reference",
-    "title": "Statistical Decision Theory",
-    "section": "Primary reference",
-    "text": "Primary reference\n\nGupta, Hira & Kamboj\nGupta, P. K., Hira, D. S., & Kamboj, A. (2012). Introduction to Operations Research. S Chand and Company Limited.\nChapter 9: Decision Theory, pp. 635–711."
-  },
-  {
-    "objectID": "index.html#instructor",
-    "href": "index.html#instructor",
-    "title": "Statistical Decision Theory",
-    "section": "Instructor",
-    "text": "Instructor\n\nDr. Rajitha M. Silva\nDepartment of Statistics\nFaculty of Applied Sciences\nUniversity of Sri Jayewardenepura"
-  },
-  {
-    "objectID": "week03/index.html",
-    "href": "week03/index.html",
-    "title": "Week 03: Decision-Making under Uncertainty I",
-    "section": "",
-    "text": "← Back to course homepage\nWEEK 03"
-  },
-  {
-    "objectID": "week03/index.html#learning-outcomes",
-    "href": "week03/index.html#learning-outcomes",
-    "title": "Week 03: Decision-Making under Uncertainty I",
-    "section": "Learning outcomes",
-    "text": "Learning outcomes\nBy the end of this lesson, you should be able to:\n\nDistinguish a decision under uncertainty from a decision under risk.\nConstruct and interpret payoff and cost matrices for a sports decision.\nApply Maximax and Maximin correctly to a payoff matrix.\nApply the corresponding optimistic and conservative rules to a cost matrix without confusing maximization and minimization.\nExplain why two decision makers may select different actions from the same table."
-  },
-  {
-    "objectID": "week03/index.html#minute-teaching-plan",
-    "href": "week03/index.html#minute-teaching-plan",
-    "title": "Week 03: Decision-Making under Uncertainty I",
-    "section": "60-minute teaching plan",
-    "text": "60-minute teaching plan\n\n\n\nTime\nActivity\n\n\n\n\n0–8 min\nRecall uncertainty and interpret a payoff table\n\n\n8–22 min\nMaximax with a cricket example\n\n\n22–35 min\nMaximin with the same cricket example\n\n\n35–47 min\nCost matrices with an athletics example\n\n\n47–56 min\nStudent exercise and discussion\n\n\n56–60 min\nExit check"
-  },
-  {
-    "objectID": "week03/index.html#recall-decisions-under-uncertainty",
-    "href": "week03/index.html#recall-decisions-under-uncertainty",
-    "title": "Week 03: Decision-Making under Uncertainty I",
-    "section": "1. Recall: Decisions under uncertainty",
-    "text": "1. Recall: Decisions under uncertainty\nA decision problem involves alternatives (actions available to the decision maker), states of nature (future circumstances outside the decision maker’s control), and consequences (payoffs, losses, or costs).\nUnder uncertainty, the possible states are identified but no defensible probabilities are available. Thus, we do not assign arbitrary probabilities or compute expected monetary values.\n\nDecision structure\nAction + State of nature → Consequence\nPayoff table: larger values are preferred.\nCost table: smaller values are preferred."
-  },
-  {
-    "objectID": "week03/index.html#maximax-the-optimistic-criterion-for-payoffs",
-    "href": "week03/index.html#maximax-the-optimistic-criterion-for-payoffs",
-    "title": "Week 03: Decision-Making under Uncertainty I",
-    "section": "2. Maximax: The optimistic criterion for payoffs",
-    "text": "2. Maximax: The optimistic criterion for payoffs\nSuppose a cricket captain must select one batter to send in during the final overs of a T20 match. The opposition may use a pace-dominated, spin-dominated, or mixed bowling attack, but the captain has no defensible probabilities for these possibilities.\nThe table shows the runs each batter could score under the three bowling approaches. The figures are hypothetical outcomes used to illustrate decision criteria, not predictions or probabilities. Because the entries are runs scored, larger payoffs are better.\n\n\n\n\n\n\n\n\n\nBatter\nPace-dominated attack\nSpin-dominated attack\nMixed attack\n\n\n\n\n\\(A_1\\): Batter A\n32\n14\n10\n\n\n\\(A_2\\): Batter B\n24\n20\n16\n\n\n\\(A_3\\): Batter C\n26\n23\n19\n\n\n\nMaximax selects the action with the largest row maximum.\nFor a payoff \\(P_{ij}\\), where \\(i\\) indexes the batter selected and \\(j\\) the opposition’s bowling approach:\n\\[\nA^*_{\\mathrm{Maximax}} = \\arg\\max_i \\left\\{\\max_j P_{ij}\\right\\}.\n\\]\nStep 1: Find the highest number of runs each batter could score.\n\n\n\nBatter\nRow maximum (runs)\n\n\n\n\nBatter A\n32\n\n\nBatter B\n24\n\n\nBatter C\n26\n\n\n\nStep 2: Choose the largest row maximum.\n\\[\n\\max\\{32,24,26\\}=32.\n\\]\nMaximax selects Batter A, whose best possible outcome is 32 runs against a pace-dominated attack.\nInterpretation: Maximax focuses on the highest attainable score. It does not mean that a pace-dominated attack is more likely than the other bowling approaches.\n\nAsk the class: Would Batter A still be attractive if the opposition used a mixed bowling attack, against which Batter A could score only 10 runs? What does Maximax overlook?\nDiscussion point: Maximax ignores Batter A’s lower payoffs in the other states. A captain concerned about a poor outcome might prefer a different batter."
-  },
-  {
-    "objectID": "week03/index.html#maximin-the-conservative-criterion-for-payoffs",
-    "href": "week03/index.html#maximin-the-conservative-criterion-for-payoffs",
-    "title": "Week 03: Decision-Making under Uncertainty I",
-    "section": "3. Maximin: The conservative criterion for payoffs",
-    "text": "3. Maximin: The conservative criterion for payoffs\nUsing the same cricket payoff table, Maximin selects the batter whose worst possible runs scored are greatest.\n\\[\nA^*_{\\mathrm{Maximin}} = \\arg\\max_i \\left\\{\\min_j P_{ij}\\right\\}.\n\\]\nStep 1: Find the lowest number of runs each batter could score.\n\n\n\nBatter\nRow minimum (runs)\n\n\n\n\nBatter A\n10\n\n\nBatter B\n16\n\n\nBatter C\n19\n\n\n\nStep 2: Choose the largest of the row minima.\n\\[\n\\max\\{10,16,19\\}=19.\n\\]\nMaximin selects Batter C, whose lowest projected score is 19 runs across the three listed bowling approaches, assuming the table describes the possible outcomes accurately.\nMaximin is conservative because it evaluates each batter by the least favorable outcome. It can be appropriate when avoiding a very low score matters more than achieving the highest possible score.\n\nCompare the two decisions\n\n\n\nCriterion\nHow each batter is evaluated\nSelected batter\n\n\n\n\nMaximax\nHighest runs scored in each row\nBatter A\n\n\nMaximin\nLowest runs scored in each row\nBatter C\n\n\n\nNeither rule uses probabilities. They reflect different decision attitudes, not different estimates of which bowling approach is most likely."
-  },
-  {
-    "objectID": "week03/index.html#cost-matrices-an-athletics-example",
-    "href": "week03/index.html#cost-matrices-an-athletics-example",
-    "title": "Week 03: Decision-Making under Uncertainty I",
-    "section": "4. Cost matrices: An athletics example",
-    "text": "4. Cost matrices: An athletics example\nAn athletics coach must choose a training plan for a 100 m sprinter before an important competition. The conditions on race day are uncertain. The table gives the athlete’s projected 100 m finishing time (in seconds) under three possible conditions. The times are hypothetical and used for teaching purposes. Smaller values are better.\n\n\n\nTraining plan\nDry track\nWet track\nWindy conditions\n\n\n\n\n\\(A_1\\): Speed-focused\n10.40\n11.10\n10.90\n\n\n\\(A_2\\): Endurance-focused\n10.80\n10.80\n10.90\n\n\n\\(A_3\\): Balanced\n10.60\n10.70\n10.80\n\n\n\nObjective: Choose a training plan that minimizes the athlete’s 100 m finishing time. Unlike runs scored in the cricket example, finishing time is a cost-type consequence: a lower value is preferable.\nImportant: Do not apply the payoff Maximax and Maximin formulas unchanged to a cost table. With finishing times, lower values are preferred.\n\n4.1 Optimistic choice for costs: Minimin\nAn optimistic coach considers the fastest possible time for each training plan and selects the smallest of these times.\n\\[\nA^*_{\\mathrm{Minimin}} = \\arg\\min_i \\left\\{\\min_j C_{ij}\\right\\}.\n\\]\n\n\n\nTraining plan\nMinimum time (seconds)\n\n\n\n\nSpeed-focused\n10.40\n\n\nEndurance-focused\n10.80\n\n\nBalanced\n10.60\n\n\n\n\\[\n\\min\\{10.40,10.80,10.60\\}=10.40.\n\\]\nMinimin selects the speed-focused plan, whose best-case finishing time is 10.40 seconds.\n\n\n4.2 Conservative choice for costs: Minimax cost\nA conservative coach considers the slowest possible time for each plan and selects the plan with the smallest worst-case time.\n\\[\nA^*_{\\mathrm{Minimax\\ cost}} = \\arg\\min_i \\left\\{\\max_j C_{ij}\\right\\}.\n\\]\n\n\n\nTraining plan\nMaximum time (seconds)\n\n\n\n\nSpeed-focused\n11.10\n\n\nEndurance-focused\n10.90\n\n\nBalanced\n10.80\n\n\n\n\\[\n\\min\\{11.10,10.90,10.80\\}=10.80.\n\\]\nMinimax cost selects the balanced plan, whose worst-case finishing time is 10.80 seconds.\nAsk the class: Why might a coach choose the balanced plan even though the speed-focused plan could produce the fastest race? The balanced plan limits the worst-case finishing time, whereas the speed-focused plan offers the fastest best-case result.\nNote: Wind direction and strength, not merely the presence of wind, affect sprint times. The three columns are simplified hypothetical race-day scenarios rather than measured performance predictions.\n\nPayoff versus cost: Keep the direction straight\n\n\n\n\n\n\n\n\nDecision attitude\nPayoff (larger is better)\nCost (smaller is better)\n\n\n\n\nOptimistic\nMaximax: largest row maximum\nMinimin: smallest row minimum\n\n\nConservative\nMaximin: largest row minimum\nMinimax cost: smallest row maximum\n\n\n\nThese are equivalent ways to express optimism and conservatism when the consequences are coded as benefits versus costs. The term Minimax cost here refers to worst-case costs, not the minimax regret criterion introduced in Week 04."
-  },
-  {
-    "objectID": "week03/index.html#guided-discussion-when-might-the-criteria-disagree",
-    "href": "week03/index.html#guided-discussion-when-might-the-criteria-disagree",
-    "title": "Week 03: Decision-Making under Uncertainty I",
-    "section": "5. Guided discussion: When might the criteria disagree?",
-    "text": "5. Guided discussion: When might the criteria disagree?\nReturn to the cricket example. Batter A could score as many as 32 runs, but only 10 runs against a mixed bowling attack. Batter C’s best-case score is 26 runs, but the lowest score in Batter C’s row is 19 runs.\nDiscuss with a partner:\n\nIf the team needs an exceptionally high score in the final overs to have a chance of winning, which batter might the captain select? Explain the optimistic reasoning.\nIf the captain’s priority is to avoid a very low contribution, which batter might be preferable? Explain the conservative reasoning.\nCan you justify either decision without assuming one bowling approach is more probable than another?\n\nTeaching point: Maximax recommends Batter A because of the 32-run best case. Maximin recommends Batter C because of the 19-run worst case. The appropriate rule depends on the team’s objective and how the captain evaluates unfavorable outcomes, not on invented probabilities."
-  },
-  {
-    "objectID": "week03/index.html#student-activity-volleyball-serving-strategy",
-    "href": "week03/index.html#student-activity-volleyball-serving-strategy",
-    "title": "Week 03: Decision-Making under Uncertainty I",
-    "section": "6. Student activity: Volleyball serving strategy",
-    "text": "6. Student activity: Volleyball serving strategy\nA volleyball coach chooses among three serving strategies. The following values are net points gained per set under three possible receiving formations. Larger values are better. Probabilities are unavailable.\n\n\n\nStrategy\nFormation 1\nFormation 2\nFormation 3\n\n\n\n\n\\(A_1\\): Power serve\n11\n2\n5\n\n\n\\(A_2\\): Float serve\n7\n6\n4\n\n\n\\(A_3\\): Targeted serve\n9\n5\n6\n\n\n\nTasks (6 minutes)\n\nIdentify the alternatives and states of nature.\nCompute each strategy’s row maximum and choose by Maximax.\nCompute each strategy’s row minimum and choose by Maximin.\nExplain the difference in one or two sentences.\n\n\n\n\n\n\n\nNoteInstructor solution\n\n\n\n\n\nRow maxima: power 11, float 7, targeted 9. Maximax chooses power serve.\nRow minima: power 2, float 4, targeted 5. Maximin chooses targeted serve.\nThe optimistic rule emphasizes the highest potential net gain. The conservative rule emphasizes protection against the least favorable receiving formation."
-  },
-  {
-    "objectID": "week03/index.html#common-mistakes-to-avoid",
-    "href": "week03/index.html#common-mistakes-to-avoid",
-    "title": "Week 03: Decision-Making under Uncertainty I",
-    "section": "7. Common mistakes to avoid",
-    "text": "7. Common mistakes to avoid\n\nMixing up payoffs and costs. First identify whether large or small values are desirable.\nChoosing the largest individual payoff for Maximin. Maximin first finds the minimum in each row.\nAssigning probabilities without evidence. That changes the decision setting and requires justification.\nInterpreting Maximax as a prediction. It selects the most attractive best case, not the most likely outcome.\nConfusing Minimax cost with Minimax Regret. Regret requires a separate opportunity-loss table, covered next week."
-  },
-  {
-    "objectID": "week03/index.html#exit-check-4-minutes",
-    "href": "week03/index.html#exit-check-4-minutes",
-    "title": "Week 03: Decision-Making under Uncertainty I",
-    "section": "8. Exit check (4 minutes)",
-    "text": "8. Exit check (4 minutes)\nA team chooses between two tactics with payoffs:\n\n\n\nTactic\nState 1\nState 2\n\n\n\n\n\\(A\\)\n15\n1\n\n\n\\(B\\)\n9\n7\n\n\n\nQuestion 1: Which tactic is selected by Maximax?\nQuestion 2: Which tactic is selected by Maximin?\nQuestion 3: If these numbers were costs instead of payoffs, what would the optimistic and conservative choices be?\n\n\n\n\n\n\nTipAnswers\n\n\n\n\n\n\nMaximax: \\(A\\), because \\(15 &gt; 9\\).\nMaximin: \\(B\\), because \\(7 &gt; 1\\).\nMinimin cost: \\(A\\), because \\(1 &lt; 7\\). Minimax cost: \\(B\\), because \\(9 &lt; 15\\)."
-  },
-  {
-    "objectID": "week03/index.html#independent-learning",
-    "href": "week03/index.html#independent-learning",
-    "title": "Week 03: Decision-Making under Uncertainty I",
-    "section": "Independent learning",
-    "text": "Independent learning\nCreate one payoff matrix and one cost matrix for a sports decision of your choice, each with at least three alternatives and three states. Apply both optimistic and conservative criteria. Explain the selected action in words, including why no probabilities were used.\nNext week: Minimax Regret, Hurwicz, and Laplace criteria."
-  },
-  {
-    "objectID": "week03/index.html#reference",
-    "href": "week03/index.html#reference",
-    "title": "Week 03: Decision-Making under Uncertainty I",
-    "section": "Reference",
-    "text": "Reference\nGupta, P. K., Hira, D. S., & Kamboj, A. (2012). Introduction to Operations Research. S Chand. Chapter 9: Decision Theory."
-  },
-  {
     "objectID": "week04/index.html",
     "href": "week04/index.html",
     "title": "Week 04: Decision-Making under Uncertainty II",
@@ -553,6 +707,13 @@
     "text": "6. Cost matrices: 100 m athletics example\nA coach chooses a training plan for a 100 m sprinter. The following hypothetical finishing times in seconds are projected for two possible track conditions. Smaller values are better.\n\n\n\nTraining plan\nDry track\nWet track\n\n\n\n\nSpeed-focused\n10.40\n11.10\n\n\nBalanced\n10.65\n10.75\n\n\n\n\n6.1 Minimax Regret for costs\nFor a cost matrix, regret is the excess cost over the lowest cost in that state:\n\\[\nR_{ij}=C_{ij}-\\min_k C_{kj}.\n\\]\n\n\n\nPlan\nDry-track regret\nWet-track regret\nMaximum regret\n\n\n\n\nSpeed-focused\n0\n0.35\n0.35\n\n\nBalanced\n0.25\n0\n0.25\n\n\n\nMinimax Regret selects the balanced plan, with maximum avoidable time loss of \\(0.25\\) seconds.\n\n\n6.2 Hurwicz for costs\nFor costs, weight the lowest cost as the optimistic outcome:\n\\[\nH_i^{(C)}(\\alpha)=\\alpha\\min_j C_{ij}+(1-\\alpha)\\max_j C_{ij}.\n\\]\nChoose the smallest score. With \\(\\alpha=0.6\\):\n\nSpeed-focused: \\(0.6(10.40)+0.4(11.10)=10.68\\) seconds.\nBalanced: \\(0.6(10.65)+0.4(10.75)=10.69\\) seconds.\n\nHurwicz selects the speed-focused plan.\n\n\n6.3 Laplace for costs\n\nSpeed-focused: \\((10.40+11.10)/2=10.75\\) seconds.\nBalanced: \\((10.65+10.75)/2=10.70\\) seconds.\n\nLaplace selects the balanced plan, which has the smaller equal-weight average time.\n\n\n\n\n\n\nNote\n\n\n\nPayoffs versus costs\n\n\n\n\n\n\n\n\nCriterion\nPayoff (higher is better)\nCost (lower is better)\n\n\n\n\nMinimax Regret\nState maximum minus payoff\nCost minus state minimum\n\n\nHurwicz\nMaximize weighted best and worst payoffs\nMinimize weighted lowest and highest costs\n\n\nLaplace\nMaximize equal-weight average\nMinimize equal-weight average"
   },
   {
+    "objectID": "week04/index.html#worked-example-choosing-a-sports-equipment-supplier",
+    "href": "week04/index.html#worked-example-choosing-a-sports-equipment-supplier",
+    "title": "Week 04: Decision-Making under Uncertainty II",
+    "section": "7. Worked example: Choosing a sports equipment supplier",
+    "text": "7. Worked example: Choosing a sports equipment supplier\nAdapted from Example 9.4-4 in the reference textbook. The sporting context and amounts are hypothetical; the two-action, two-state cost structure is retained.\nA national athletics training centre purchases specialist starting-block components each year. It has two options:\n\nSupplier X: Continue using the existing imported components, currently costing LKR 100,000 per year. A possible international supply shortage could increase the annual price to four times its present value.\nSupplier Y: Switch to a compatible locally sourced component package that provides the same required function and costs LKR 300,000 per year, regardless of whether the shortage occurs.\n\nThe centre does not know whether the shortage will occur, and no probabilities are available. Which supplier should it choose under the optimistic, pessimistic and Hurwicz criteria? Use a coefficient of optimism of \\(\\alpha=0.4\\).\n\nStep 1: Construct the conditional cost matrix\nAll amounts below are in LKR 1,000 per year. Lower costs are preferable.\n\n\n\nProcurement decision\nShortage occurs\nNo shortage\n\n\n\n\n\\(A_1\\): Continue with Supplier X\n400\n100\n\n\n\\(A_2\\): Switch to Supplier Y\n300\n300\n\n\n\n\n\nStep 2: Optimistic criterion (Minimin cost)\nThe optimistic decision considers the lowest possible cost for each alternative and chooses the smallest of these values.\n\\[\n\\min_j C_{1j}=\\min(400,100)=100,\\qquad\n\\min_j C_{2j}=\\min(300,300)=300.\n\\]\nSince \\(100&lt;300\\), the optimistic decision is Supplier X, with a best-case annual cost of LKR 100,000.\nIn the textbook, Maximax is expressed for payoffs. For costs, the equivalent optimistic rule is Minimin, because a smaller cost is better. Equivalently, negate each cost to obtain a payoff and then apply Maximax.\n\n\nStep 3: Pessimistic criterion (Minimax cost)\nThe pessimistic decision considers the highest possible cost of each alternative and chooses the smaller of these worst-case costs.\n\\[\n\\max_j C_{1j}=\\max(400,100)=400,\\qquad\n\\max_j C_{2j}=\\max(300,300)=300.\n\\]\nSince \\(300&lt;400\\), the pessimistic decision is Supplier Y, with a worst-case annual cost of LKR 300,000. This is the cost-based form of the Maximin payoff criterion.\n\n\nStep 4: Hurwicz criterion with \\(\\alpha=0.4\\)\nFor costs, the coefficient of optimism weights the minimum cost, while \\(1-\\alpha\\) weights the maximum cost:\n\\[\nH_i^{(C)}(\\alpha)=\\alpha\\min_j C_{ij}+(1-\\alpha)\\max_j C_{ij}.\n\\]\nThe preferred alternative has the smallest Hurwicz cost score.\n\n\n\n\n\n\n\n\n\nSupplier\nMinimum cost (LKR 1,000)\nMaximum cost (LKR 1,000)\nHurwicz cost score (LKR 1,000)\n\n\n\n\nX\n100\n400\n280\n\n\nY\n300\n300\n300\n\n\n\nFor Supplier X:\n\\[\nH_X^{(C)}(0.4)=0.4(100)+0.6(400)=40+240=280.\n\\]\nFor Supplier Y:\n\\[\nH_Y^{(C)}(0.4)=0.4(300)+0.6(300)=120+180=300.\n\\]\nBecause \\(280&lt;300\\), Hurwicz selects Supplier X at \\(\\alpha=0.4\\). The score of 280 corresponds to LKR 280,000, but it is a decision score, not a probability-weighted forecast of actual expenditure.\n\n\n\n\n\n\nNoteAlternative solution using negative costs as payoffs\n\n\n\n\n\nAs in the reference textbook, define payoff as the negative of cost. In LKR 1,000, the payoff matrix becomes:\n\n\n\nSupplier\nShortage occurs\nNo shortage\n\n\n\n\nX\n-400\n-100\n\n\nY\n-300\n-300\n\n\n\n\nMaximax payoff: X, because its largest payoff is \\(-100\\), compared with \\(-300\\) for Y.\nMaximin payoff: Y, because its smallest payoff is \\(-300\\), compared with \\(-400\\) for X.\nHurwicz payoff, \\(\\alpha=0.4\\): X gives \\(0.4(-100)+0.6(-400)=-280\\); Y gives \\(-300\\). Maximize the score, so choose X.\n\nBoth representations give exactly the same decisions. For a cost table, Minimin is optimistic and Minimax cost is pessimistic. For the negative-cost payoff table, these correspond to Maximax and Maximin, respectively.\n\n\n\nDiscussion: Would the centre necessarily choose Supplier X if its annual budget could not exceed LKR 350,000 under any circumstances? No. A strict budget constraint would rule out Supplier X because its shortage-state cost is LKR 400,000. A decision criterion does not replace feasibility constraints."
+  },
+  {
     "objectID": "week04/index.html#student-activity-volleyball-tactics-7-minutes",
     "href": "week04/index.html#student-activity-volleyball-tactics-7-minutes",
     "title": "Week 04: Decision-Making under Uncertainty II",
@@ -588,146 +749,6 @@
     "text": "Reference\nGupta, P. K., Hira, D. S., & Kamboj, A. (2012). Introduction to Operations Research. S Chand. Chapter 9: Decision Theory."
   },
   {
-    "objectID": "week04/index.html#worked-example-choosing-a-sports-equipment-supplier",
-    "href": "week04/index.html#worked-example-choosing-a-sports-equipment-supplier",
-    "title": "Week 04: Decision-Making under Uncertainty II",
-    "section": "7. Worked example: Choosing a sports equipment supplier",
-    "text": "7. Worked example: Choosing a sports equipment supplier\nAdapted from Example 9.4-4 in the reference textbook. The sporting context and amounts are hypothetical; the two-action, two-state cost structure is retained.\nA national athletics training centre purchases specialist starting-block components each year. It has two options:\n\nSupplier X: Continue using the existing imported components, currently costing LKR 100,000 per year. A possible international supply shortage could increase the annual price to four times its present value.\nSupplier Y: Switch to a compatible locally sourced component package that provides the same required function and costs LKR 300,000 per year, regardless of whether the shortage occurs.\n\nThe centre does not know whether the shortage will occur, and no probabilities are available. Which supplier should it choose under the optimistic, pessimistic and Hurwicz criteria? Use a coefficient of optimism of \\(\\alpha=0.4\\).\n\nStep 1: Construct the conditional cost matrix\nAll amounts below are in LKR 1,000 per year. Lower costs are preferable.\n\n\n\nProcurement decision\nShortage occurs\nNo shortage\n\n\n\n\n\\(A_1\\): Continue with Supplier X\n400\n100\n\n\n\\(A_2\\): Switch to Supplier Y\n300\n300\n\n\n\n\n\nStep 2: Optimistic criterion (Minimin cost)\nThe optimistic decision considers the lowest possible cost for each alternative and chooses the smallest of these values.\n\\[\n\\min_j C_{1j}=\\min(400,100)=100,\\qquad\n\\min_j C_{2j}=\\min(300,300)=300.\n\\]\nSince \\(100&lt;300\\), the optimistic decision is Supplier X, with a best-case annual cost of LKR 100,000.\nIn the textbook, Maximax is expressed for payoffs. For costs, the equivalent optimistic rule is Minimin, because a smaller cost is better. Equivalently, negate each cost to obtain a payoff and then apply Maximax.\n\n\nStep 3: Pessimistic criterion (Minimax cost)\nThe pessimistic decision considers the highest possible cost of each alternative and chooses the smaller of these worst-case costs.\n\\[\n\\max_j C_{1j}=\\max(400,100)=400,\\qquad\n\\max_j C_{2j}=\\max(300,300)=300.\n\\]\nSince \\(300&lt;400\\), the pessimistic decision is Supplier Y, with a worst-case annual cost of LKR 300,000. This is the cost-based form of the Maximin payoff criterion.\n\n\nStep 4: Hurwicz criterion with \\(\\alpha=0.4\\)\nFor costs, the coefficient of optimism weights the minimum cost, while \\(1-\\alpha\\) weights the maximum cost:\n\\[\nH_i^{(C)}(\\alpha)=\\alpha\\min_j C_{ij}+(1-\\alpha)\\max_j C_{ij}.\n\\]\nThe preferred alternative has the smallest Hurwicz cost score.\n\n\n\n\n\n\n\n\n\nSupplier\nMinimum cost (LKR 1,000)\nMaximum cost (LKR 1,000)\nHurwicz cost score (LKR 1,000)\n\n\n\n\nX\n100\n400\n280\n\n\nY\n300\n300\n300\n\n\n\nFor Supplier X:\n\\[\nH_X^{(C)}(0.4)=0.4(100)+0.6(400)=40+240=280.\n\\]\nFor Supplier Y:\n\\[\nH_Y^{(C)}(0.4)=0.4(300)+0.6(300)=120+180=300.\n\\]\nBecause \\(280&lt;300\\), Hurwicz selects Supplier X at \\(\\alpha=0.4\\). The score of 280 corresponds to LKR 280,000, but it is a decision score, not a probability-weighted forecast of actual expenditure.\n\n\n\n\n\n\nNoteAlternative solution using negative costs as payoffs\n\n\n\n\n\nAs in the reference textbook, define payoff as the negative of cost. In LKR 1,000, the payoff matrix becomes:\n\n\n\nSupplier\nShortage occurs\nNo shortage\n\n\n\n\nX\n-400\n-100\n\n\nY\n-300\n-300\n\n\n\n\nMaximax payoff: X, because its largest payoff is \\(-100\\), compared with \\(-300\\) for Y.\nMaximin payoff: Y, because its smallest payoff is \\(-300\\), compared with \\(-400\\) for X.\nHurwicz payoff, \\(\\alpha=0.4\\): X gives \\(0.4(-100)+0.6(-400)=-280\\); Y gives \\(-300\\). Maximize the score, so choose X.\n\nBoth representations give exactly the same decisions. For a cost table, Minimin is optimistic and Minimax cost is pessimistic. For the negative-cost payoff table, these correspond to Maximax and Maximin, respectively.\n\n\n\nDiscussion: Would the centre necessarily choose Supplier X if its annual budget could not exceed LKR 350,000 under any circumstances? No. A strict budget constraint would rule out Supplier X because its shortage-state cost is LKR 400,000. A decision criterion does not replace feasibility constraints."
-  },
-  {
-    "objectID": "week05/index.html",
-    "href": "week05/index.html",
-    "title": "Week 05: Decision under Risk I",
-    "section": "",
-    "text": "← Back to course homepage\nWEEK 05 · DECISION UNDER RISK I"
-  },
-  {
-    "objectID": "week05/index.html#learning-outcomes",
-    "href": "week05/index.html#learning-outcomes",
-    "title": "Week 05: Decision under Risk I",
-    "section": "Learning outcomes",
-    "text": "Learning outcomes\n\nIdentify actions, states, probabilities and conditional payoffs.\nCalculate EMV for each action and select the optimal action.\nConstruct opportunity-loss tables and minimize EOL.\nExplain why EMV maximization and EOL minimization agree."
-  },
-  {
-    "objectID": "week05/index.html#suggested-lesson-sequence",
-    "href": "week05/index.html#suggested-lesson-sequence",
-    "title": "Week 05: Decision under Risk I",
-    "section": "Suggested lesson sequence",
-    "text": "Suggested lesson sequence\n\n\n\nActivity\nTime\n\n\n\n\nRisk and EMV\n15 min\n\n\nWorked example 9.5-1: conditional profit and EMV\n25 min\n\n\nEOL and worked example 9.5-2\n25 min\n\n\nPractice and discussion\n15 min"
-  },
-  {
-    "objectID": "week05/index.html#decision-making-under-risk",
-    "href": "week05/index.html#decision-making-under-risk",
-    "title": "Week 05: Decision under Risk I",
-    "section": "1. Decision-making under risk",
-    "text": "1. Decision-making under risk\nLet \\(a_i\\) denote an available action, \\(s_j\\) a state of nature, \\(x_{ij}\\) the monetary payoff under action \\(a_i\\) and state \\(s_j\\), and \\(p_j=\\Pr(s_j)\\) its probability. We require \\(p_j\\geq 0\\) and \\(\\sum_j p_j=1\\).\nFor a profit/payoff problem:\n\\[\n\\operatorname{EMV}(a_i)=\\sum_{j=1}^{m}p_jx_{ij},\n\\qquad a^*=\\arg\\max_i\\operatorname{EMV}(a_i).\n\\]\nFor a cost problem, calculate the same probability-weighted average but select the action with the smallest expected cost.\nProcedure: (1) specify feasible actions and states, (2) assign probabilities, (3) calculate conditional payoffs, (4) multiply each payoff by its state’s probability and sum, and (5) select the action with the best expected outcome.\n\n\n\n\n\n\nNote\n\n\n\nAn EMV is a long-run probability-weighted average, not a promise about the next match or event. A decision with the largest EMV may still give a poor outcome in a particular state."
-  },
-  {
-    "objectID": "week05/index.html#worked-example-9.5-1-adapted-how-many-match-day-programmes-should-a-club-print",
-    "href": "week05/index.html#worked-example-9.5-1-adapted-how-many-match-day-programmes-should-a-club-print",
-    "title": "Week 05: Decision under Risk I",
-    "section": "2. Worked example 9.5-1 adapted: How many match-day programmes should a club print?",
-    "text": "2. Worked example 9.5-1 adapted: How many match-day programmes should a club print?\nA small community sports club sells collectible match-day programmes at a local exhibition match. The club pays LKR 30 to print each programme and sells it for LKR 50. Unsold programmes have no resale value after the match. Historical sales suggest the following demand distribution. The club must choose its print quantity before knowing demand.\n\n\n\nDemand (programmes)\n10\n11\n12\n13\n14\n\n\n\n\nProbability\n0.10\n0.15\n0.20\n0.25\n0.30\n\n\n\nQuestion: How many programmes should be printed to maximize expected match-day profit?\n\nStep 1: Define the conditional profit\nLet \\(S\\) be the number printed and \\(D\\) the number demanded. The club sells \\(\\min(S,D)\\) programmes, so\n\\[\nCP(S,D)=50\\min(S,D)-30S.\n\\]\nEquivalently, profit is LKR 20 per programme sold minus LKR 30 for each unsold programme. Since demand ranges from 10 to 14, consider printing 10, 11, 12, 13 or 14 programmes.\nFor example, printing 11 when demand is 10 gives \\(CP(11,10)=50(10)-30(11)=170\\) LKR. Printing 12 when demand is 14 gives \\(CP(12,14)=50(12)-30(12)=240\\) LKR.\n\n\nStep 2: Construct the conditional profit table (LKR)\n\n\n\n\n\n\n\n\n\n\n\n\nDemand\nProbability\nPrint 10\nPrint 11\nPrint 12\nPrint 13\nPrint 14\n\n\n\n\n10\n0.10\n200\n170\n140\n110\n80\n\n\n11\n0.15\n200\n220\n190\n160\n130\n\n\n12\n0.20\n200\n220\n240\n210\n180\n\n\n13\n0.25\n200\n220\n240\n260\n230\n\n\n14\n0.30\n200\n220\n240\n260\n280\n\n\n\n\n\nStep 3: Multiply each conditional profit by its probability\nThe entries below are \\(p(D)\\times CP(S,D)\\), in LKR.\n\n\n\n\n\n\n\n\n\n\n\n\nDemand\nProbability\nPrint 10\nPrint 11\nPrint 12\nPrint 13\nPrint 14\n\n\n\n\n10\n0.10\n20.00\n17.00\n14.00\n11.00\n8.00\n\n\n11\n0.15\n30.00\n33.00\n28.50\n24.00\n19.50\n\n\n12\n0.20\n40.00\n44.00\n48.00\n42.00\n36.00\n\n\n13\n0.25\n50.00\n55.00\n60.00\n65.00\n57.50\n\n\n14\n0.30\n60.00\n66.00\n72.00\n78.00\n84.00\n\n\nEMV\n\n200.00\n215.00\n222.50\n220.00\n205.00\n\n\n\nFor printing 12 programmes:\n\\[\n\\begin{aligned}\nEMV(12)&=0.10(140)+0.15(190)+0.20(240)\\\\\n&\\quad+0.25(240)+0.30(240)\\\\\n&=\\boxed{222.50\\ \\text{LKR}}.\n\\end{aligned}\n\\]\nDecision: Print 12 programmes, which gives the largest EMV of LKR 222.50. This is an expected profit over repeated comparable events, not a guaranteed profit for this match."
-  },
-  {
-    "objectID": "week05/index.html#expected-opportunity-loss-eol",
-    "href": "week05/index.html#expected-opportunity-loss-eol",
-    "title": "Week 05: Decision under Risk I",
-    "section": "3. Expected Opportunity Loss (EOL)",
-    "text": "3. Expected Opportunity Loss (EOL)\nThe conditional opportunity loss (regret) compares the payoff from a chosen action with the best payoff that could have been obtained if demand had been known:\n\\[\nCOL(a_i,s_j)=\\max_k x_{kj}-x_{ij}.\n\\]\nThe expected opportunity loss is\n\\[\nEOL(a_i)=\\sum_j p_j COL(a_i,s_j).\n\\]\nSelect the action with the smallest EOL. Use the same states and probabilities as in the EMV calculation."
-  },
-  {
-    "objectID": "week05/index.html#worked-example-9.5-2-adapted-solve-the-programme-printing-problem-by-eol",
-    "href": "week05/index.html#worked-example-9.5-2-adapted-solve-the-programme-printing-problem-by-eol",
-    "title": "Week 05: Decision under Risk I",
-    "section": "4. Worked example 9.5-2 adapted: Solve the programme-printing problem by EOL",
-    "text": "4. Worked example 9.5-2 adapted: Solve the programme-printing problem by EOL\nUse the same five demand states, five printing quantities, probabilities and conditional profits as in Example 1.\n\nStep 1: Identify the best profit for each demand level\nFor demand 10, the best achievable profit is LKR 200; for demand 11 it is LKR 220, and so on. The maximum conditional profits by demand are 200, 220, 240, 260 and 280 LKR.\n\n\nStep 2: Construct the conditional opportunity-loss table (LKR)\nFor example, if demand is 10 and the club printed 12 programmes, regret is \\(200-140=60\\) LKR. If demand is 14 and the club printed 12, regret is \\(280-240=40\\) LKR.\n\n\n\n\n\n\n\n\n\n\n\n\nDemand\nProbability\nPrint 10\nPrint 11\nPrint 12\nPrint 13\nPrint 14\n\n\n\n\n10\n0.10\n0\n30\n60\n90\n120\n\n\n11\n0.15\n20\n0\n30\n60\n90\n\n\n12\n0.20\n40\n20\n0\n30\n60\n\n\n13\n0.25\n60\n40\n20\n0\n30\n\n\n14\n0.30\n80\n60\n40\n20\n0\n\n\n\n\n\nStep 3: Calculate expected opportunity losses\nMultiply each regret by the probability of its demand state.\n\n\n\n\n\n\n\n\n\n\n\n\nDemand\nProbability\nPrint 10\nPrint 11\nPrint 12\nPrint 13\nPrint 14\n\n\n\n\n10\n0.10\n0.00\n3.00\n6.00\n9.00\n12.00\n\n\n11\n0.15\n3.00\n0.00\n4.50\n9.00\n13.50\n\n\n12\n0.20\n8.00\n4.00\n0.00\n6.00\n12.00\n\n\n13\n0.25\n15.00\n10.00\n5.00\n0.00\n7.50\n\n\n14\n0.30\n24.00\n18.00\n12.00\n6.00\n0.00\n\n\nEOL\n\n50.00\n35.00\n27.50\n30.00\n45.00\n\n\n\nFor printing 12 programmes:\n\\[\n\\begin{aligned}\nEOL(12)&=0.10(60)+0.15(30)+0.20(0)\\\\\n&\\quad+0.25(20)+0.30(40)\\\\\n&=\\boxed{27.50\\ \\text{LKR}}.\n\\end{aligned}\n\\]\nDecision: Print 12 programmes, which has the smallest EOL, LKR 27.50.\n\n\nWhy EMV and EOL select the same action\nLet \\(M_j=\\max_i x_{ij}\\). Then\n\\[\nEOL(a_i)=\\sum_j p_j(M_j-x_{ij})\n=\\underbrace{\\sum_j p_j M_j}_{\\text{constant across actions}}-EMV(a_i).\n\\]\nTherefore maximizing EMV is equivalent to minimizing EOL. This is an algebraic identity for the same payoff table and state probabilities, not merely a coincidence in this example."
-  },
-  {
-    "objectID": "week05/index.html#expected-value-of-perfect-information-evpi",
-    "href": "week05/index.html#expected-value-of-perfect-information-evpi",
-    "title": "Week 05: Decision under Risk I",
-    "section": "5. Expected Value of Perfect Information (EVPI)",
-    "text": "5. Expected Value of Perfect Information (EVPI)\nSuppose the club could learn the exact demand before deciding how many programmes to print. It would then print precisely the number demanded. The expected profit with perfect information is\n\\[\nEPPI=\\sum_j p_j\\max_i x_{ij}.\n\\]\nThe expected value of perfect information is\n\\[\nEVPI=EPPI-\\max_i EMV(a_i).\n\\]\nThe calculation for the programme example is:\n\n\n\n\n\n\n\n\n\nDemand\nBest profit (LKR)\nProbability\nProbability × best profit (LKR)\n\n\n\n\n10\n200\n0.10\n20.00\n\n\n11\n220\n0.15\n33.00\n\n\n12\n240\n0.20\n48.00\n\n\n13\n260\n0.25\n65.00\n\n\n14\n280\n0.30\n84.00\n\n\nTotal\n\n1.00\n250.00\n\n\n\n\\[\nEVPI=250.00-222.50=\\boxed{27.50\\ \\text{LKR}}.\n\\]\nThe club should not pay more than LKR 27.50 per event for information that predicts demand perfectly, under this payoff model. Notice that \\(EVPI=\\min EOL=27.50\\) LKR.\nPerfect information is a theoretical benchmark. Real forecasts are usually imperfect and have a lower expected value."
-  },
-  {
-    "objectID": "week05/index.html#worked-example-9.5-3-adapted-tournament-souvenir-stock-based-on-past-demand",
-    "href": "week05/index.html#worked-example-9.5-3-adapted-tournament-souvenir-stock-based-on-past-demand",
-    "title": "Week 05: Decision under Risk I",
-    "section": "6. Worked example 9.5-3 adapted: Tournament souvenir stock based on past demand",
-    "text": "6. Worked example 9.5-3 adapted: Tournament souvenir stock based on past demand\nA sports tournament organizer sells a special souvenir item. The organizer pays LKR 400 per item and sells each item for LKR 500. Unsold items have no value after the event. Historical records from 200 comparable event-days give the following demand frequencies:\n\n\n\nDemand (items)\n15\n20\n25\n30\n35\n40\n50\n\n\n\n\nNumber of event-days\n6\n14\n20\n80\n40\n30\n10\n\n\n\nAvailable storage restricts the stock choice to the seven quantities shown. Determine (i) the conditional profit table, (ii) the optimal stock using EMV, and (iii) EVPI.\n\nStep 1: Estimate demand probabilities\nDivide each frequency by 200. The probabilities are 0.03, 0.07, 0.10, 0.40, 0.20, 0.15 and 0.05, respectively. They sum to 1.\n\n\nStep 2: Calculate conditional profits\n\\[\nCP(S,D)=500\\min(S,D)-400S\n=\\begin{cases}\n100S,&D\\ge S,\\\\\n500D-400S,&D&lt;S.\n\\end{cases}\n\\]\nFor example, stocking 30 when demand is 25 gives \\(500(25)-400(30)=500\\) LKR. Stocking 25 when demand is 30 gives \\(100(25)=2{,}500\\) LKR.\n\n\nStep 3: Conditional profit table (LKR)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nDemand\nProbability\nStock 15\nStock 20\nStock 25\nStock 30\nStock 35\nStock 40\nStock 50\n\n\n\n\n15\n0.03\n1,500\n-500\n-2,500\n-4,500\n-6,500\n-8,500\n-12,500\n\n\n20\n0.07\n1,500\n2,000\n0\n-2,000\n-4,000\n-6,000\n-10,000\n\n\n25\n0.10\n1,500\n2,000\n2,500\n500\n-1,500\n-3,500\n-7,500\n\n\n30\n0.40\n1,500\n2,000\n2,500\n3,000\n1,000\n-1,000\n-5,000\n\n\n35\n0.20\n1,500\n2,000\n2,500\n3,000\n3,500\n1,500\n-2,500\n\n\n40\n0.15\n1,500\n2,000\n2,500\n3,000\n3,500\n4,000\n0\n\n\n50\n0.05\n1,500\n2,000\n2,500\n3,000\n3,500\n4,000\n5,000\n\n\n\n\n\nStep 4: Expected profit table (LKR)\nEach entry equals the conditional profit multiplied by the probability of that demand state.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nDemand\nProbability\nStock 15\nStock 20\nStock 25\nStock 30\nStock 35\nStock 40\nStock 50\n\n\n\n\n15\n0.03\n45.00\n-15.00\n-75.00\n-135.00\n-195.00\n-255.00\n-375.00\n\n\n20\n0.07\n105.00\n140.00\n0.00\n-140.00\n-280.00\n-420.00\n-700.00\n\n\n25\n0.10\n150.00\n200.00\n250.00\n50.00\n-150.00\n-350.00\n-750.00\n\n\n30\n0.40\n600.00\n800.00\n1,000.00\n1,200.00\n400.00\n-400.00\n-2,000.00\n\n\n35\n0.20\n300.00\n400.00\n500.00\n600.00\n700.00\n300.00\n-500.00\n\n\n40\n0.15\n225.00\n300.00\n375.00\n450.00\n525.00\n600.00\n0.00\n\n\n50\n0.05\n75.00\n100.00\n125.00\n150.00\n175.00\n200.00\n250.00\n\n\nEMV\n\n1,500.00\n1,925.00\n2,175.00\n2,175.00\n1,175.00\n-325.00\n-4,075.00\n\n\n\nThe maximum EMV is LKR 2,175, achieved by both stocking 25 and stocking 30 items. These are equally good according to EMV; the criterion alone does not break the tie.\n\n\nStep 5: Expected profit with perfect information and EVPI\nIf exact demand were known before purchasing, the organizer would stock exactly the required quantity. The profit would be \\(100D\\) LKR.\n\n\n\n\n\n\n\n\n\nDemand\nProbability\nBest profit (LKR)\nWeighted best profit (LKR)\n\n\n\n\n15\n0.03\n1,500\n45.00\n\n\n20\n0.07\n2,000\n140.00\n\n\n25\n0.10\n2,500\n250.00\n\n\n30\n0.40\n3,000\n1,200.00\n\n\n35\n0.20\n3,500\n700.00\n\n\n40\n0.15\n4,000\n600.00\n\n\n50\n0.05\n5,000\n250.00\n\n\nTotal\n1.00\n\n3,185.00\n\n\n\n\\[\nEPPI=3{,}185\\ \\text{LKR},\\qquad\nEVPI=3{,}185-2{,}175=\\boxed{1{,}010\\ \\text{LKR}}.\n\\]\nThe maximum expected value of knowing demand perfectly is LKR 1,010 per event. The EMV tie between 25 and 30 items does not change this value.\n\n\n\n\n\n\nNote\n\n\n\nThe monetary inputs in this sports adaptation are ten times the reference example’s unit costs and prices. Consequently, the profits and EVPI are ten times the reference values, while the probabilities, stock alternatives, ties and mathematical difficulty are unchanged."
-  },
-  {
-    "objectID": "week05/index.html#salvage-value-when-unsold-items-retain-some-value",
-    "href": "week05/index.html#salvage-value-when-unsold-items-retain-some-value",
-    "title": "Week 05: Decision under Risk I",
-    "section": "7. Salvage value: When unsold items retain some value",
-    "text": "7. Salvage value: When unsold items retain some value\nIf an unsold unit can be sold or disposed of for a salvage amount \\(v\\), the conditional profit for stocking \\(S\\) units with demand \\(D\\), sale price \\(r\\) and purchase cost \\(c\\) is\n\\[\nCP(S,D)=r\\min(S,D)+v\\max(S-D,0)-cS.\n\\]\nThe salvage amount is received only for unsold units."
-  },
-  {
-    "objectID": "week05/index.html#worked-example-9.5-4-adapted-sports-hydration-cups-with-salvage-value",
-    "href": "week05/index.html#worked-example-9.5-4-adapted-sports-hydration-cups-with-salvage-value",
-    "title": "Week 05: Decision under Risk I",
-    "section": "8. Worked example 9.5-4 adapted: Sports hydration cups with salvage value",
-    "text": "8. Worked example 9.5-4 adapted: Sports hydration cups with salvage value\nA sports festival vendor prepares sealed hydration cups for spectators. Each cup costs LKR 500, sells for LKR 800, and any unsold cup can be sold afterward to a partner facility for LKR 200. The expected demand is 15, 16, 17 or 18 cups, with probabilities 0.10, 0.20, 0.40 and 0.30.\nQuestion: How many cups should the vendor prepare to maximize expected profit?\n\nStep 1: Calculate conditional profits\n\\[\nCP(S,D)=800\\min(S,D)+200\\max(S-D,0)-500S.\n\\]\nEquivalently,\n\\[\nCP(S,D)=\\begin{cases}\n300S,&D\\ge S,\\\\\n800D-500S+200(S-D),&D&lt;S.\n\\end{cases}\n\\]\nFor example, preparing 16 cups when demand is 15 gives \\(800(15)-500(16)+200(1)=4{,}200\\) LKR.\n\n\nStep 2: Conditional profit table (LKR)\n\n\n\n\n\n\n\n\n\n\n\nDemand\nProbability\nPrepare 15\nPrepare 16\nPrepare 17\nPrepare 18\n\n\n\n\n15\n0.10\n4,500\n4,200\n3,900\n3,600\n\n\n16\n0.20\n4,500\n4,800\n4,500\n4,200\n\n\n17\n0.40\n4,500\n4,800\n5,100\n4,800\n\n\n18\n0.30\n4,500\n4,800\n5,100\n5,400\n\n\n\n\n\nStep 3: Expected profit table (LKR)\n\n\n\n\n\n\n\n\n\n\n\nDemand\nProbability\nPrepare 15\nPrepare 16\nPrepare 17\nPrepare 18\n\n\n\n\n15\n0.10\n450.00\n420.00\n390.00\n360.00\n\n\n16\n0.20\n900.00\n960.00\n900.00\n840.00\n\n\n17\n0.40\n1,800.00\n1,920.00\n2,040.00\n1,920.00\n\n\n18\n0.30\n1,350.00\n1,440.00\n1,530.00\n1,620.00\n\n\nEMV\n\n4,500.00\n4,740.00\n4,860.00\n4,740.00\n\n\n\nThe optimal decision is to prepare 17 cups, with maximum EMV LKR 4,860.\nThe salvage value reduces the financial penalty of overstocking. It does not eliminate it, because the salvage value (LKR 200) is below the purchase cost (LKR 500)."
-  },
-  {
-    "objectID": "week05/index.html#marginal-incremental-analysis",
-    "href": "week05/index.html#marginal-incremental-analysis",
-    "title": "Week 05: Decision under Risk I",
-    "section": "9. Marginal (incremental) analysis",
-    "text": "9. Marginal (incremental) analysis\nWhen many stock quantities are possible, constructing every conditional-profit entry can be tedious. Instead, consider the decision to add one more unit.\n\nIf the additional unit is sold, the incremental profit is \\(IP=r-c\\).\nIf it remains unsold, the incremental loss is \\(IL=c-v\\), where \\(v=0\\) if there is no salvage value.\n\nIf \\(q=P(\\text{the additional unit is sold})\\), then\n\\[\n\\text{Expected incremental gain}=q(IP)-(1-q)(IL).\n\\]\nAdding the unit is beneficial when\n\\[\nq(IP)&gt;(1-q)(IL),\\qquad\nq&gt;\\frac{IL}{IP+IL}.\n\\]\nAt equality, adding the unit makes no difference to EMV. The threshold is the critical probability of selling the extra unit."
-  },
-  {
-    "objectID": "week05/index.html#worked-example-9.5-5-adapted-sports-training-centres-daily-hydration-supply",
-    "href": "week05/index.html#worked-example-9.5-5-adapted-sports-training-centres-daily-hydration-supply",
-    "title": "Week 05: Decision under Risk I",
-    "section": "10. Worked example 9.5-5 adapted: Sports training centre’s daily hydration supply",
-    "text": "10. Worked example 9.5-5 adapted: Sports training centre’s daily hydration supply\nA sports training centre purchases a fresh hydration drink for LKR 120 per litre and sells it to participants for LKR 150 per litre. Any unsold drink must be discarded at the end of the day. Historical demand follows this distribution:\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nDemand (litres)\n46\n48\n50\n52\n54\n56\n58\n60\n62\n64\n\n\n\n\nProbability\n0.01\n0.03\n0.06\n0.10\n0.20\n0.25\n0.15\n0.10\n0.05\n0.05\n\n\n\nAssume demand is independent from one day to the next and that the centre orders only in the listed two-litre quantities. Find the quantity that maximizes expected daily profit using marginal analysis.\n\nStep 1: Calculate the marginal gain and loss\n\\[\nIP=150-120=30\\ \\text{LKR per litre},\\qquad\nIL=120\\ \\text{LKR per litre}.\n\\]\nThus the minimum probability needed to justify an additional litre is\n\\[\nq^*=\\frac{IL}{IP+IL}=\\frac{120}{30+120}=\\boxed{0.80}.\n\\]\n\n\nStep 2: Calculate the upper-tail demand probabilities\nFor an additional litre to sell, daily demand must be at least as large as the new stock level. Compute \\(P(D\\geq S)\\):\n\n\n\nStock level / demand (litres)\nP(D = level)\nP(D ≥ level)\n\n\n\n\n46\n0.01\n1.00\n\n\n48\n0.03\n0.99\n\n\n50\n0.06\n0.96\n\n\n52\n0.10\n0.90\n\n\n54\n0.20\n0.80\n\n\n56\n0.25\n0.60\n\n\n58\n0.15\n0.35\n\n\n60\n0.10\n0.20\n\n\n62\n0.05\n0.10\n\n\n64\n0.05\n0.05\n\n\n\n\n\nStep 3: Select the stock quantity\nAt 54 litres, \\(P(D\\geq54)=0.80\\), exactly the critical probability. The expected gain from an additional litre at this boundary is\n\\[\n0.80(30)-0.20(120)=24-24=0.\n\\]\nAt 56 litres, the probability falls to \\(0.60\\) and\n\\[\n0.60(30)-0.40(120)=18-48=-30\\ \\text{LKR per litre}.\n\\]\nDecision: 54 litres is an optimal stocking quantity, following the reference’s recommendation. At the exact threshold, additional litres up to 54 do not change EMV, so 52 litres is also EMV-optimal under these discrete demand and ordering assumptions. Ordering 56 litres reduces expected profit. This boundary tie is worth recognizing when applying the marginal rule.\n\n\n\n\n\n\nImportant\n\n\n\nThe critical probability is a sale probability for an additional unit, not the probability of a single exact demand level. Use \\(P(D\\geq S)\\), not \\(P(D=S)\\)."
-  },
-  {
-    "objectID": "week05/index.html#comparison-of-the-criteria",
-    "href": "week05/index.html#comparison-of-the-criteria",
-    "title": "Week 05: Decision under Risk I",
-    "section": "11. Comparison of the criteria",
-    "text": "11. Comparison of the criteria\n\n\n\n\n\n\n\n\n\nCriterion\nCalculation\nDecision rule\nInterpretation\n\n\n\n\nEMV\n\\(\\sum_jp_jx_{ij}\\)\nMaximize expected payoff, or minimize expected cost\nAverage outcome using state probabilities\n\n\nEOL\n\\(\\sum_jp_j(\\max_kx_{kj}-x_{ij})\\)\nMinimize\nExpected shortfall relative to the best action in each state\n\n\nEVPI\n\\(EPPI-\\max_iEMV(a_i)\\)\nInformation valuation, not a stocking rule\nMaximum expected gain from perfect advance information\n\n\nMarginal analysis\n\\(q(IP)-(1-q)(IL)\\)\nAdd units while positive\nEfficient alternative to a large EMV table"
-  },
-  {
-    "objectID": "week05/index.html#practice-questions",
-    "href": "week05/index.html#practice-questions",
-    "title": "Week 05: Decision under Risk I",
-    "section": "5. Practice questions",
-    "text": "5. Practice questions\nA. Calculate all five conditional profits and the EMV when the club prints 250 booklets. Explain why this is not the optimal action.\nB. Without copying the expected-loss table, calculate EOL when the club prints 150 booklets. Verify the result using \\(EOL=EPPI-EMV\\).\nC. Suppose the probability of demand 300 rises by 0.10, while the probability of demand 100 falls by 0.10. Recalculate the EMVs and identify whether the optimal printing quantity changes.\n\n\n\n\n\n\nTipPractice answers\n\n\n\n\n\n\nA: The conditional profits (for demands 100, 150, 200, 250, 300) are LKR 0, 25,000, 50,000, 75,000 and 75,000. \\(EMV(250)=\\text{LKR }48,750\\), less than LKR 50,000 for printing 200.\nB: \\(EMV(150)=\\text{LKR }42,500\\), so \\(EOL(150)=60,750-42,500=\\text{LKR }18,250\\).\nC: New probabilities are (0, 0.20, 0.35, 0.25, 0.20). The revised EMVs (for printing 100, 150, 200, 250, 300) are LKR 30,000, 45,000, 55,000, 56,250 and 51,250. The preferred quantity changes to 250 booklets."
-  },
-  {
-    "objectID": "week05/index.html#r-verification-optional",
-    "href": "week05/index.html#r-verification-optional",
-    "title": "Week 05: Decision under Risk I",
-    "section": "6. R verification (optional)",
-    "text": "6. R verification (optional)\nThe following code checks Example 1 and can be adapted for other probability-weighted payoff tables.\n\ndemand &lt;- c(100, 150, 200, 250, 300)\nprob &lt;- c(0.10, 0.20, 0.35, 0.25, 0.10)\nstock &lt;- demand\n\npayoff &lt;- outer(stock, demand,\n                Vectorize(function(s, d) 500 * min(s, d) - 200 * s))\nemv &lt;- as.vector(payoff %*% prob)\nregret &lt;- sweep(payoff, 2, apply(payoff, 2, max), FUN = function(x, m) m - x)\neol &lt;- as.vector(regret %*% prob)\n\ndata.frame(stock, EMV = emv, EOL = eol)\nstock[which.max(emv)]"
-  },
-  {
-    "objectID": "week05/index.html#reference",
-    "href": "week05/index.html#reference",
-    "title": "Week 05: Decision under Risk I",
-    "section": "Reference",
-    "text": "Reference\nGupta, P. K., Hira, D. S., & Kamboj, A. (2012). Introduction to Operations Research. S. Chand. Chapter 9, Section 9.5, Examples 9.5-1 and 9.5-2, adapted to a sports setting."
-  },
-  {
-    "objectID": "week05/index.html#worked-example-9.5-1-adapted-how-many-souvenir-booklets-should-a-cricket-club-print",
-    "href": "week05/index.html#worked-example-9.5-1-adapted-how-many-souvenir-booklets-should-a-cricket-club-print",
-    "title": "Week 05: Decision under Risk I",
-    "section": "2. Worked example 9.5-1 adapted: How many souvenir booklets should a cricket club print?",
-    "text": "2. Worked example 9.5-1 adapted: How many souvenir booklets should a cricket club print?\nA cricket club is organizing a special exhibition match featuring several well-known players. The club plans to sell souvenir booklets containing player profiles, photographs, team information and highlights of the club’s history.\nEach booklet costs LKR 200 to print and sells for LKR 500. Any unsold booklets have no resale value after the event. Based on attendance and souvenir sales at comparable events, the club estimates the following hypothetical demand distribution.\n\n\n\nDemand (booklets)\n100\n150\n200\n250\n300\n\n\n\n\nProbability\n0.10\n0.20\n0.35\n0.25\n0.10\n\n\n\nThe club must decide whether to print 100, 150, 200, 250 or 300 booklets before knowing the demand.\nQuestion: Which printing quantity maximizes expected profit?\n\n\n\n\n\n\nNote\n\n\n\nThe probabilities are illustrative, not actual historical sales estimates. They sum to one, with moderate demand (200 booklets) more likely than either extreme. For a real decision, the club should estimate probabilities from relevant past events.\n\n\n\nStep 1: Define conditional profit\nLet \\(Q\\) be the number printed and \\(D\\) the demand. The number sold is \\(\\min(Q,D)\\), so\n\\[\nCP(Q,D)=500\\min(Q,D)-200Q.\n\\]\nEach booklet sold contributes LKR 300 after printing costs. Each unsold booklet represents a LKR 200 printing cost with no sales revenue.\nFor example, printing 150 when demand is 100 gives\n\\[\nCP(150,100)=500(100)-200(150)=\\text{LKR }20,000.\n\\]\nPrinting 200 when demand is 250 gives\n\\[\nCP(200,250)=500(200)-200(200)=\\text{LKR }60,000.\n\\]\n\n\nStep 2: Construct the conditional profit table (LKR)\nTable convention throughout this lesson: decision alternatives (printing quantities) are in rows and states of nature (demand levels) are in columns. The probabilities are shown directly below the demand headings.\n\n\n\n\n\n\n\n\n\n\n\nPrinting alternative\nDemand 100\nDemand 150\nDemand 200\nDemand 250\nDemand 300\n\n\n\n\nProbability\n0.10\n0.20\n0.35\n0.25\n0.10\n\n\nPrint 100\n30,000\n30,000\n30,000\n30,000\n30,000\n\n\nPrint 150\n20,000\n45,000\n45,000\n45,000\n45,000\n\n\nPrint 200\n10,000\n35,000\n60,000\n60,000\n60,000\n\n\nPrint 250\n0\n25,000\n50,000\n75,000\n75,000\n\n\nPrint 300\n-10,000\n15,000\n40,000\n65,000\n90,000\n\n\n\n\n\nStep 3: Calculate the probability-weighted payoffs (LKR)\nMultiply each conditional profit by the probability at the top of its column, then add across each alternative’s row to obtain EMV.\n\n\n\n\n\n\n\n\n\n\n\n\nPrinting alternative\nDemand 100 (0.10)\nDemand 150 (0.20)\nDemand 200 (0.35)\nDemand 250 (0.25)\nDemand 300 (0.10)\nEMV\n\n\n\n\nPrint 100\n3,000\n6,000\n10,500\n7,500\n3,000\n30,000\n\n\nPrint 150\n2,000\n9,000\n15,750\n11,250\n4,500\n42,500\n\n\nPrint 200\n1,000\n7,000\n21,000\n15,000\n6,000\n50,000\n\n\nPrint 250\n0\n5,000\n17,500\n18,750\n7,500\n48,750\n\n\nPrint 300\n-1,000\n3,000\n14,000\n16,250\n9,000\n41,250\n\n\n\nFor printing 200 booklets,\n\\[\n\\begin{aligned}\nEMV(200)&=0.10(10,000)+0.20(35,000)+0.35(60,000)\\\\\n&\\quad+0.25(60,000)+0.10(60,000)\\\\\n&=\\boxed{\\text{LKR }50,000}.\n\\end{aligned}\n\\]\nDecision: Print 200 booklets, which gives the highest EMV of LKR 50,000. This is a probability-weighted average, not a guaranteed profit for this match."
-  },
-  {
-    "objectID": "week05/index.html#worked-example-9.5-2-adapted-solve-the-booklet-problem-using-eol",
-    "href": "week05/index.html#worked-example-9.5-2-adapted-solve-the-booklet-problem-using-eol",
-    "title": "Week 05: Decision under Risk I",
-    "section": "4. Worked example 9.5-2 adapted: Solve the booklet problem using EOL",
-    "text": "4. Worked example 9.5-2 adapted: Solve the booklet problem using EOL\n\nStep 1: Identify the maximum profit for each state of nature\nBegin with the conditional profit table from Worked Example 9.5-1. Keep the printing alternatives in rows and demand states in columns. For each demand column, find the largest profit among all five printing alternatives. These column maxima are the profits achievable if the club knew demand before printing.\n\n\n\n\n\n\n\n\n\n\n\nPrinting alternative\nDemand 100\nDemand 150\nDemand 200\nDemand 250\nDemand 300\n\n\n\n\nProbability\n0.10\n0.20\n0.35\n0.25\n0.10\n\n\nPrint 100\n30,000\n30,000\n30,000\n30,000\n30,000\n\n\nPrint 150\n20,000\n45,000\n45,000\n45,000\n45,000\n\n\nPrint 200\n10,000\n35,000\n60,000\n60,000\n60,000\n\n\nPrint 250\n0\n25,000\n50,000\n75,000\n75,000\n\n\nPrint 300\n-10,000\n15,000\n40,000\n65,000\n90,000\n\n\nColumn maximum\n30,000\n45,000\n60,000\n75,000\n90,000\n\n\n\nFor instance, when demand is 200, the best profit is LKR 60,000, achieved by printing 200 booklets. When demand is 300, the best profit is LKR 90,000, achieved by printing 300 booklets.\n\n\nStep 2: Subtract each payoff from its column maximum\nThe conditional opportunity loss is\n\\[\nCOL(Q,D)=\\max_{Q'}CP(Q',D)-CP(Q,D).\n\\]\nWork down each demand column, subtracting every conditional profit from that column’s maximum. Do not compare profits across different demand columns.\nFor demand of 200 booklets, the maximum conditional profit is LKR 60,000. The five opportunity losses, in the order of printing 100, 150, 200, 250 and 300, are:\n\\[\n\\begin{aligned}\nCOL(100,200)&=60,000-30,000=30,000,\\\\\nCOL(150,200)&=60,000-45,000=15,000,\\\\\nCOL(200,200)&=60,000-60,000=0,\\\\\nCOL(250,200)&=60,000-50,000=10,000,\\\\\nCOL(300,200)&=60,000-40,000=20,000.\n\\end{aligned}\n\\]\nSimilarly, when demand is 100 but the club prints 200, the opportunity loss is LKR \\(30,000-10,000=20,000\\). When demand is 300 but the club prints 200, it is LKR \\(90,000-60,000=30,000\\).\n\n\nStep 3: Construct the conditional opportunity-loss table (LKR)\nRepeat the column-wise subtraction for every state of nature.\n\n\n\n\n\n\n\n\n\n\n\nPrinting alternative\nDemand 100\nDemand 150\nDemand 200\nDemand 250\nDemand 300\n\n\n\n\nProbability\n0.10\n0.20\n0.35\n0.25\n0.10\n\n\nPrint 100\n0\n15,000\n30,000\n45,000\n60,000\n\n\nPrint 150\n10,000\n0\n15,000\n30,000\n45,000\n\n\nPrint 200\n20,000\n10,000\n0\n15,000\n30,000\n\n\nPrint 250\n30,000\n20,000\n10,000\n0\n15,000\n\n\nPrint 300\n40,000\n30,000\n20,000\n10,000\n0\n\n\n\nEvery opportunity loss is nonnegative, and each demand column contains a zero for the best action in that state. A positive opportunity loss does not necessarily mean the club made a financial loss. It means the club earned less profit than it could have earned with advance knowledge of demand.\n\n\nStep 4: Calculate expected opportunity loss (EOL)\nMultiply each conditional opportunity loss by its demand probability and sum across each printing alternative’s row:\n\\[\nEOL(Q)=\\sum_D\\Pr(D)\\,COL(Q,D).\n\\]\n\n\n\n\n\n\n\n\n\n\n\n\nPrinting alternative\nDemand 100 (0.10)\nDemand 150 (0.20)\nDemand 200 (0.35)\nDemand 250 (0.25)\nDemand 300 (0.10)\nEOL\n\n\n\n\nPrint 100\n0\n3,000\n10,500\n11,250\n6,000\n30,750\n\n\nPrint 150\n1,000\n0\n5,250\n7,500\n4,500\n18,250\n\n\nPrint 200\n2,000\n2,000\n0\n3,750\n3,000\n10,750\n\n\nPrint 250\n3,000\n4,000\n3,500\n0\n1,500\n12,000\n\n\nPrint 300\n4,000\n6,000\n7,000\n2,500\n0\n19,500\n\n\n\nFor printing 200 booklets,\n\\[\n\\begin{aligned}\nEOL(200)&=0.10(20,000)+0.20(10,000)+0.35(0)\\\\\n&\\quad+0.25(15,000)+0.10(30,000)\\\\\n&=2,000+2,000+0+3,750+3,000\\\\\n&=\\boxed{\\text{LKR }10,750}.\n\\end{aligned}\n\\]\nDecision: Print 200 booklets because this alternative has the minimum EOL of LKR 10,750. This agrees with the EMV decision in Worked Example 9.5-1.\n\n\nWhy maximizing EMV and minimizing EOL agree\nLet \\(M_j=\\max_i x_{ij}\\). Then\n\\[\nEOL(a_i)=\\sum_j p_j(M_j-x_{ij})\n=\\underbrace{\\sum_j p_jM_j}_{\\text{same for every action}}-EMV(a_i).\n\\]\nFor this example, the expected payoff under perfect knowledge of demand is\n\\[\nEPPI=0.10(30,000)+0.20(45,000)+0.35(60,000)\n+0.25(75,000)+0.10(90,000)\n=\\text{LKR }60,750.\n\\]\nHence \\(EOL(200)=60,750-50,000=10,750\\) LKR. This equality follows from the definition of regret for a common payoff table and probability distribution.\n\n\n\n\n\n\nNote\n\n\n\nThe expected value of perfect information (EVPI) equals the minimum EOL, here LKR 10,750. Its interpretation and use in valuing information are developed in Week 06."
-  },
-  {
     "objectID": "week06/index.html",
     "href": "week06/index.html",
     "title": "Week 06: Decision under Risk II",
@@ -749,11 +770,11 @@
     "text": "Suggested lesson sequence\n\n\n\nActivity\nTime\n\n\n\n\nPerfect information and EVPI\n20 min\n\n\nWorked example 9.5-3: souvenir stock and EVPI\n25 min\n\n\nWorked example 9.5-4: salvage value\n25 min\n\n\nWorked example 9.5-5: marginal analysis\n20 min\n\n\nPractice and discussion\n10 min"
   },
   {
-    "objectID": "week06/index.html#recap-week-05-match-day-programme-decision",
-    "href": "week06/index.html#recap-week-05-match-day-programme-decision",
+    "objectID": "week06/index.html#recap-week-05-cricket-souvenir-booklet-decision",
+    "href": "week06/index.html#recap-week-05-cricket-souvenir-booklet-decision",
     "title": "Week 06: Decision under Risk II",
-    "section": "Recap: Week 05 match-day programme decision",
-    "text": "Recap: Week 05 match-day programme decision\nIn Week 05, the possible demands were 10, 11, 12, 13 and 14, with probabilities 0.10, 0.15, 0.20, 0.25 and 0.30. Printing 12 programmes had the highest EMV of LKR 222.50. The best conditional profits by demand were LKR 200, 220, 240, 260 and 280. These figures are used to introduce EVPI below."
+    "section": "Recap: Week 05 cricket souvenir booklet decision",
+    "text": "Recap: Week 05 cricket souvenir booklet decision\nIn Week 05, a cricket club considered printing 100, 150, 200, 250 or 300 souvenir booklets for an exhibition match. Each booklet costs LKR 200 to print, sells for LKR 500, and has no resale value if unsold. The hypothetical demand distribution was:\nThe states of nature are the possible demand levels, shown as columns. The alternatives are the quantities the club can print, shown as rows. We use this orientation for all decision tables in Week 06.\n\n\n\n\n\n\n\n\n\n\n\nPrinting alternative\nDemand 100\nDemand 150\nDemand 200\nDemand 250\nDemand 300\n\n\n\n\nProbability\n0.10\n0.20\n0.35\n0.25\n0.10\n\n\nPrint 100\n30,000\n30,000\n30,000\n30,000\n30,000\n\n\nPrint 150\n20,000\n45,000\n45,000\n45,000\n45,000\n\n\nPrint 200\n10,000\n35,000\n60,000\n60,000\n60,000\n\n\nPrint 250\n0\n25,000\n50,000\n75,000\n75,000\n\n\nPrint 300\n-10,000\n15,000\n40,000\n65,000\n90,000\n\n\nBest profit in each state\n30,000\n45,000\n60,000\n75,000\n90,000\n\n\n\nThe conditional profit at each intersection is \\(CP(Q,D)=500\\min(Q,D)-200Q\\). For example, the entry in the Print 250 row and Demand 150 column is \\(500(150)-200(250)=\\text{LKR }25{,}000\\).\nThe Week 05 expected results, one for each alternative (row), are:\n\n\n\nPrinting alternative\nEMV (LKR)\nEOL (LKR)\n\n\n\n\nPrint 100\n30,000\n30,750\n\n\nPrint 150\n42,500\n18,250\n\n\nPrint 200\n50,000\n10,750\n\n\nPrint 250\n48,750\n12,000\n\n\nPrint 300\n41,250\n19,500\n\n\n\nThus printing 200 booklets maximizes EMV and minimizes EOL. We now use the same example to value advance information about demand."
   },
   {
     "objectID": "week06/index.html#expected-value-of-perfect-information-evpi",
@@ -817,12 +838,5 @@
     "title": "Week 06: Decision under Risk II",
     "section": "Reference",
     "text": "Reference\nGupta, P. K., Hira, D. S., & Kamboj, A. (2012). Introduction to Operations Research. S. Chand. Chapter 9, Section 9.5, Examples 9.5-3 to 9.5-5, adapted to sports settings."
-  },
-  {
-    "objectID": "week06/index.html#recap-week-05-cricket-souvenir-booklet-decision",
-    "href": "week06/index.html#recap-week-05-cricket-souvenir-booklet-decision",
-    "title": "Week 06: Decision under Risk II",
-    "section": "Recap: Week 05 cricket souvenir booklet decision",
-    "text": "Recap: Week 05 cricket souvenir booklet decision\nIn Week 05, a cricket club considered printing 100, 150, 200, 250 or 300 souvenir booklets for an exhibition match. Each booklet costs LKR 200 to print, sells for LKR 500, and has no resale value if unsold. The hypothetical demand distribution was:\nThe states of nature are the possible demand levels, shown as columns. The alternatives are the quantities the club can print, shown as rows. We use this orientation for all decision tables in Week 06.\n\n\n\n\n\n\n\n\n\n\n\nPrinting alternative\nDemand 100\nDemand 150\nDemand 200\nDemand 250\nDemand 300\n\n\n\n\nProbability\n0.10\n0.20\n0.35\n0.25\n0.10\n\n\nPrint 100\n30,000\n30,000\n30,000\n30,000\n30,000\n\n\nPrint 150\n20,000\n45,000\n45,000\n45,000\n45,000\n\n\nPrint 200\n10,000\n35,000\n60,000\n60,000\n60,000\n\n\nPrint 250\n0\n25,000\n50,000\n75,000\n75,000\n\n\nPrint 300\n-10,000\n15,000\n40,000\n65,000\n90,000\n\n\nBest profit in each state\n30,000\n45,000\n60,000\n75,000\n90,000\n\n\n\nThe conditional profit at each intersection is \\(CP(Q,D)=500\\min(Q,D)-200Q\\). For example, the entry in the Print 250 row and Demand 150 column is \\(500(150)-200(250)=\\text{LKR }25{,}000\\).\nThe Week 05 expected results, one for each alternative (row), are:\n\n\n\nPrinting alternative\nEMV (LKR)\nEOL (LKR)\n\n\n\n\nPrint 100\n30,000\n30,750\n\n\nPrint 150\n42,500\n18,250\n\n\nPrint 200\n50,000\n10,750\n\n\nPrint 250\n48,750\n12,000\n\n\nPrint 300\n41,250\n19,500\n\n\n\nThus printing 200 booklets maximizes EMV and minimizes EOL. We now use the same example to value advance information about demand."
   }
 ]

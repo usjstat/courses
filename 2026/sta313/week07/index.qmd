@@ -1,0 +1,295 @@
+---
+title: "Week 07: Extensions of Expected-Value Decisions"
+subtitle: "Revision, maximum likelihood and continuous demand | STA 313 1.0"
+author: "Dr. Rajitha M. Silva"
+toc: true
+toc-depth: 3
+number-sections: false
+---
+
+<div class="back-home-wrap"><a href="../index.html" class="back-home">← Back to course homepage</a></div>
+
+# Part I. Memory sheet: Weeks 01–06
+
+## Decision framework
+
+```{mermaid}
+flowchart TD
+ A[Decision problem] --> B[Alternatives: rows]
+ A --> C[States of nature: columns]
+ B --> D[Conditional payoff or cost matrix]
+ C --> D
+ D --> E{Information available?}
+ E -->|State known| F[Certainty: best action in that state]
+ E -->|Probabilities unknown| G[Uncertainty: classical criteria]
+ E -->|Probabilities known| H[Risk: expected values]
+```
+
+An alternative is an action we control. A state of nature is a condition we do not control. A conditional payoff is the consequence of a particular action-state combination.
+
+## Decisions under uncertainty
+
+| Alternative | Pace | Spin | Mixed | Row maximum | Row minimum |
+|:---|---:|---:|---:|---:|---:|
+| Batter A | 32 | 14 | 10 | 32 | 10 |
+| Batter B | 24 | 20 | 16 | 24 | 16 |
+| Batter C | 26 | 23 | 19 | 26 | 19 |
+| Column maximum | 32 | 23 | 19 | | |
+
+Let $a_{ij}$ be the reward from action $i$ in state $j$. For rewards, regret is $r_{ij}=\max_k a_{kj}-a_{ij}$.
+
+| Alternative | Pace | Spin | Mixed | Maximum regret |
+|:---|---:|---:|---:|---:|
+| A | 0 | 9 | 9 | 9 |
+| B | 8 | 3 | 3 | 8 |
+| C | 6 | 0 | 0 | 6 |
+
+Subtract each payoff from the maximum **in its column**. For example, regret for A under spin is $23-14=9$.
+
+| Criterion | Row calculation | Choice for rewards | Result |
+|:---|:---|:---|:---|
+| Maximax | $\max_j a_{ij}$ | Largest | A |
+| Maximin | $\min_j a_{ij}$ | Largest | C |
+| Minimax regret | $\max_j r_{ij}$ | Smallest | C |
+| Hurwicz | $\alpha\max_j a_{ij}+(1-\alpha)\min_j a_{ij}$ | Largest | A and C at $\alpha=0.6$ |
+| Laplace | $\sum_j a_{ij}/n$ | Largest | C |
+
+Hurwicz scores at $\alpha=0.6$ are 23.2, 20.8 and 23.2. The coefficient is optimism, not a state probability. For costs, use Minimin (optimistic), Minimax (conservative), cost regret $a_{ij}-\min_k a_{kj}$, and minimize Hurwicz's weighted best (minimum) and worst (maximum) costs or Laplace average cost.
+
+## Decisions under risk: cricket souvenir booklets
+
+Printing costs LKR 200 per booklet, selling price is LKR 500, and unsold booklets have no resale value. The illustrative demand distribution is:
+
+| Demand | 100 | 150 | 200 | 250 | 300 |
+|:---|---:|---:|---:|---:|---:|
+| Probability | .10 | .20 | .35 | .25 | .10 |
+
+```{mermaid}
+flowchart LR
+ A[Print Q] --> B[Sell min Q,D]
+ A --> C[Unsold max Q-D,0]
+ B --> E[Revenue minus printing cost]
+ C --> E
+ E --> F[Conditional profit]
+```
+
+$\pi(Q,D)=500\min(Q,D)-200Q$. For $Q=250,D=200$, revenue is 100,000 and cost is 50,000, giving profit 50,000.
+
+Conditional profit (LKR thousands):
+
+| Print quantity | 100 | 150 | 200 | 250 | 300 | EMV |
+|:---|---:|---:|---:|---:|---:|---:|
+| Probability | .10 | .20 | .35 | .25 | .10 | |
+| 100 | 30 | 30 | 30 | 30 | 30 | 30 |
+| 150 | 20 | 45 | 45 | 45 | 45 | 42.5 |
+| **200** | 10 | 35 | 60 | 60 | 60 | **50** |
+| 250 | 0 | 25 | 50 | 75 | 75 | 48.75 |
+| 300 | -10 | 15 | 40 | 65 | 90 | 41.25 |
+| Column maximum | 30 | 45 | 60 | 75 | 90 | |
+
+Multiply each cell by its column probability and sum across the row. For 200 booklets, $EMV=0.1(10)+0.2(35)+0.35(60)+0.25(60)+0.1(60)=50$ thousand LKR.
+
+Conditional opportunity loss (LKR thousands):
+
+| Print quantity | 100 | 150 | 200 | 250 | 300 | EOL |
+|:---|---:|---:|---:|---:|---:|---:|
+| Probability | .10 | .20 | .35 | .25 | .10 | |
+| 100 | 0 | 15 | 30 | 45 | 60 | 30.75 |
+| 150 | 10 | 0 | 15 | 30 | 45 | 18.25 |
+| **200** | 20 | 10 | 0 | 15 | 30 | **10.75** |
+| 250 | 30 | 20 | 10 | 0 | 15 | 12 |
+| 300 | 40 | 30 | 20 | 10 | 0 | 19.5 |
+
+For demand 200, the maximum profit is 60. Printing 250 earns 50, so regret is 10. Every column has a zero. EOL is the probability-weighted row sum. Both criteria select 200 booklets.
+
+```{mermaid}
+flowchart TD
+ A[Payoff matrix] --> B[Weighted row sums: EMV]
+ A --> C[Column maxima]
+ C --> D[Subtract each payoff: regret]
+ D --> E[Weighted row sums: EOL]
+ C --> F[Weighted column maxima: EPPI]
+ B --> G[Maximum EMV]
+ F --> H[EVPI = EPPI minus maximum EMV]
+ G --> H
+ E --> I[Minimum EOL equals EVPI]
+```
+
+$EPPI=0.1(30)+0.2(45)+0.35(60)+0.25(75)+0.1(90)=60.75$ thousand LKR.
+
+$$EVPI=EPPI-\max_i EMV_i=\min_i EOL_i=10,750\text{ LKR}.$$
+
+Perfect information means observing demand before choosing stock. EVPI is the additional expected profit, not the total profit with information.
+
+## Salvage and marginal analysis
+
+With selling price $p$, cost $c$ and salvage $s$, profit is
+
+$$\pi(Q,D)=p\min(Q,D)+s\max(Q-D,0)-cQ.$$
+
+The gain on an additional sold unit is $IP=p-c$. The loss on an additional unsold unit is $IL=c-s$. Order an additional unit when its probability of sale is at least $IL/(IP+IL)$. Equivalently, for continuous demand the optimal quantile is $IP/(IP+IL)$.
+
+::: {.callout-tip collapse="true"}
+## Quick revision answers
+
+1. States of nature belong in columns.
+2. Maximax is optimistic, Maximin conservative.
+3. Regret compares alternatives within the same state.
+4. Maximize EMV and minimize EOL for rewards.
+5. A positive profit can still have positive regret.
+6. EVPI equals minimum EOL.
+:::
+
+# Part II. Extensions of expected-value decisions
+
+## Learning outcomes
+
+Apply the maximum likelihood criterion, distinguish it from EMV, extend inventory decisions to continuous demand, derive the critical probability, and interpret the effect of salvage value. Reference: Sections 9.6–9.8, with selected applications. All sports data below are hypothetical teaching examples.
+
+## 1. Maximum likelihood criterion (Section 9.6)
+
+Select the state with the highest probability, then choose the action with the largest payoff in that column (smallest cost for a cost matrix). This is a decision heuristic, not maximum likelihood estimation of a statistical parameter.
+
+In the booklet example the modal demand is 200 (probability .35). The largest payoff in that column is LKR 60,000, so print 200. EMV agrees in this case, but need not agree in general.
+
+### Worked example: choosing a venue for a volleyball tournament
+
+Net proceeds (LKR thousands) are estimated for two venues under three attendance states. These are given conditional estimates, not calculated from ticket prices.
+
+| Venue | Low | Moderate | High | EMV |
+|:---|---:|---:|---:|---:|
+| Probability | .30 | .40 | .30 | |
+| Small hall | 40 | 60 | 65 | 55.5 |
+| Large hall | -30 | 70 | 90 | 46 |
+
+Maximum likelihood chooses the moderate column and the large hall (70 > 60). EMV chooses the small hall: $0.3(40)+0.4(60)+0.3(65)=55.5$, versus $0.3(-30)+0.4(70)+0.3(90)=46$. The modal-state rule ignores the other states, including the loss under low attendance. Ties in modal states require an explicit tie rule.
+
+## 2. Continuous demand (Section 9.7)
+
+In Week 05, demand took five discrete values. For water supplied at a sports event, demand can instead be measured continuously in litres. A density $f(d)$ describes demand, with cumulative distribution $F(q)=\Pr(D\le q)$. Individual points have probability zero.
+
+For a fixed quantity $q$, replace the weighted sum by an integral:
+
+$$E[\pi(q,D)]=\int \pi(q,d)f(d)\,\mathrm{d}d.$$
+
+For nonnegative demand and $s<c<p$, split at $q$:
+
+$$E[\pi(q,D)]=\int_0^q[(p-s)d+(s-c)q]f(d)\,\mathrm{d}d+\int_q^\infty(p-c)q f(d)\,\mathrm{d}d.$$
+
+The first integral represents excess stock and the second represents selling all stock. Differentiating gives
+
+$$\frac{\mathrm{d}}{\mathrm{d}q}E[\pi(q,D)]=(p-c)-(p-s)F(q).$$
+
+Set the derivative to zero. Because $F$ is nondecreasing, the derivative decreases with quantity.
+
+$$F(q^*)=\frac{p-c}{p-s}=\frac{IP}{IP+IL}.$$
+
+The equivalent right-tail probability is $\Pr(D>q^*)=IL/(IP+IL)$. Do not confuse these two complementary probabilities.
+
+## 3. Worked example: hydration supply (adapted from Example 9.7-1)
+
+A sports event purchases hydration drink at LKR 450 per litre, sells it at LKR 800 per litre, and can return unused sealed stock at LKR 150 per litre. For planning, demand is approximated by a normal distribution with mean 300 litres and standard deviation 90 litres. Find the optimal quantity. The normal approximation assigns about 0.043% probability to negative demand. We use the textbook's normal approximation, with the understanding that physical demand cannot be negative.
+
+### Solution
+
+An additional litre sold earns $IP=800-450=350$. An unsold litre loses $IL=450-150=300$.
+
+$$\Pr(D>q^*)=\frac{300}{350+300}=0.461538.$$
+
+$$F(q^*)=1-0.461538=0.538462.$$
+
+From the standard normal distribution, $z=\Phi^{-1}(0.538462)\approx0.0966$.
+
+$$q^*=300+90(0.0966)\approx308.69\text{ litres}.$$
+
+Recommend approximately 309 litres if quantities are restricted to whole litres. For a discrete stock restriction, compare expected profits at adjacent feasible quantities rather than assuming rounding always works.
+
+```{=html}
+<svg viewBox="0 0 640 260" width="100%" role="img" aria-label="Normal demand curve, left area 0.5385 and right area 0.4615">
+<path d="M30 205 C100 205 125 190 170 145 S255 35 320 35 S425 105 470 155 S550 205 610 205" fill="none" stroke="#64748b" stroke-width="3"/>
+<path d="M334 37 C390 45 425 105 470 155 S550 205 610 205 L334 205 Z" fill="#14b8a6" opacity=".3"/>
+<line x1="30" y1="205" x2="610" y2="205" stroke="#64748b"/><line x1="334" y1="37" x2="334" y2="205" stroke="#0d9488" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="220" y="150" fill="currentColor" text-anchor="middle">0.5385</text><text x="425" y="150" fill="currentColor" text-anchor="middle">0.4615</text><text x="334" y="230" fill="currentColor" text-anchor="middle">q* = 308.69 L</text><text x="320" y="252" fill="currentColor" text-anchor="middle">Demand (schematic normal curve)</text></svg>
+```
+
+### R verification (optional)
+
+```r
+p <- 800; c <- 450; s <- 150
+critical <- (p-c)/(p-s)
+qnorm(critical, mean=300, sd=90)
+```
+
+### Classroom activity: effect of salvage value
+
+If salvage increases to LKR 300, the critical probability increases to $350/500=0.70$. The optimal quantity increases to approximately 347.2 litres. A higher salvage value reduces the cost of excess stock.
+
+## 4. Integrated application (adapted from Example 9.8-1)
+
+A sports club buys event wristbands for LKR 250 each and sells them for LKR 400. Unsold wristbands have no value. Demand and possible stock quantities are 150, 160, 170, 180, 190 and 200. The demand probabilities are .04, .19, .33, .26, .11 and .07. Find EMV, EPPI and EVPI.
+
+The conditional profit is $400\min(Q,D)-250Q$. For example, stock 180 and demand 170 gives $400(170)-250(180)=23,000$. If demand is 190, all 180 sell and profit is $150(180)=27,000$.
+
+### Conditional profit table (LKR)
+
+| Stock | 150 | 160 | 170 | 180 | 190 | 200 | EMV |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| Probability | 0.04 | 0.19 | 0.33 | 0.26 | 0.11 | 0.07 | |
+| 150 | 22,500 | 22,500 | 22,500 | 22,500 | 22,500 | 22,500 | 22,500 |
+| 160 | 20,000 | 24,000 | 24,000 | 24,000 | 24,000 | 24,000 | 23,840 |
+| 170 | 17,500 | 21,500 | 25,500 | 25,500 | 25,500 | 25,500 | 24,420 |
+| 180 | 15,000 | 19,000 | 23,000 | 27,000 | 27,000 | 27,000 | 23,680 |
+| 190 | 12,500 | 16,500 | 20,500 | 24,500 | 28,500 | 28,500 | 21,900 |
+| 200 | 10,000 | 14,000 | 18,000 | 22,000 | 26,000 | 30,000 | 19,680 |
+
+### Probability-weighted profit table (LKR)
+
+Multiply each payoff by the probability above its column. For stock 180 and demand 170, the weighted contribution is $0.33(23,000)=7,590$. Sum each row.
+
+| Stock | 150 | 160 | 170 | 180 | 190 | 200 | EMV |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| Probability | 0.04 | 0.19 | 0.33 | 0.26 | 0.11 | 0.07 | |
+| 150 | 900 | 4,275 | 7,425 | 5,850 | 2,475 | 1,575 | 22,500 |
+| 160 | 800 | 4,560 | 7,920 | 6,240 | 2,640 | 1,680 | 23,840 |
+| 170 | 700 | 4,085 | 8,415 | 6,630 | 2,805 | 1,785 | 24,420 |
+| 180 | 600 | 3,610 | 7,590 | 7,020 | 2,970 | 1,890 | 23,680 |
+| 190 | 500 | 3,135 | 6,765 | 6,370 | 3,135 | 1,995 | 21,900 |
+| 200 | 400 | 2,660 | 5,940 | 5,720 | 2,860 | 2,100 | 19,680 |
+
+Maximum EMV is LKR 24,420, achieved at 170 wristbands.
+
+### Perfect information
+
+| Demand | 150 | 160 | 170 | 180 | 190 | 200 | Total |
+|:---|---:|---:|---:|---:|---:|---:|---:|
+| Probability | 0.04 | 0.19 | 0.33 | 0.26 | 0.11 | 0.07 | |
+| Column maximum | 22,500 | 24,000 | 25,500 | 27,000 | 28,500 | 30,000 | |
+| Weighted maximum | 900 | 4,560 | 8,415 | 7,020 | 3,135 | 2,100 | 26,130 |
+
+EVPI = 26,130 − 24,420 = **LKR 1,710**. This is an upper bound on the value of a market survey, not its actual value unless the survey reveals demand perfectly.
+
+## 5. Practice and exit check
+
+1. In the volleyball venue example, explain why maximum likelihood and EMV disagree.
+2. A tennis tournament buys drinks at LKR 120 per litre, sells them at LKR 200 and receives LKR 40 for unsold stock. Demand is approximately normal with mean 100 litres and standard deviation 15 litres. Find the optimal quantity.
+3. Repeat Question 2 with no salvage. Explain the change.
+4. Explain why the probability of selling an additional unit is a right-tail probability, not a cumulative probability.
+
+::: {.callout-tip collapse="true"}
+## Answers
+
+1. The modal-state rule ignores low and high attendance. EMV weights all three states.
+2. Critical cumulative probability is $80/160=0.5$. The optimal quantity is 100 litres.
+3. Critical cumulative probability is $80/200=0.4$. The optimal quantity is approximately $100-0.2533(15)=96.2$ litres. Lower salvage increases the loss from excess stock.
+4. An additional unit is sold only when demand exceeds the current stock quantity.
+:::
+
+## Independent learning
+
+Read Sections 9.6 and 9.7 and selected examples in Section 9.8. Construct a continuous-demand inventory example and compare the optimal stock under two salvage values. Explain all assumptions and verify the quantiles in R.
+
+**Next week:** Prior information and Bayesian updating.
+
+## Reference
+
+Gupta, P. K., Hira, D. S., & Kamboj, A. (2012). *Introduction to Operations Research*. S Chand. Chapter 9, Sections 9.6–9.8, pp. 652–663. The sports scenarios are original teaching adaptations, not quotations from the book.
