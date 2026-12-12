@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Dr.&nbsp;Rajitha M. Silva · University of Sri Jayewardenepura">
+
+<title>Bayesian Generalized Linear Regression through Soccer</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="index_files/libs/clipboard/clipboard.min.js"></script>
+<script src="index_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="index_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="index_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="index_files/libs/quarto-html/popper.min.js"></script>
+<script src="index_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="index_files/libs/quarto-html/anchor.min.js"></script>
+<link href="index_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="index_files/libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="index_files/libs/bootstrap/bootstrap-4f411e114d711e524ac8968afe1debc7.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="index_files/libs/quarto-contrib/live-runtime/live-runtime.js" type="module"></script>
+<link href="index_files/libs/quarto-contrib/live-runtime/live-runtime.css" rel="stylesheet">
+<script type="module" src="index_files/libs/quarto-ojs/quarto-ojs-runtime.js"></script>
+<link href="index_files/libs/quarto-ojs/quarto-ojs.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="lesson.css">
+</head>
+
+<body class="quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul class="collapse">
+  <li><a href="#myers-gives-the-coach-a-rule" id="toc-myers-gives-the-coach-a-rule" class="nav-link active" data-scroll-target="#myers-gives-the-coach-a-rule">1. Myers gives the coach a rule</a></li>
+  <li><a href="#we-check-what-counted-as-following-the-rule" id="toc-we-check-what-counted-as-following-the-rule" class="nav-link" data-scroll-target="#we-check-what-counted-as-following-the-rule">2. We check what counted as following the rule</a></li>
+  <li><a href="#we-change-the-question-and-build-one-row" id="toc-we-change-the-question-and-build-one-row" class="nav-link" data-scroll-target="#we-change-the-question-and-build-one-row">3. We change the question and build one row</a></li>
+  <li><a href="#bayesian-generalized-linear-regression" id="toc-bayesian-generalized-linear-regression" class="nav-link" data-scroll-target="#bayesian-generalized-linear-regression">4. Bayesian generalized linear regression</a></li>
+  <li><a href="#we-build-the-papers-logistic-model" id="toc-we-build-the-papers-logistic-model" class="nav-link" data-scroll-target="#we-build-the-papers-logistic-model">5. We build the paper’s logistic model</a></li>
+  <li><a href="#fit-a-bayesian-logistic-regression-step-by-step" id="toc-fit-a-bayesian-logistic-regression-step-by-step" class="nav-link" data-scroll-target="#fit-a-bayesian-logistic-regression-step-by-step">6. Fit a Bayesian logistic regression step by step</a></li>
+  <li><a href="#how-the-paper-elicits-subjective-priors" id="toc-how-the-paper-elicits-subjective-priors" class="nav-link" data-scroll-target="#how-the-paper-elicits-subjective-priors">7. How the paper elicits subjective priors</a></li>
+  <li><a href="#we-read-what-the-paper-found" id="toc-we-read-what-the-paper-found" class="nav-link" data-scroll-target="#we-read-what-the-paper-found">8. We read what the paper found</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Bayesian Generalized Linear Regression through Soccer</h1>
+<p class="subtitle lead">DSA 604 Bayesian Computation · Session 06 · Generalized and Hierarchical Models</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Dr.&nbsp;Rajitha M. Silva · University of Sri Jayewardenepura </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/match-substitution.jpg" class="hero-photo img-fluid figure-img" alt="Soccer players and officials during a substitution"></p>
+<figcaption>A coach and players at the touchline during a substitution.</figcaption>
+</figure>
+</div>
+<p>Your team is losing 1–0. You are the coach. It is the 55th minute, and you have yet to make a substitution. <strong>Would you send on a fresh player now, or wait to see how the game develops?</strong></p>
+<p>Myers offered three deadlines. In our paper, Tim Swartz and I first examined what happened when teams followed his rule. We then asked a different question about goals and built a model to answer it. We will follow the same path here, one match and one idea at a time. We will use it to learn the full Bayesian GLM workflow, from choosing a likelihood to interpreting and checking predictions.</p>
+<p><a href="downloads/Silva_Swartz_Substitution_Times.pdf">Read the paper · <em>Analysis of Substitution Times in Soccer</em></a></p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>How to use this lesson
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Pause when you see <strong>Try it</strong>. Give your answer before opening <strong>Show answer</strong>. In an R editor, select <strong>Run Code</strong> and then change the value suggested above it. Each editor runs independently. The first run can take a moment while R loads in your browser.</p>
+</div>
+</div>
+<section id="myers-gives-the-coach-a-rule" class="level2">
+<h2 class="anchored" data-anchor-id="myers-gives-the-coach-a-rule">1. Myers gives the coach a rule</h2>
+<p>Myers (2012) used data from four major European leagues, Major League Soccer and the 2010 World Cup. He used a <strong>regression tree</strong> to search for useful cutoffs. A tree splits observations into groups using questions such as “Was the substitution before this minute?” In this case, the aim was to find a pattern linked to teams improving their goal differential.</p>
+<p>Myers proposed that a losing team make its first substitution before minute <strong>58</strong>, its second before <strong>73</strong>, and its third before <strong>79</strong>. If tied or ahead, the team could substitute at its discretion. That is the broad rule. Our paper works through the details of when it applies.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/myers-rule.png" class="img-fluid figure-img" alt="Match timeline with proposed substitution deadlines at minutes 58, 73 and 79"></p>
+<figcaption>Myers’s three proposed cutoffs for a team that is behind.</figcaption>
+</figure>
+</div>
+<p><strong>Goal differential</strong> means goals scored minus goals conceded. If your team goes from 0–2 to 1–2, its differential improves from <span class="math inline">\(-2\)</span> to <span class="math inline">\(-1\)</span>. It still loses. Myers used improvement in goal differential as the outcome, and reported improvement in <strong>42.27%</strong> of cases that followed the rule and <strong>20.52%</strong> of cases that did not.</p>
+<section id="try-it-did-the-rule-reward-a-win" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-did-the-rule-reward-a-win">Try it · Did the rule reward a win?</h3>
+<p>Team B is 0–2 down at the point used to start measuring improvement. It finishes 1–2. Did B improve its goal differential? Did B win?</p>
+<details>
+<summary>
+Show answer
+</summary>
+<p>The differential improved by one goal, from <span class="math inline">\(-2\)</span> to <span class="math inline">\(-1\)</span>. B lost the match. Improvement in goal differential and winning are different outcomes.</p>
+</details>
+</section>
+</section>
+<section id="we-check-what-counted-as-following-the-rule" class="level2">
+<h2 class="anchored" data-anchor-id="we-check-what-counted-as-following-the-rule">2. We check what counted as following the rule</h2>
+<p>A rule that sounds simple can get complicated when you apply it to a real match. Imagine a team falls behind in minute 50 and equalizes in minute 56. If it substitutes in minute 54, it is behind at the substitution. If it substitutes in minute 57, it has already equalized. In the paper’s worked example, the rule applies in the first situation and does not apply in the second. We needed to say exactly <strong>when the rule applied</strong>, <strong>when a team followed it</strong>, and <strong>from which match state we measured improvement</strong>.</p>
+<p>After spelling out the rule, we reanalysed the same competitions with some exclusions due to data availability. The pattern was similar: <strong>40.07%</strong> improvement when the rule was followed and <strong>17.90%</strong> otherwise. Adding three more English Premier League seasons gave <strong>39.01%</strong> and <strong>20.48%</strong>, respectively.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/myers-comparison.png" class="img-fluid figure-img" alt="Paired bars compare goal differential improvement for cases that followed and did not follow the rule in the two analyses"></p>
+<figcaption>Myers’s reported percentages and our reanalysis of the same competitions show a similar descriptive gap.</figcaption>
+</figure>
+</div>
+<p>That leaves a question. <strong>Were the teams in the two groups comparable?</strong> Strong teams may have more options on the bench. If they also score more readily, some of the observed difference could be due to team strength. In our data, stronger teams followed the rule on about <strong>37%</strong> of their eligible occasions, compared with <strong>30%</strong> for weaker teams. This made strength worth investigating. See Sections 2 and 2.2 of the paper.</p>
+<section id="try-it-give-the-coach-a-second-explanation" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-give-the-coach-a-second-explanation">Try it · Give the coach a second explanation</h3>
+<p>Suppose the teams following the rule tend to be stronger and would score more often even if they followed the same tactics as everyone else. What would you want to know before attributing their better results to the rule?</p>
+<details>
+<summary>
+Show answer
+</summary>
+<p>You would want to compare teams that were similar in strength and faced similar match situations. Team strength can be associated with both substitution choices and the outcome. This is <strong>confounding</strong>. Coaches chose when to substitute, so the percentages alone cannot tell us what would happen if we instructed a coach to follow the rule.</p>
+</details>
+</section>
+</section>
+<section id="we-change-the-question-and-build-one-row" class="level2">
+<h2 class="anchored" data-anchor-id="we-change-the-question-and-build-one-row">3. We change the question and build one row</h2>
+<p>Imagine the same camera footage viewed a different way. Play the match until the next goal. Pause <strong>just before the ball goes in</strong>. If one team is already behind, record whether that team or the leading team scored. That is the observation in our alternative analysis.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/match-timeline.png" class="img-fluid figure-img" alt="Fictional match timeline showing the first goal, a substitution, and an equalizer"></p>
+<figcaption>A scores first at 53′. B substitutes at 60′ and equalizes at 67′.</figcaption>
+</figure>
+</div>
+<p>At minute 53, the score was tied just before A scored, so we skip that goal. At minute 60, B substitutes, but there is no goal to record. At minute 67, B scores while it is still the trailing team immediately before the goal. <strong>That is one row.</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">What happened just before the goal?</th>
+<th style="text-align: left;">What goes in the row?</th>
+<th style="text-align: left;">Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">When was the goal?</td>
+<td style="text-align: left;">Match minute, <span class="math inline">\(t\)</span></td>
+<td style="text-align: left;">67</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Who scored it?</td>
+<td style="text-align: left;"><span class="math inline">\(y=1\)</span> for the trailing side, <span class="math inline">\(y=0\)</span> for the leading side</td>
+<td style="text-align: left;">1, since B scored</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Which team had substituted more?</td>
+<td style="text-align: left;"><span class="math inline">\(s=1\)</span> if the trailing side had used more, <span class="math inline">\(0\)</span> if equal, <span class="math inline">\(-1\)</span> if fewer</td>
+<td style="text-align: left;">1, if B had used one and A none</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Which team was stronger?</td>
+<td style="text-align: left;"><span class="math inline">\(z\)</span>, relative strength of the trailing side, allowing for home advantage</td>
+<td style="text-align: left;"><span class="math inline">\(-0.4\)</span> in this example, so B was weaker</td>
+</tr>
+</tbody>
+</table>
+<p>A team’s season scoring margin is its average goals scored minus goals conceded per match. The paper compares the teams’ season margins and adjusts for home advantage. A positive <span class="math inline">\(z\)</span> favours the trailing team. A value of zero describes an even matchup after that adjustment.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Myers’s rule analysis</th>
+<th style="text-align: left;">Our alternative analysis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Unit</td>
+<td style="text-align: left;">A team’s occasion to follow the rule</td>
+<td style="text-align: left;">A goal when one team was already behind</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Outcome</td>
+<td style="text-align: left;">Did goal differential improve?</td>
+<td style="text-align: left;">Did the trailing team score that goal?</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Substitution information</td>
+<td style="text-align: left;">Did the team follow the three deadlines?</td>
+<td style="text-align: left;">Had the trailing team made fewer, equal or more substitutions than its opponent?</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Main question</td>
+<td style="text-align: left;">How did teams following the rule fare?</td>
+<td style="text-align: left;">For a goal in this match situation, which side was more likely to score it?</td>
+</tr>
+</tbody>
+</table>
+<p>A match can contribute several eligible goals. A period without a goal does not produce an observation. Keep this in mind when reading a probability from the model. It refers to <strong>who scores, given that a goal occurs while one side is behind</strong>. It says nothing by itself about how soon another goal occurs.</p>
+<section id="try-it-in-r-who-was-trailing" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-in-r-who-was-trailing">Try it in R · Who was trailing?</h3>
+<p>Run the code for the 67th-minute goal. Then set <code>scorer &lt;- "A"</code> while keeping A ahead before the goal. Finally change <code>goals_A</code> to 0 so the teams are tied before the goal. Predict what the row will say each time.</p>
+<div>
+<div id="webr-1" class="exercise-cell">
+
+</div>
+<script type="webr-1-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlfSwiY29kZSI6IiMgTWF0Y2ggc3RhdGUgaW1tZWRpYXRlbHkgYmVmb3JlIHRoZSBnb2FsXG5taW51dGUgPC0gNjdcbmdvYWxzX0EgPC0gMVxuZ29hbHNfQiA8LSAwXG5zdWJzX0EgPC0gMFxuc3Vic19CIDwtIDFcbnNjb3JlciA8LSBcIkJcIlxuel9CX3JlbGF0aXZlX3RvX0EgPC0gLTAuNCAgIyBJbmNsdWRlcyBob21lIGFkdmFudGFnZVxuXG5pZiAoZ29hbHNfQSA9PSBnb2Fsc19CKSB7XG4gIGNhdChcIlRpZWQgYmVmb3JlIHRoZSBnb2FsLiBUaGlzIGV2ZW50IGlzIGV4Y2x1ZGVkLlxcblwiKVxufSBlbHNlIHtcbiAgdHJhaWxpbmcgPC0gaWYgKGdvYWxzX0EgPCBnb2Fsc19CKSBcIkFcIiBlbHNlIFwiQlwiXG4gIHN1YnNfZGlmZmVyZW5jZSA8LSBpZiAodHJhaWxpbmcgPT0gXCJCXCIpIHN1YnNfQiAtIHN1YnNfQSBlbHNlIHN1YnNfQSAtIHN1YnNfQlxuICB6IDwtIGlmICh0cmFpbGluZyA9PSBcIkJcIikgel9CX3JlbGF0aXZlX3RvX0EgZWxzZSAtel9CX3JlbGF0aXZlX3RvX0FcbiAgcHJpbnQoZGF0YS5mcmFtZShtaW51dGUsIHRyYWlsaW5nLCBzY29yZXIsXG4gICAgICAgICAgICAgICAgICAgeSA9IGFzLmludGVnZXIoc2NvcmVyID09IHRyYWlsaW5nKSxcbiAgICAgICAgICAgICAgICAgICBzID0gc2lnbihzdWJzX2RpZmZlcmVuY2UpLCB6KSlcbn0ifQ==
+</script>
+</div>
+<details>
+<summary>
+Show answer
+</summary>
+<p>B is behind before the goal in both of the first two scenarios. If B scores, <span class="math inline">\(y=1\)</span>. If A scores, <span class="math inline">\(y=0\)</span>. The substitution comparison stays at <span class="math inline">\(s=1\)</span> in both scenarios because B had already used one more substitution. With a tie just before the goal, there is no trailing team, so the goal does not produce a row.</p>
+</details>
+</section>
+</section>
+<section id="bayesian-generalized-linear-regression" class="level2">
+<h2 class="anchored" data-anchor-id="bayesian-generalized-linear-regression">4. Bayesian generalized linear regression</h2>
+<p>Start with what you record from the match. <strong>The outcome determines which likelihood makes sense.</strong> The same match footage could give you any of these datasets.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">What is one observation?</th>
+<th style="text-align: left;">Likelihood</th>
+<th style="text-align: left;">Link</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Which team scored an eligible goal?</td>
+<td style="text-align: left;">Bernoulli for one 0 or 1</td>
+<td style="text-align: left;">Logit</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">How many of 20 comparable eligible goals were scored by the trailing team?</td>
+<td style="text-align: left;">Binomial for independent trials with a common probability</td>
+<td style="text-align: left;">Logit</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">How many goals occurred in an observed period?</td>
+<td style="text-align: left;">Poisson for a count, as a starting model</td>
+<td style="text-align: left;">Log</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">How far did a player run above or below their usual distance?</td>
+<td style="text-align: left;">Normal for a continuous difference, if the distribution fits</td>
+<td style="text-align: left;">Identity</td>
+</tr>
+</tbody>
+</table>
+<p>A generalized linear model has three parts.</p>
+<ol type="1">
+<li><strong>Likelihood.</strong> Say what outcomes are possible and how they vary given the predictors. In the paper a goal is credited to one of two sides, so we start with a Bernoulli likelihood.</li>
+<li><strong>Linear predictor.</strong> Start with a baseline and add the contributions for the match situation. Call the sum <span class="math inline">\(\eta\)</span>. The numbers we estimate are the coefficients on these contributions.</li>
+<li><strong>Link.</strong> Connect the conditional mean <span class="math inline">\(\mu\)</span> to the linear predictor through <span class="math inline">\(g(\mu)=\eta\)</span>. An identity link gives <span class="math inline">\(\mu=\eta\)</span>. A log link gives <span class="math inline">\(\mu=\exp(\eta)&gt;0\)</span>. A logit link gives <span class="math inline">\(p=1/(1+\exp(-\eta))\)</span>, which stays between zero and one.</li>
+</ol>
+<p>A <strong>Bayesian</strong> GLM adds priors for the unknown coefficients and any other parameters. We update those priors with the likelihood. The resulting <strong>posterior distribution</strong> describes which combinations of coefficients are plausible after seeing the data. We use its draws to estimate effects, predict new outcomes, and check the model.</p>
+<section id="try-it-in-r-two-football-questions-two-different-models" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-in-r-two-football-questions-two-different-models">Try it in R · Two football questions, two different models</h3>
+<p>Suppose there were 8 goals in 200 observed minutes earlier in several matches and 14 in 200 minutes later. To model <strong>how many goals occurred</strong>, use a Poisson likelihood. If <span class="math inline">\(r\)</span> is the rate per minute and <span class="math inline">\(E\)</span> is the number of observed minutes, the expected count is <span class="math inline">\(Er\)</span>. Its log is <span class="math inline">\(\log E+\log r\)</span>. We call <span class="math inline">\(\log E\)</span> an <strong>offset</strong>, because its coefficient is fixed at 1.</p>
+<p>Run the code, then change the later exposure from 200 to 400 without changing the count. Does a higher count still suggest a higher scoring rate?</p>
+<div>
+<div id="webr-2" class="exercise-cell">
+
+</div>
+<script type="webr-2-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlfSwiY29kZSI6ImdvYWxzIDwtIGMoOCwgMTQpXG5taW51dGVzIDwtIGMoMjAwLCAyMDApXG5zZXQuc2VlZCg2MDQpXG4jIEdhbW1hIHByaW9yIG9uIGVhY2ggcmF0ZTogc2hhcGUgMiwgcmF0ZSA0MC5cbiMgVGhlIFBvaXNzb24gbGlrZWxpaG9vZCBhZGRzIG9ic2VydmVkIGdvYWxzIHRvIHNoYXBlIGFuZCBtaW51dGVzIHRvIHJhdGUuXG5lYXJsaWVyIDwtIHJnYW1tYSg0MDAwLCAyICsgZ29hbHNbMV0sIHJhdGUgPSA0MCArIG1pbnV0ZXNbMV0pXG5sYXRlciA8LSByZ2FtbWEoNDAwMCwgMiArIGdvYWxzWzJdLCByYXRlID0gNDAgKyBtaW51dGVzWzJdKVxucHJpbnQocm91bmQocmJpbmQoZWFybGllcl9yYXRlID0gcXVhbnRpbGUoZWFybGllciwgYyguMDI1LCAuNSwgLjk3NSkpLFxuICAgICAgICAgICAgICAgICAgbGF0ZXJfcmF0ZSA9IHF1YW50aWxlKGxhdGVyLCBjKC4wMjUsIC41LCAuOTc1KSksXG4gICAgICAgICAgICAgICAgICByYXRlX3JhdGlvID0gcXVhbnRpbGUobGF0ZXIgLyBlYXJsaWVyLCBjKC4wMjUsIC41LCAuOTc1KSkpLCAzKSlcbnByaW50KGMoZXhwZWN0ZWRfZ29hbHNfaW5fMTBfbWludXRlcyA9IG1lYW4oMTAgKiBsYXRlciksXG4gICAgICAgIGNoYW5jZV9vZl9hbnlfZ29hbCA9IG1lYW4ocnBvaXMobGVuZ3RoKGxhdGVyKSwgMTAgKiBsYXRlcikgPiAwKSkpIn0=
+</script>
+</div>
+<details>
+<summary>
+Show answer
+</summary>
+<p>With 400 later minutes, the observed rates are 8/200 = 0.040 and 14/400 = 0.035 goals per minute. The later period has more goals and a lower observed rate. The Gamma posterior also shifts. This Poisson model answers how often goals occur. The paper’s logistic model answers who scores an eligible goal. If a Poisson model regularly understates the spread of counts at comparable exposures, a negative binomial likelihood is one option.</p>
+</details>
+</section>
+</section>
+<section id="we-build-the-papers-logistic-model" class="level2">
+<h2 class="anchored" data-anchor-id="we-build-the-papers-logistic-model">5. We build the paper’s logistic model</h2>
+<section id="start-with-a-single-probability" class="level3">
+<h3 class="anchored" data-anchor-id="start-with-a-single-probability">Start with a single probability</h3>
+<p>Imagine ten eligible goals in otherwise similar situations. If the trailing side scored six, the observed fraction would be <span class="math inline">\(6/10=0.60\)</span>. The corresponding odds would be six for and four against, or <span class="math inline">\(6:4=1.5\)</span>.</p>
+<p>For one event, the outcome is 1 or 0. A <strong>Bernoulli model</strong> says the chances of these are <span class="math inline">\(p\)</span> and <span class="math inline">\(1-p\)</span>. Two candidate probabilities make different predictions about the same result. For instance, six goals by the trailing side and four by the leader give a likelihood proportional to <span class="math inline">\(p^6(1-p)^4\)</span>. The data favour values near 0.60 over values near 0 or 1. In a real match, <span class="math inline">\(p\)</span> can also change with the teams and the situation.</p>
+</section>
+<section id="let-the-match-situation-change-that-probability" class="level3">
+<h3 class="anchored" data-anchor-id="let-the-match-situation-change-that-probability">Let the match situation change that probability</h3>
+<p>When we add up the contributions from strength, match time and substitutions, the total can be any number. A probability has to stay between 0 and 1. So we add the contributions on the <strong>log-odds</strong> scale and then convert the result back to a probability. The <strong>logit</strong> is the link that makes this possible.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/logit-to-probability.png" class="img-fluid figure-img" alt="Inverse-logit curve with examples at log-odds 0, 0.20 and 1.00"></p>
+<figcaption>A total log-odds of zero gives 0.50. A positive total gives a probability above 0.50.</figcaption>
+</figure>
+</div>
+<p>Here is the model from the paper, in the order you can build it on the board:</p>
+<p><span class="math display">\[
+\underbrace{\log\left(\frac{p}{1-p}\right)}_{\text{total log-odds}}
+=\underbrace{\beta_{0t}}_{\text{start at minute }t}
++\underbrace{\lambda z}_{\text{adjust for relative strength}}
++\underbrace{\beta_{1t}s}_{\text{adjust for substitutions}}.
+\]</span></p>
+<ol type="1">
+<li><strong>Start at the minute.</strong> <span class="math inline">\(\beta_{0t}\)</span> gives the baseline when the teams are evenly matched and have used the same number of substitutes. It can differ between minute 50 and minute 80.</li>
+<li><strong>Adjust for strength.</strong> <span class="math inline">\(\lambda z\)</span> shifts the total. With a positive strength coefficient, a stronger trailing team gets a higher probability. An even matchup has <span class="math inline">\(z=0\)</span>.</li>
+<li><strong>Adjust for substitutions.</strong> <span class="math inline">\(\beta_{1t}s\)</span> shifts the total up or down according to the substitution comparison. When usage is equal, <span class="math inline">\(s=0\)</span>, so this term is zero. <span class="math inline">\(\beta_{1t}\)</span> can change with the minute.</li>
+</ol>
+<p>Suppose at minute 67 the baseline is 0.20, the matchup is even, and substitutions are equal. Only the baseline contributes. The model gives <span class="math inline">\(\operatorname{logit}^{-1}(0.20)\approx0.55\)</span>. The interpretation is <strong>about a 55% chance that the trailing side scores that goal, conditional on an eligible goal occurring in that situation</strong>.</p>
+</section>
+<section id="try-it-in-r-change-one-thing-at-a-time" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-in-r-change-one-thing-at-a-time">Try it in R · Change one thing at a time</h3>
+<p>Run with an even matchup and no substitution effect. Then change <code>substitution_coef</code> to 0.15. Finally change <code>z</code> to 0.5. Which edit can separate the three bars? Which shifts them all?</p>
+<div>
+<div id="webr-3" class="exercise-cell">
+
+</div>
+<script type="webr-3-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlfSwiY29kZSI6InogPC0gMFxuc3RyZW5ndGhfY29lZiA8LSAxXG5iYXNlbGluZSA8LSAwLjIwXG5zdWJzdGl0dXRpb25fY29lZiA8LSAwXG5zIDwtIC0xOjFcbmV0YSA8LSBzdHJlbmd0aF9jb2VmICogeiArIGJhc2VsaW5lICsgc3Vic3RpdHV0aW9uX2NvZWYgKiBzXG5wIDwtIHBsb2dpcyhldGEpXG5sYWJlbHMgPC0gYyhcIkZld2VyXCIsIFwiU2FtZVwiLCBcIk1vcmVcIilcbmNhdChcIlByZWRpY3RlZCBwcm9iYWJpbGl0aWVzOlxcblwiKVxucHJpbnQoc2V0TmFtZXMocm91bmQocCwgMyksIGxhYmVscykpXG5iYXJwbG90KHAsIG5hbWVzLmFyZyA9IGxhYmVscywgeWxpbSA9IGMoMCwgMSksXG4gICAgICAgIGNvbCA9IGMoXCIjYTY0MjI0XCIsIFwiIzU2NmQ3ZVwiLCBcIiMwODdiNzBcIiksXG4gICAgICAgIHhsYWIgPSBcIlN1YnN0aXR1dGlvbnMgdXNlZCBieSB0aGUgdHJhaWxpbmcgdGVhbVwiLFxuICAgICAgICB5bGFiID0gXCJQcih0cmFpbGluZyB0ZWFtIHNjb3JlcyB0aGUgZWxpZ2libGUgZ29hbClcIilcbmFibGluZShoID0gMC41LCBsdHkgPSAyKSJ9
+</script>
+</div>
+<details>
+<summary>
+Show answer
+</summary>
+<p>At first the bars are all about 0.55. When <code>substitution_coef</code> is 0.15, the bars represent log-odds 0.05, 0.20 and 0.35, or probabilities of roughly 0.51, 0.55 and 0.59. Raising relative strength to 0.5 adds 0.5 to each log-odds when the strength coefficient is 1. All three probabilities increase. The bar heights do not necessarily increase by the same number of percentage points.</p>
+</details>
+</section>
+<section id="we-use-simulation-to-see-what-confounding-can-do" class="level3">
+<h3 class="anchored" data-anchor-id="we-use-simulation-to-see-what-confounding-can-do">We use simulation to see what confounding can do</h3>
+<p>The two match groups are hard to compare when one is stronger. To see this clearly, imagine we control the data. We generate <strong>2,989 fictional goal events</strong>, the same count as the paper’s second-half analysis. We build in three facts:</p>
+<ol type="1">
+<li>Stronger trailing teams tend to be in the <strong>more substitutions</strong> group.</li>
+<li>Stronger trailing teams are more likely to score an eligible goal.</li>
+<li>In the starting simulation, substitutions add <strong>zero</strong> to the log-odds at a fixed strength and minute.</li>
+</ol>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/simulated-crude-pattern.png" class="img-fluid figure-img" alt="Two simulated bar charts show increasing relative strength and scoring fractions across the substitution groups"></p>
+<figcaption>Simulated data. Average strength and the crude goal share are both higher in the more-substitutions group.</figcaption>
+</figure>
+</div>
+<p>Read the left panel first. The substitution groups differ in strength. Now read the right panel. The group that used more substitutions scored a greater share of goals. This is possible even though we set the substitution coefficient to zero.</p>
+</section>
+<section id="try-it-in-r-fit-a-crude-comparison-and-an-adjusted-one" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-in-r-fit-a-crude-comparison-and-an-adjusted-one">Try it in R · Fit a crude comparison and an adjusted one</h3>
+<p>The first fit uses substitution status by itself. The second fit adds strength and a simple time term. Run the code and compare the <code>Estimate</code> for <code>s</code> in the two rows. Then change <code>beta1 &lt;- 0</code> to <code>beta1 &lt;- 0.15</code> and run again.</p>
+<div>
+<div id="webr-4" class="exercise-cell">
+
+</div>
+<script type="webr-4-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlfSwiY29kZSI6ImJldGExIDwtIDAgICMgVHJ1ZSBzdWJzdGl0dXRpb24gY29lZmZpY2llbnQgaW4gdGhlIHNpbXVsYXRlZCBkYXRhXG5cbnNldC5zZWVkKDYwNClcbm1pbnV0ZXMgPC0gNDY6OTBcbm4gPC0gMjk4OVxubWludXRlIDwtIHNhbXBsZShtaW51dGVzLCBuLCByZXBsYWNlID0gVFJVRSxcbiAgICAgICAgICAgICAgICAgcHJvYiA9IHNlcSgxLCAxLjYsIGxlbmd0aC5vdXQgPSBsZW5ndGgobWludXRlcykpKVxueiA8LSBwbWluKDEuNSwgcG1heCgtMS41LCBybm9ybShuLCBtZWFuID0gLTAuMTUsIHNkID0gMC42MCkpKVxuXG4jIFN0cm9uZ2VyIHRyYWlsaW5nIHRlYW1zIGFyZSBtb3JlIGxpa2VseSB0byBoYXZlIGEgc3Vic3RpdHV0aW9uIGFkdmFudGFnZS5cbiMgVGltZSBhbHNvIGFmZmVjdHMgdGhlIGRpc3RyaWJ1dGlvbiBvZiB0aGUgc3Vic3RpdHV0aW9uIGNvbXBhcmlzb24uXG5sYXRlIDwtIChtaW51dGUgLSA2OCkgLyAyMlxuY2hvaWNlIDwtIGNiaW5kKGV4cCgtMC42NSAqIHogKyAwLjQ1ICogbGF0ZSksXG4gICAgICAgICAgICAgICAgZXhwKC0wLjU1ICogbGF0ZSksXG4gICAgICAgICAgICAgICAgZXhwKDAuNjUgKiB6ICsgMC40NSAqIGxhdGUpKVxuY2hvaWNlIDwtIGNob2ljZSAvIHJvd1N1bXMoY2hvaWNlKVxudSA8LSBydW5pZihuKVxucyA8LSBpZmVsc2UodSA8IGNob2ljZVssIDFdLCAtMUwsXG4gICAgICAgICAgICBpZmVsc2UodSA8IGNob2ljZVssIDFdICsgY2hvaWNlWywgMl0sIDBMLCAxTCkpXG5iZXRhMCA8LSAwLjIwICsgMC4xMCAqIGNvcyhwaSAqIChtaW51dGUgLSA0NikgLyA0NClcbnkgPC0gcmJpbm9tKG4sIHNpemUgPSAxLCBwcm9iID0gcGxvZ2lzKHogKyBiZXRhMCArIGJldGExICogcykpXG5zb2NjZXIgPC0gZGF0YS5mcmFtZShtaW51dGUsIHosIHMsIHkpXG5wcmludCh3aXRoKHNvY2NlciwgdGFwcGx5KHksIHMsIG1lYW4pKSlcblxuIyBDb21wYXJlIHRoZSBjcnVkZSBhbmQgYWRqdXN0ZWQgbG9nIG9kZHMgcmF0aW9zIGZvciBhIG9uZS1zdGVwIGNoYW5nZSBpbiBzLlxuY3J1ZGUgPC0gZ2xtKHkgfiBzLCBkYXRhID0gc29jY2VyLCBmYW1pbHkgPSBiaW5vbWlhbCgpKVxuYWRqdXN0ZWQgPC0gZ2xtKHkgfiBzICsgeiArIGxhdGUsIGRhdGEgPSBzb2NjZXIsIGZhbWlseSA9IGJpbm9taWFsKCkpXG5wcmludChyYmluZChjcnVkZSA9IGNvZWYoc3VtbWFyeShjcnVkZSkpW1wic1wiLCBdLFxuICAgICAgICAgICAgYWRqdXN0ZWQgPSBjb2VmKHN1bW1hcnkoYWRqdXN0ZWQpKVtcInNcIiwgXSkpIn0=
+</script>
+</div>
+<details>
+<summary>
+Show answer
+</summary>
+<p>With the starting simulation, the crude coefficient is about <strong>0.195</strong>, while the adjusted coefficient is about <strong>−0.003</strong>. These are log-odds coefficients for one step in <span class="math inline">\(s\)</span>. In this simulation the same variables influence group membership and scoring, so crude and adjusted comparisons tell different stories. Changing the simulator’s true substitution coefficient to 0.15 gives it a direct role in scoring. Sampling variation can still move the fitted estimate away from 0.15. In real matches, adjusting for measured strength and time may leave other confounders.</p>
+</details>
+<p><a href="downloads/DSA604_Soccer_Substitution_Simulated.csv">Download the simulated data</a> · <a href="downloads/DSA604_Soccer_Substitution_Demo.R">Download the R script</a></p>
+</section>
+</section>
+<section id="fit-a-bayesian-logistic-regression-step-by-step" class="level2">
+<h2 class="anchored" data-anchor-id="fit-a-bayesian-logistic-regression-step-by-step">6. Fit a Bayesian logistic regression step by step</h2>
+<p>The crude-versus-adjusted exercise used ordinary logistic regression to make confounding visible. We can now fit a Bayesian logistic regression to the same simulator. We start with one unknown and then add match information.</p>
+<section id="step-1-write-what-one-goal-contributes" class="level3">
+<h3 class="anchored" data-anchor-id="step-1-write-what-one-goal-contributes">Step 1 · Write what one goal contributes</h3>
+<p>If the trailing side scores, the observation contributes <span class="math inline">\(p_i\)</span> to the likelihood. If the leading side scores, it contributes <span class="math inline">\(1-p_i\)</span>. With conditional independence given the predictors and coefficients, multiply the contributions:</p>
+<p><span class="math display">\[
+L(\boldsymbol\beta)=\prod_i p_i^{y_i}(1-p_i)^{1-y_i},
+\qquad p_i=\operatorname{logit}^{-1}(\eta_i).
+\]</span></p>
+<p>A proposed set of coefficients gets more support when it assigns higher probabilities to outcomes we actually saw. In R, add the log contributions to avoid multiplying tiny numbers.</p>
+</section>
+<section id="step-2-translate-priors-into-football-probabilities" class="level3">
+<h3 class="anchored" data-anchor-id="step-2-translate-priors-into-football-probabilities">Step 2 · Translate priors into football probabilities</h3>
+<p>A Normal prior centred at zero for the intercept starts from a baseline probability of 0.50 on the inverse-logit scale. With prior standard deviation 1, its central 95% maps to a wide range of baseline probabilities, roughly 0.12–0.88. A <span class="math inline">\(N(0,0.7^2)\)</span> prior on a slope puts its central 95% on one-unit odds ratios of roughly 0.25–3.94. Ask whether such changes are plausible for one step in the substitution comparison or one unit of strength. Predictor units matter.</p>
+</section>
+<section id="step-3-see-the-bayesian-update-for-one-coefficient" class="level3">
+<h3 class="anchored" data-anchor-id="step-3-see-the-bayesian-update-for-one-coefficient">Step 3 · See the Bayesian update for one coefficient</h3>
+<p>Imagine a group of eligible goals where substitutions were equal and strengths were close. Ignore time for this first exercise and use one common probability, <span class="math inline">\(p=\operatorname{logit}^{-1}(\alpha)\)</span>. Try a list of possible intercept values. At each value, add the log prior and log likelihood. Then convert the results to weights that sum to one. This is a <strong>grid approximation</strong> to the posterior.</p>
+</section>
+<section id="try-it-in-r-fit-an-intercept-by-grid" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-in-r-fit-an-intercept-by-grid">Try it in R · Fit an intercept by grid</h3>
+<p>Start with 55 trailing-side goals out of 100 simulated eligible goals under comparable conditions. Change both numbers to 11 out of 20. The fraction stays the same. What happens to uncertainty?</p>
+<div>
+<div id="webr-5" class="exercise-cell">
+
+</div>
+<script type="webr-5-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlfSwiY29kZSI6InRyYWlsaW5nX2dvYWxzIDwtIDU1XG5lbGlnaWJsZV9nb2FscyA8LSAxMDBcbmFscGhhIDwtIHNlcSgtOCwgOCwgbGVuZ3RoLm91dCA9IDQwMDEpXG5wIDwtIHBsb2dpcyhhbHBoYSlcbm5vcm1hbGl6ZSA8LSBmdW5jdGlvbihsb2dfdykge1xuICB3IDwtIGV4cChsb2dfdyAtIG1heChsb2dfdykpXG4gIHcgLyBzdW0odylcbn1cbnByaW9yIDwtIGRub3JtKGFscGhhLCAwLCAxLCBsb2cgPSBUUlVFKVxudzAgPC0gbm9ybWFsaXplKHByaW9yKVxudyA8LSBub3JtYWxpemUocHJpb3IgKyBkYmlub20odHJhaWxpbmdfZ29hbHMsIGVsaWdpYmxlX2dvYWxzLCBwLCBsb2cgPSBUUlVFKSlcbnN0ZXAgPC0gYWxwaGFbMl0gLSBhbHBoYVsxXVxuZGVuc2l0eSA8LSBjYmluZCh3MCwgdykgLyAoc3RlcCAqIHAgKiAoMSAtIHApKVxubWF0cGxvdChwLCBkZW5zaXR5LCB0eXBlID0gXCJsXCIsIGx3ZCA9IDIsIGx0eSA9IDEsXG4gICAgICAgIGNvbCA9IGMoXCIjNTY2ZDdlXCIsIFwiIzA4N2I3MFwiKSwgeGxhYiA9IFwiUHJvYmFiaWxpdHkgdHJhaWxpbmcgdGVhbSBzY29yZXNcIixcbiAgICAgICAgeWxhYiA9IFwiRGVuc2l0eVwiKVxubGVnZW5kKFwidG9wcmlnaHRcIiwgYyhcIlByaW9yXCIsIFwiUG9zdGVyaW9yXCIpLCBsdHkgPSAxLCBsd2QgPSAyLFxuICAgICAgIGNvbCA9IGMoXCIjNTY2ZDdlXCIsIFwiIzA4N2I3MFwiKSwgYnR5ID0gXCJuXCIpXG5xIDwtIGZ1bmN0aW9uKHByb2IpIHBbd2hpY2goY3Vtc3VtKHcpID49IHByb2IpWzFdXVxucHJpbnQocm91bmQoYyhwb3N0ZXJpb3JfbWVhbiA9IHN1bSh3ICogcCksIGxvd2VyID0gcSguMDI1KSwgdXBwZXIgPSBxKC45NzUpKSwgMykpIn0=
+</script>
+</div>
+<details>
+<summary>
+Show answer
+</summary>
+<p>The posterior is wider with only 20 eligible goals. The observed fraction is still 0.55, but there is less evidence about the underlying probability and the prior has more influence. The endpoints enclose approximately 95% of the posterior probability under this model.</p>
+</details>
+</section>
+<section id="step-4-add-strength-substitutions-and-time" class="level3">
+<h3 class="anchored" data-anchor-id="step-4-add-strength-substitutions-and-time">Step 4 · Add strength, substitutions and time</h3>
+<p>Now use the full simulated dataset. Start with</p>
+<p><span class="math display">\[
+\eta_i=\alpha+\lambda z_i+\gamma s_i+\delta (t_i-68)/22.
+\]</span></p>
+<p>Here <span class="math inline">\(\gamma\)</span> is a single substitution coefficient for the whole second half. The term <span class="math inline">\((t_i-68)/22\)</span> lets the baseline change gradually. Minute 68 is the reference point. This small model lets us learn the workflow before moving on to the paper’s minute-specific coefficients.</p>
+<p>In <strong>Metropolis MCMC</strong>, start with one set of coefficients. Propose a nearby set. Moves to higher posterior density are accepted, while some moves to lower posterior density are accepted too. Over many iterations the chain visits regions in proportion to their posterior probability. We discard an initial portion for warm-up, then summarize the retained draws. The ordinary GLM in the code helps scale the proposals. The likelihood and priors in the posterior function are what define the Bayesian fit.</p>
+</section>
+<section id="step-5-interpret-predict-and-check" class="level3">
+<h3 class="anchored" data-anchor-id="step-5-interpret-predict-and-check">Step 5 · Interpret, predict, and check</h3>
+<ul>
+<li><strong>Interpret on the odds scale.</strong> At the same strength and minute, moving one step in <span class="math inline">\(s\)</span> multiplies the odds by <span class="math inline">\(e^\gamma\)</span>. Moving from fewer (<span class="math inline">\(-1\)</span>) to more (<span class="math inline">\(+1\)</span>) is two steps, with odds ratio <span class="math inline">\(e^{2\gamma}\)</span>.</li>
+<li><strong>Interpret on the probability scale.</strong> At each posterior draw, compute the probability for equal and more substitutions. Subtract within that draw before summarizing the differences. The probability change depends on the baseline.</li>
+<li><strong>Make a prediction.</strong> At each draw, simulate how many of 20 future eligible goals would be scored by the trailing side at the same match setting. This includes variation in the future events and uncertainty about the parameters.</li>
+<li><strong>Check the fit.</strong> Look at prior predictions for plausible match settings. Check whether independent chains explore the same region. Compare observed goal shares with their replicated values. In a full analysis, inspect rank-normalized <span class="math inline">\(\widehat R\)</span>, effective sample size, and sensitivity to plausible priors.</li>
+</ul>
+</section>
+<section id="try-it-in-r-fit-the-multivariable-bayesian-model" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-in-r-fit-the-multivariable-bayesian-model">Try it in R · Fit the multivariable Bayesian model</h3>
+<p>Run the starting simulation, where the true substitution coefficient is zero. Look at the estimated odds ratio, the probability contrast, the four traces, and the predictive check. Then change the simulation’s true coefficient to 0.15. To explore a modelling choice, restore zero and change the prior standard deviation for the substitution coefficient.</p>
+<div>
+<div id="webr-6" class="exercise-cell">
+
+</div>
+<script type="webr-6-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlfSwiY29kZSI6InNldC5zZWVkKDYwNClcbm1pbnV0ZXMgPC0gNDY6OTBcbm4gPC0gMjk4OVxubWludXRlIDwtIHNhbXBsZShtaW51dGVzLCBuLCByZXBsYWNlID0gVFJVRSxcbiAgICAgICAgICAgICAgICAgcHJvYiA9IHNlcSgxLCAxLjYsIGxlbmd0aC5vdXQgPSBsZW5ndGgobWludXRlcykpKVxueiA8LSBwbWluKDEuNSwgcG1heCgtMS41LCBybm9ybShuLCBtZWFuID0gLTAuMTUsIHNkID0gMC42MCkpKVxuXG4jIFN0cm9uZ2VyIHRyYWlsaW5nIHRlYW1zIGFyZSBtb3JlIGxpa2VseSB0byBoYXZlIGEgc3Vic3RpdHV0aW9uIGFkdmFudGFnZS5cbiMgVGltZSBhbHNvIGFmZmVjdHMgdGhlIGRpc3RyaWJ1dGlvbiBvZiB0aGUgc3Vic3RpdHV0aW9uIGNvbXBhcmlzb24uXG5sYXRlIDwtIChtaW51dGUgLSA2OCkgLyAyMlxuY2hvaWNlIDwtIGNiaW5kKGV4cCgtMC42NSAqIHogKyAwLjQ1ICogbGF0ZSksXG4gICAgICAgICAgICAgICAgZXhwKC0wLjU1ICogbGF0ZSksXG4gICAgICAgICAgICAgICAgZXhwKDAuNjUgKiB6ICsgMC40NSAqIGxhdGUpKVxuY2hvaWNlIDwtIGNob2ljZSAvIHJvd1N1bXMoY2hvaWNlKVxudSA8LSBydW5pZihuKVxucyA8LSBpZmVsc2UodSA8IGNob2ljZVssIDFdLCAtMUwsXG4gICAgICAgICAgICBpZmVsc2UodSA8IGNob2ljZVssIDFdICsgY2hvaWNlWywgMl0sIDBMLCAxTCkpXG5iZXRhMCA8LSAwLjIwICsgMC4xMCAqIGNvcyhwaSAqIChtaW51dGUgLSA0NikgLyA0NClcbmJldGExIDwtIDAgICAgICAgICAgICAgICAgICAgICAgICMgQ2hhbmdlIHRvIDAuMTUgZm9yIGEgc2Vuc2l0aXZpdHkgZXhlcmNpc2VcbnkgPC0gcmJpbm9tKG4sIHNpemUgPSAxLCBwcm9iID0gcGxvZ2lzKHogKyBiZXRhMCArIGJldGExICogcykpXG5zb2NjZXIgPC0gZGF0YS5mcmFtZShtaW51dGUsIHosIHMsIHkpXG5wcmlvcl9zZCA8LSBjKDEsIDAuNywgMC43LCAwLjcpICAjIGludGVyY2VwdCwgc3RyZW5ndGgsIHN1YnN0aXR1dGlvbiwgdGltZVxuWCA8LSBjYmluZChpbnRlcmNlcHQgPSAxLCBzdHJlbmd0aCA9IHosIHN1YnN0aXR1dGlvbiA9IHMsIHRpbWUgPSBsYXRlKVxubG9nX3Bvc3RlcmlvciA8LSBmdW5jdGlvbihiKSB7XG4gIGV0YSA8LSBkcm9wKFggJSolIGIpXG4gICMgU3RhYmxlIGZvcm0gb2YgdGhlIEJlcm5vdWxsaSBsb2cgbGlrZWxpaG9vZCBwbHVzIHRoZSBsb2cgcHJpb3IuXG4gIHN1bSh5ICogZXRhIC0gcG1heChldGEsIDApIC0gbG9nMXAoZXhwKC1hYnMoZXRhKSkpKSArXG4gICAgc3VtKGRub3JtKGIsIDAsIHByaW9yX3NkLCBsb2cgPSBUUlVFKSlcbn1cbmluaXRpYWxfZml0IDwtIGdsbSh5IH4geiArIHMgKyBsYXRlLCBmYW1pbHkgPSBiaW5vbWlhbCgpKVxuanVtcCA8LSB0KGNob2wodmNvdihpbml0aWFsX2ZpdCkpKSAqIDEuMTVcbmNoYWluIDwtIGZ1bmN0aW9uKCkge1xuICBiIDwtIGNvZWYoaW5pdGlhbF9maXQpICsgZHJvcChqdW1wICUqJSBybm9ybSg0LCBzZCA9IDIpKVxuICB2YWx1ZSA8LSBsb2dfcG9zdGVyaW9yKGIpXG4gIGRyYXdzIDwtIG1hdHJpeChOQV9yZWFsXywgMjAwMCwgNCwgZGltbmFtZXMgPSBsaXN0KE5VTEwsIGNvbG5hbWVzKFgpKSlcbiAgZm9yIChqIGluIHNlcV9sZW4obnJvdyhkcmF3cykpKSB7XG4gICAgcHJvcG9zYWwgPC0gYiArIGRyb3AoanVtcCAlKiUgcm5vcm0oNCkpXG4gICAgbmV4dF92YWx1ZSA8LSBsb2dfcG9zdGVyaW9yKHByb3Bvc2FsKVxuICAgIGlmIChsb2cocnVuaWYoMSkpIDwgbmV4dF92YWx1ZSAtIHZhbHVlKSB7XG4gICAgICBiIDwtIHByb3Bvc2FsXG4gICAgICB2YWx1ZSA8LSBuZXh0X3ZhbHVlXG4gICAgfVxuICAgIGRyYXdzW2osIF0gPC0gYlxuICB9XG4gIGRyYXdzWzUwMToyMDAwLCAsIGRyb3AgPSBGQUxTRV1cbn1cbnNldC5zZWVkKDkxNilcbmNoYWlucyA8LSByZXBsaWNhdGUoNCwgY2hhaW4oKSwgc2ltcGxpZnkgPSBGQUxTRSlcbmRyYXdzIDwtIGRvLmNhbGwocmJpbmQsIGNoYWlucylcbnBfZXF1YWwgPC0gcGxvZ2lzKGRyYXdzWywgXCJpbnRlcmNlcHRcIl0pXG5wX21vcmUgPC0gcGxvZ2lzKGRyYXdzWywgXCJpbnRlcmNlcHRcIl0gKyBkcmF3c1ssIFwic3Vic3RpdHV0aW9uXCJdKVxuaW50ZXJ2YWwgPC0gZnVuY3Rpb24oeCkgcm91bmQocXVhbnRpbGUoeCwgYyguMDI1LCAuNSwgLjk3NSkpLCAzKVxucHJpbnQocmJpbmQoXG4gIG9uZV9zdGVwX29kZHNfcmF0aW8gPSBpbnRlcnZhbChleHAoZHJhd3NbLCBcInN1YnN0aXR1dGlvblwiXSkpLFxuICBwX2VxdWFsID0gaW50ZXJ2YWwocF9lcXVhbCksXG4gIHBfbW9yZSA9IGludGVydmFsKHBfbW9yZSksXG4gIGRpZmZlcmVuY2VfaW5fcGVyY2VudGFnZV9wb2ludHMgPSBpbnRlcnZhbCgxMDAgKiAocF9tb3JlIC0gcF9lcXVhbCkpLFxuICBwcmVkaWN0ZWRfY291bnRfb3V0X29mXzIwID0gaW50ZXJ2YWwocmJpbm9tKG5yb3coZHJhd3MpLCAyMCwgcF9tb3JlKSlcbikpXG5wcmlvcl9wX21vcmUgPC0gcGxvZ2lzKHJub3JtKDQwMDAsIDAsIHByaW9yX3NkWzFdKSArXG4gICAgICAgICAgICAgICAgICAgICAgIHJub3JtKDQwMDAsIDAsIHByaW9yX3NkWzNdKSlcbmNhdChcIlByaW9yIHByb2JhYmlsaXR5IGF0IGFuIGV2ZW4gbWF0Y2h1cCwgbWludXRlIDY4LCBzID0gMVxcblwiKVxucHJpbnQoaW50ZXJ2YWwocHJpb3JfcF9tb3JlKSlcbmlkeCA8LSB3aGljaChzID09IDEpXG5yZXBfc2hhcmUgPC0gdmFwcGx5KHNhbXBsZS5pbnQobnJvdyhkcmF3cyksIDIwMCksIGZ1bmN0aW9uKGopIHtcbiAgcCA8LSBwbG9naXMoZHJvcChYW2lkeCwgLCBkcm9wID0gRkFMU0VdICUqJSBkcmF3c1tqLCBdKSlcbiAgbWVhbihyYmlub20obGVuZ3RoKHApLCAxLCBwKSlcbn0sIG51bWVyaWMoMSkpXG5sb2NhbCh7XG4gIHByZXZpb3VzIDwtIHBhcihtZnJvdyA9IGMoMSwgMiksIG1hciA9IGMoNCwgNCwgMiwgMSkpXG4gIG9uLmV4aXQocGFyKHByZXZpb3VzKSlcbiAgbWF0cGxvdChzYXBwbHkoY2hhaW5zLCBmdW5jdGlvbihjaCkgY2hbLCBcInN1YnN0aXR1dGlvblwiXSksIHR5cGUgPSBcImxcIixcbiAgICAgICAgICBsdHkgPSAxLCB4bGFiID0gXCJSZXRhaW5lZCBpdGVyYXRpb25cIiwgeWxhYiA9IFwiTG9nLW9kZHMgY29lZmZpY2llbnRcIixcbiAgICAgICAgICBtYWluID0gXCJGb3VyIGNoYWluc1wiKVxuICBoaXN0KHJlcF9zaGFyZSwgY29sID0gXCIjZDllYmU1XCIsIGJvcmRlciA9IFwid2hpdGVcIixcbiAgICAgICB4bGFiID0gXCJSZXBsaWNhdGVkIGdvYWwgc2hhcmVcIiwgbWFpbiA9IFwiUHJlZGljdGl2ZSBjaGVja1wiKVxuICBhYmxpbmUodiA9IG1lYW4oeVtpZHhdKSwgY29sID0gXCIjYTY0MjI0XCIsIGx3ZCA9IDMpXG59KSJ9
+</script>
+</div>
+<details>
+<summary>
+Show answer
+</summary>
+<p>The default seeded simulation gives these summaries. They are classroom results from the simulated data.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: right;">Posterior median</th>
+<th style="text-align: left;">Central 95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Odds ratio, more versus equal substitutions</td>
+<td style="text-align: right;">1.001</td>
+<td style="text-align: left;">0.907 to 1.104</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Probability difference, more versus equal, in percentage points</td>
+<td style="text-align: right;">0.03</td>
+<td style="text-align: left;">−2.41 to 2.42</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Trailing-side goals out of 20 future eligible goals, with more substitutions</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: left;">7 to 15</td>
+</tr>
+</tbody>
+</table>
+<p>The probability difference and count refer to an even matchup in minute 68. The predicted count has its own interval because future goals vary even at a fixed probability. The trace plot should show the chains revisiting the same region. The red line in the predictive check is the observed scoring share for the more-substitutions group. If the fitted model consistently missed that share, we would investigate. This check cannot tell us whether the model also fits each minute or whether the substitution association is causal. Changing the generating coefficient changes the simulated data. Changing the prior scale changes the model we fit.</p>
+</details>
+</section>
+</section>
+<section id="how-the-paper-elicits-subjective-priors" class="level2">
+<h2 class="anchored" data-anchor-id="how-the-paper-elicits-subjective-priors">7. How the paper elicits subjective priors</h2>
+<p>A <strong>prior</strong> describes which parameter values are plausible before fitting to the goal-event outcomes. To see why it matters, suppose your team takes a free kick. Before you see any of its kicks, you might judge a goal probability of 5% more plausible than 50%. After seeing the outcomes, you update. Bayesian analysis combines what was plausible beforehand with how well each possibility explains the data.</p>
+<section id="try-it-in-r-watch-evidence-update-a-prior" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-in-r-watch-evidence-update-a-prior">Try it in R · Watch evidence update a prior</h3>
+<p>This is a two-value illustration to make the arithmetic visible. The unknown probability of scoring a free kick is either 0.05 or 0.20. You start with prior probabilities 0.8 and 0.2 for those possibilities. Run once with one goal in ten kicks, then change <code>goals</code> to 3. Which candidate gains support?</p>
+<div>
+<div id="webr-7" class="exercise-cell">
+
+</div>
+<script type="webr-7-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlfSwiY29kZSI6InAgPC0gYygwLjA1LCAwLjIwKVxucHJpb3IgPC0gYygwLjgsIDAuMilcbmtpY2tzIDwtIDEwXG5nb2FscyA8LSAxXG5saWtlbGlob29kIDwtIGRiaW5vbShnb2Fscywgc2l6ZSA9IGtpY2tzLCBwcm9iID0gcClcbndlaWdodCA8LSBwcmlvciAqIGxpa2VsaWhvb2RcbnBvc3RlcmlvciA8LSB3ZWlnaHQgLyBzdW0od2VpZ2h0KVxucHJpbnQocm91bmQoZGF0YS5mcmFtZShwLCBwcmlvciwgbGlrZWxpaG9vZCwgcG9zdGVyaW9yKSwgMykpIn0=
+</script>
+</div>
+<details>
+<summary>
+Show answer
+</summary>
+<p>Multiply each candidate’s prior weight by its likelihood and divide by the sum. One goal in ten is plausible under both candidates, so the lower value still has more posterior weight. Three goals in ten are much more compatible with 0.20, so that possibility gains support and becomes more probable than 0.05. The paper uses continuously varying parameters. The same prior-times-likelihood idea applies.</p>
+</details>
+</section>
+<section id="from-one-regression-to-varying-coefficients" class="level3">
+<h3 class="anchored" data-anchor-id="from-one-regression-to-varying-coefficients">From one regression to varying coefficients</h3>
+<p>Suppose we gave each team its own baseline. A simple hierarchical model could treat team baselines as coming from a shared distribution. Teams with little data could then learn from the others. That is partial pooling across teams. The paper has a different grouping structure. It allows the baseline and substitution coefficient to vary by minute, keeps one common strength coefficient, and connects neighbouring minutes. This is <strong>temporal partial pooling</strong>. The ordering matters.</p>
+<p>There are three levels. Goals depend on the coefficients through a logistic likelihood. The minute coefficients depend on a correlated prior. The parameters of that prior, including its spread and correlation, have priors of their own. This lets the paper learn how much to borrow along with the effects it wants to estimate. The classroom fit in Section 6 uses a constant substitution coefficient. We now allow that relationship to change over the second half.</p>
+</section>
+<section id="before-fitting-what-can-football-tell-us-about-the-parameters" class="level3">
+<h3 class="anchored" data-anchor-id="before-fitting-what-can-football-tell-us-about-the-parameters">Before fitting · What can football tell us about the parameters?</h3>
+<p>Imagine we stop the match video before looking at any eligible goals in our fit. We ask three questions. <strong>How much should being the stronger team matter? How far from 50–50 could an even matchup drift? How much could the same effect change in one minute?</strong> Each answer becomes a different part of the prior.</p>
+<p>This is the paper’s methodological contribution we want to study. In Section 3.1, Silva and Swartz elicit judgments on football quantities they can discuss, such as goal shares, odds, and similarity across nearby minutes. They then translate those judgments into a prior on the regression parameters. Some choices are numerical anchors from football knowledge. Others are modelling choices about how much uncertainty to allow around the anchors.</p>
+</section>
+<section id="map-the-parameter-space" class="level3">
+<h3 class="anchored" data-anchor-id="map-the-parameter-space">1 · Map the parameter space</h3>
+<p>For eligible goal <span class="math inline">\(i\)</span> at minute <span class="math inline">\(t_i\)</span>, recall the working model:</p>
+<p><span class="math display">\[
+Y_i\mid p_i\sim\operatorname{Bernoulli}(p_i),\qquad
+\operatorname{logit}(p_i)=\lambda z_i+\beta_{0,t_i}+s_i\beta_{1,t_i}.
+\]</span></p>
+<p>The paper fits the minutes in <span class="math inline">\(\mathcal T=\{46,47,\ldots,90\}\)</span>. Write</p>
+<p><span class="math display">\[
+\boldsymbol\beta_0=(\beta_{0,46},\ldots,\beta_{0,90})^\mathsf T,
+\qquad
+\boldsymbol\beta_1=(\beta_{1,46},\ldots,\beta_{1,90})^\mathsf T.
+\]</span></p>
+<p>There are <span class="math inline">\(1+45+45=91\)</span> <strong>primary regression parameters</strong>. The hierarchical model also includes unknown spread and correlation parameters. For one minute-effect vector, write those as <span class="math inline">\(\sigma\)</span> and <span class="math inline">\(\rho\)</span>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Quantity</th>
+<th style="text-align: left;">Space in the paper’s model</th>
+<th style="text-align: left;">Why this space?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\lambda\)</span></td>
+<td style="text-align: left;"><span class="math inline">\((0,\infty)\)</span></td>
+<td style="text-align: left;">The authors assume a higher relative strength raises scoring odds at the same minute and substitution status.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Each <span class="math inline">\(\beta_{0,t}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\mathbb R\)</span></td>
+<td style="text-align: left;">The baseline can favour either side or be neutral.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Each <span class="math inline">\(\beta_{1,t}\)</span></td>
+<td style="text-align: left;"><span class="math inline">\(\mathbb R\)</span></td>
+<td style="text-align: left;">A one-step change in the substitution comparison may raise or lower the odds.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(\sigma\)</span></td>
+<td style="text-align: left;"><span class="math inline">\((0,\infty)\)</span></td>
+<td style="text-align: left;">It is the marginal standard deviation of a minute effect, conditional on the prior settings.</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><span class="math inline">\(\rho\)</span></td>
+<td style="text-align: left;"><span class="math inline">\((0,1)\)</span></td>
+<td style="text-align: left;">The authors expect positive dependence that weakens with time separation.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><span class="math inline">\(p_i\)</span></td>
+<td style="text-align: left;"><span class="math inline">\((0,1)\)</span></td>
+<td style="text-align: left;">The inverse logit maps each finite linear predictor to a probability.</td>
+</tr>
+</tbody>
+</table>
+<p>The primary parameter space is <span class="math inline">\((0,\infty)\times\mathbb R^{45}\times\mathbb R^{45}\)</span>. Each spread–correlation pair adds a factor <span class="math inline">\((0,\infty)\times(0,1)\)</span> to the full hierarchical space. The two 45-dimensional vectors are allowed to vary across all real values. Their <strong>joint prior</strong> gives more weight to some paths than to others. The fixed Gamma shapes and rates and the Beta shape parameters below are inputs to that prior specification. The probabilities <span class="math inline">\(p_i\)</span> are derived from the coefficients.</p>
+</section>
+<section id="ask-a-strong-versus-weak-football-question-for-lambda" class="level3">
+<h3 class="anchored" data-anchor-id="ask-a-strong-versus-weak-football-question-for-lambda">2 · Ask a strong-versus-weak football question for <span class="math inline">\(\lambda\)</span></h3>
+<p>Picture an unusually strong side facing a weak side. The paper uses a plausible market reference of <strong>1.5 goals difference</strong> and <strong>2.5 total goals</strong>. These give an illustrative split of 2.0 goals to 0.5, since <span class="math inline">\(2.0-0.5=1.5\)</span> and <span class="math inline">\(2.0+0.5=2.5\)</span>. The strong side’s share is <span class="math inline">\(2.0/(2.0+0.5)=0.80\)</span>, or odds of <span class="math inline">\(4:1\)</span>. This market-based calculation is a subjective calibration for the goal-event model.</p>
+<p>At the reference setting <span class="math inline">\(z=1.5\)</span>, <span class="math inline">\(s=0\)</span>, and <span class="math inline">\(\beta_{0,t}=0\)</span>, only strength contributes. Solve for the coefficient that gives the elicited probability:</p>
+<p><span class="math display">\[
+1.5\lambda^*=\operatorname{logit}(0.80)=\log 4
+\quad\Longrightarrow\quad
+\lambda^*=\frac{\log 4}{1.5}=0.924.
+\]</span></p>
+<p>The paper chooses <span class="math inline">\(\lambda\sim\operatorname{Gamma}(10,10.9)\)</span> in <strong>shape–rate</strong> notation. Its mean is <span class="math inline">\(10/10.9=0.917\)</span> and its standard deviation is <span class="math inline">\(\sqrt{10}/10.9=0.290\)</span>. The mean sits near the anchor and the spread allows uncertainty in the elicitation. The anchor alone does not determine both Gamma parameters. Once shape 10 was chosen, a rate near <span class="math inline">\(10/0.92\)</span> centred the prior around the desired value. Also, mapping one reference coefficient to 0.80 is different from requiring the mean of the induced prior on <span class="math inline">\(p\)</span> to equal 0.80.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/prior-strength.png" class="img-fluid figure-img" alt="Gamma density for lambda and an inverse-logit curve marking probability 0.80 when relative strength is 1.5"></p>
+<figcaption>The prior for strength is supported above zero. The second panel shows how the football anchor determines a reference coefficient.</figcaption>
+</figure>
+</div>
+</section>
+<section id="develop-the-baseline-prior-from-an-even-match" class="level3">
+<h3 class="anchored" data-anchor-id="develop-the-baseline-prior-from-an-even-match">3 · Develop the baseline prior from an even match</h3>
+<p>Now put two evenly matched teams on the pitch and imagine they have made the same number of substitutions. Then <span class="math inline">\(z=s=0\)</span>, so</p>
+<p><span class="math display">\[
+\operatorname{logit}(p_t)=\beta_{0,t},\qquad
+\frac{p_t}{1-p_t}=e^{\beta_{0,t}}.
+\]</span></p>
+<p>Which side would we favour before fitting? With no strong reason to choose one side, put the Normal prior for each baseline coefficient at <strong>zero log-odds</strong>, corresponding to odds <span class="math inline">\(1:1\)</span> and probability <span class="math inline">\(1/2\)</span>. This yields the zero mean vector <span class="math inline">\(\mathbf 0_{45}\)</span>. It does not force any minute coefficient to equal zero.</p>
+<p>Next ask <strong>how far from even could a minute plausibly be?</strong> The paper judged baseline odds outside <strong>1:2 to 2:1</strong> difficult to imagine in this reference situation. Go through the conversion on the board:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Football judgment</th>
+<th style="text-align: right;">Odds</th>
+<th style="text-align: right;">Probability</th>
+<th style="text-align: right;">Log-odds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Leading side favoured</td>
+<td style="text-align: right;"><span class="math inline">\(1/2\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1/3\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(-\log 2\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Neutral</td>
+<td style="text-align: right;"><span class="math inline">\(1\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(1/2\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(0\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Trailing side favoured</td>
+<td style="text-align: right;"><span class="math inline">\(2\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(2/3\)</span></td>
+<td style="text-align: right;"><span class="math inline">\(+\log 2\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The paper uses a three-standard-deviation calibration for a Normal distribution. At a fixed reference spread, place those endpoints approximately at <span class="math inline">\(\pm3\sigma\)</span>:</p>
+<p><span class="math display">\[
+6\sigma^*=\log(2)-\log(1/2)=2\log 2
+\quad\Longrightarrow\quad
+\sigma^*=\frac{\log 2}{3}\approx0.231.
+\]</span></p>
+<p>These endpoints are an elicitation device, with small Normal tail probabilities beyond them at that fixed spread. They are not hard limits on the coefficients. The paper then lets <span class="math inline">\(\sigma\)</span> vary:</p>
+<p><span class="math display">\[
+\sigma\sim\operatorname{Gamma}(2.3,10),
+\qquad \operatorname E[\sigma]=2.3/10=0.23.
+\]</span></p>
+<p>This is a prior on <strong>the standard deviation <span class="math inline">\(\sigma\)</span></strong>, not on its square <span class="math inline">\(\sigma^2\)</span>. Once <span class="math inline">\(\sigma\)</span> is random, the marginal prior on a coefficient is a scale mixture. Its tail probability beyond the elicited odds range need not equal the fixed-<span class="math inline">\(\sigma\)</span> Normal tail probability.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/prior-baseline.png" class="img-fluid figure-img" alt="Normal baseline prior with limits at plus and minus log 2 and its transformed probability density with limits at one third and two thirds"></p>
+<figcaption>At a fixed reference spread, the same baseline prior is shown on the log-odds and probability scales. The dashed endpoints represent the elicited odds range.</figcaption>
+</figure>
+</div>
+</section>
+<section id="elicit-rho-by-comparing-two-nearby-minutes" class="level3">
+<h3 class="anchored" data-anchor-id="elicit-rho-by-comparing-two-nearby-minutes">4 · Elicit <span class="math inline">\(\rho\)</span> by comparing two nearby minutes</h3>
+<p>Keep the same teams and substitution counts. Would the underlying baseline at <strong>minute 61</strong> usually be very different from that at <strong>minute 60</strong>? The paper’s answer was no. It encoded this belief with a reference adjacent-minute correlation around <strong>0.97</strong>. This is a judgement made before fitting the coefficient paths. It is not a correlation calculated from the observed goals.</p>
+<p>Choose an AR(1) structure. If two minutes are <span class="math inline">\(d\)</span> minutes apart, their prior correlation is <span class="math inline">\(\rho^d\)</span>. At the reference <span class="math inline">\(\rho=0.97\)</span>:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: right;">Minutes apart</th>
+<th style="text-align: left;">Example</th>
+<th style="text-align: right;">Prior correlation</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">60 and 60</td>
+<td style="text-align: right;"><span class="math inline">\(1\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">60 and 61</td>
+<td style="text-align: right;"><span class="math inline">\(0.97\)</span></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">60 and 65</td>
+<td style="text-align: right;"><span class="math inline">\(0.97^5\approx0.86\)</span></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: left;">60 and 70</td>
+<td style="text-align: right;"><span class="math inline">\(0.97^{10}\approx0.74\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>The paper lets <span class="math inline">\(\rho\)</span> be uncertain, with <span class="math inline">\(\rho\sim\operatorname{Beta}(38,1)\)</span>. The exact prior mean is <span class="math inline">\(38/(38+1)=0.97436\)</span>, reported as 0.97 to two decimal places. The Beta distribution respects the interval <span class="math inline">\((0,1)\)</span> and concentrates most of its mass near 1. As with the Gamma choice, an approximate mean alone does not uniquely define a prior. For example, when the second Beta shape is fixed at 1, the mean is <span class="math inline">\(a/(a+1)\)</span>. The choice <span class="math inline">\(a=38\)</span> gives a mean close to the stated reference and allows variation. The paper gives this specification, without a separate elicited spread for <span class="math inline">\(\rho\)</span>.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/prior-hyperparameters.png" class="img-fluid figure-img" alt="Prior densities for sigma and rho, with means at 0.23 and 0.974 respectively"></p>
+<figcaption>The Gamma hyperprior allows uncertainty about the size of minute effects. The Beta hyperprior expresses strong positive temporal dependence.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/prior-correlation.png" class="img-fluid figure-img" alt="Correlation decay by minute lag for three choices of rho"></p>
+<figcaption>Conditional prior correlation as the distance between two minutes grows.</figcaption>
+</figure>
+</div>
+</section>
+<section id="try-it-in-r-translate-your-own-football-judgments" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-in-r-translate-your-own-football-judgments">Try it in R · Translate your own football judgments</h3>
+<p>Change the strong team’s goal share from 0.80 to 0.75. Then change the upper plausible baseline odds from 2 to 1.5, keeping the lower odds reciprocal. Which numerical anchors change? Finally, compare correlations at lags 1 and 5 when <span class="math inline">\(\rho\)</span> changes.</p>
+<div>
+<div id="webr-8" class="exercise-cell">
+
+</div>
+<script type="webr-8-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlfSwiY29kZSI6InN0cm9uZ19nb2FsX3NoYXJlIDwtIDAuODBcbnN0cmVuZ3RoX2RpZmZlcmVuY2UgPC0gMS41XG51cHBlcl9iYXNlbGluZV9vZGRzIDwtIDJcbnJobyA8LSAwLjk3XG5cbmxhbWJkYV9hbmNob3IgPC0gcWxvZ2lzKHN0cm9uZ19nb2FsX3NoYXJlKSAvIHN0cmVuZ3RoX2RpZmZlcmVuY2VcbnNpZ21hX2FuY2hvciA8LSBsb2codXBwZXJfYmFzZWxpbmVfb2RkcykgLyAzXG5wcmludChyb3VuZChjKGxhbWJkYV9hbmNob3IgPSBsYW1iZGFfYW5jaG9yLCBzaWdtYV9hbmNob3IgPSBzaWdtYV9hbmNob3IsXG4gICAgICAgICAgICAgIHByb2JhYmlsaXR5X2xvdyA9IHBsb2dpcygtMyAqIHNpZ21hX2FuY2hvciksXG4gICAgICAgICAgICAgIHByb2JhYmlsaXR5X2hpZ2ggPSBwbG9naXMoMyAqIHNpZ21hX2FuY2hvciksXG4gICAgICAgICAgICAgIGNvcnJlbGF0aW9uX2xhZ18xID0gcmhvLCBjb3JyZWxhdGlvbl9sYWdfNSA9IHJob141KSwgMykpIn0=
+</script>
+</div>
+<details>
+<summary>
+Show answer
+</summary>
+<p>A smaller strong-side goal share lowers the strength anchor to about 0.732. Narrowing the plausible baseline odds to <span class="math inline">\(1:1.5\)</span> through <span class="math inline">\(1.5:1\)</span> lowers the spread anchor to about 0.135 and gives probability endpoints 0.40 and 0.60. Changing <span class="math inline">\(\rho\)</span> leaves both anchors unchanged. It changes the link between minutes, and the change can be much larger at lag five than at lag one.</p>
+</details>
+</section>
+<section id="build-the-covariance-matrix-one-entry-at-a-time" class="level3">
+<h3 class="anchored" data-anchor-id="build-the-covariance-matrix-one-entry-at-a-time">5 · Build the covariance matrix one entry at a time</h3>
+<p>The rows and columns are labelled by the minutes themselves. Start with a distance matrix <span class="math inline">\(D\)</span>, where <span class="math inline">\(D_{tu}=|t-u|\)</span>. Convert distances to correlations and then multiply by the common marginal variance:</p>
+<p><span class="math display">\[
+R_{tu}(\rho)=\rho^{D_{tu}},
+\qquad
+\Sigma_{tu}(\sigma,\rho)=\sigma^2R_{tu}(\rho).
+\]</span></p>
+<p>For minutes 60, 61, and 62, the block is</p>
+<p><span class="math display">\[
+D=
+\begin{pmatrix}0&amp;1&amp;2\\1&amp;0&amp;1\\2&amp;1&amp;0\end{pmatrix},
+\qquad
+\Sigma_{60:62}=\sigma^2
+\begin{pmatrix}
+1&amp;\rho&amp;\rho^2\\
+\rho&amp;1&amp;\rho\\
+\rho^2&amp;\rho&amp;1
+\end{pmatrix}.
+\]</span></p>
+<p>With all 45 minutes, <span class="math inline">\(\Sigma\)</span> is <span class="math inline">\(45\times45\)</span>. The diagonal is <span class="math inline">\(\sigma^2\)</span> because each minute is perfectly correlated with itself. The first off-diagonal is <span class="math inline">\(\sigma^2\rho\)</span>. The second is <span class="math inline">\(\sigma^2\rho^2\)</span>. Every entry is determined by the lag and two unknown quantities. For instance, with <span class="math inline">\(\sigma=0.23\)</span> and <span class="math inline">\(\rho=0.97\)</span>, the variance is 0.0529 and the covariance between minutes 60 and 65 is <span class="math inline">\(0.0529(0.97)^5\approx0.0454\)</span>. The correlation for that pair is about 0.86. The covariance is measured in squared log-odds units. The correlation is unitless.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/prior-matrix.png" class="img-fluid figure-img" alt="Two 45 by 45 correlation heatmaps comparing rho 0.70 and 0.97"></p>
+<figcaption>The brighter band is where minutes have strong prior correlation. It is wider when rho is higher. The diagonal stays at correlation one.</figcaption>
+</figure>
+</div>
+<p>For the baseline the resulting prior is</p>
+<p><span class="math display">\[
+\boldsymbol\beta_0\mid\sigma,\rho
+\sim\mathcal N_{45}\!\left(\mathbf0_{45},\sigma^2R(\rho)\right).
+\]</span></p>
+<p>The paper uses the <strong>same form and hyperprior specifications</strong> for <span class="math inline">\(\boldsymbol\beta_1\)</span>. These are distinct coefficient vectors. The baseline describes the log-odds in an even match with equal substitutions. The substitution vector describes the one-step contrast in <span class="math inline">\(s\)</span> for each minute. A zero-centred prior lets either sign occur. Equal prior specifications do not force the fitted curves to be equal. The activities here show the construction for one vector at a time.</p>
+</section>
+<section id="try-it-in-r-inspect-the-matrix" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-in-r-inspect-the-matrix">Try it in R · Inspect the matrix</h3>
+<p>Read the 60–62 block. Change <span class="math inline">\(\sigma\)</span> from 0.23 to 0.40 first. Then return it to 0.23 and change <span class="math inline">\(\rho\)</span> from 0.97 to 0.70. Which change affects the diagonal variance? Which one changes correlation?</p>
+<div>
+<div id="webr-9" class="exercise-cell">
+
+</div>
+<script type="webr-9-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlfSwiY29kZSI6InNpZ21hIDwtIDAuMjNcbnJobyA8LSAwLjk3XG5taW51dGUgPC0gNDY6OTBcbmRpc3RhbmNlIDwtIGFicyhvdXRlcihtaW51dGUsIG1pbnV0ZSwgXCItXCIpKVxuY29ycmVsYXRpb24gPC0gcmhvXmRpc3RhbmNlXG5jb3ZhcmlhbmNlIDwtIHNpZ21hXjIgKiBjb3JyZWxhdGlvblxuZGltbmFtZXMoY292YXJpYW5jZSkgPC0gbGlzdChtaW51dGUsIG1pbnV0ZSlcblxucHJpbnQocm91bmQoY292YXJpYW5jZVthcy5jaGFyYWN0ZXIoNjA6NjIpLCBhcy5jaGFyYWN0ZXIoNjA6NjIpXSwgNCkpXG5wcmludChyb3VuZChjKHZhcmlhbmNlXzYwID0gY292YXJpYW5jZVtcIjYwXCIsIFwiNjBcIl0sXG4gICAgICAgICAgICAgIGNvdmFyaWFuY2VfNjBfNjUgPSBjb3ZhcmlhbmNlW1wiNjBcIiwgXCI2NVwiXSxcbiAgICAgICAgICAgICAgY29ycmVsYXRpb25fNjBfNjUgPSBjb3JyZWxhdGlvblsxNSwgMjBdKSwgNCkpXG5pbWFnZShtaW51dGUsIG1pbnV0ZSwgY29ycmVsYXRpb24sIHpsaW0gPSBjKDAsIDEpLFxuICAgICAgY29sID0gaGNsLmNvbG9ycygzMiwgXCJWaXJpZGlzXCIpLCBhc3AgPSAxLFxuICAgICAgeGxhYiA9IFwiTWludXRlIHRcIiwgeWxhYiA9IFwiTWludXRlIHVcIixcbiAgICAgIG1haW4gPSBcIlByaW9yIGNvcnJlbGF0aW9uIGJldHdlZW4gbWludXRlIGVmZmVjdHNcIikifQ==
+</script>
+</div>
+<details>
+<summary>
+Show answer
+</summary>
+<p>Changing <span class="math inline">\(\sigma\)</span> rescales the whole covariance matrix, including its diagonal. The correlation matrix is unchanged. Changing <span class="math inline">\(\rho\)</span> leaves the diagonal variance <span class="math inline">\(\sigma^2\)</span> unchanged but changes every covariance at a nonzero lag. A higher <span class="math inline">\(\rho\)</span> extends the bright band away from the diagonal.</p>
+</details>
+</section>
+<section id="check-why-this-is-a-valid-joint-prior" class="level3">
+<h3 class="anchored" data-anchor-id="check-why-this-is-a-valid-joint-prior">6 · Check why this is a valid joint prior</h3>
+<p>A convenient way to construct the same prior is to generate a path for one coefficient series <span class="math inline">\(b_t\)</span>:</p>
+<p><span class="math display">\[
+b_{46}\mid\sigma\sim\mathcal N(0,\sigma^2),\qquad
+b_t=\rho b_{t-1}+\sigma\sqrt{1-\rho^2}\,\epsilon_t,
+\qquad \epsilon_t\stackrel{\mathrm{iid}}{\sim}\mathcal N(0,1)
+\quad(t=47,\ldots,90).
+\]</span></p>
+<p>The starting coefficient and the innovations are independent. The variance stays at <span class="math inline">\(\sigma^2\)</span> because <span class="math inline">\(\rho^2\sigma^2+(1-\rho^2)\sigma^2=\sigma^2\)</span>. Moving forward <span class="math inline">\(d\)</span> minutes carries a factor <span class="math inline">\(\rho^d\)</span> of the earlier value, and the future innovations are independent of that earlier value. Hence <span class="math inline">\(\operatorname{Cov}(b_t,b_{t+d}\mid\sigma,\rho)=\sigma^2\rho^d\)</span>. This construction gives a positive-definite matrix for the model’s interior values. As <span class="math inline">\(\rho\)</span> approaches 1, successive innovations get very small, producing paths closer to a common level. At the exact endpoint <span class="math inline">\(\rho=1\)</span> the covariance would be singular.</p>
+<p>A quick way to see what the two hyperparameters do together is to look at a one-minute difference:</p>
+<p><span class="math display">\[
+\operatorname{SD}(b_t-b_{t-1}\mid\sigma,\rho)
+=\sigma\sqrt{2(1-\rho)}.
+\]</span></p>
+<p>At <span class="math inline">\(\sigma=0.23\)</span>, that standard deviation is about 0.056 when <span class="math inline">\(\rho=0.97\)</span> and 0.178 when <span class="math inline">\(\rho=0.70\)</span>. The marginal spread at <strong>one minute</strong> stays fixed in this comparison. The typical movement <strong>between minutes</strong> changes.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/prior-paths.png" class="img-fluid figure-img" alt="Six simulated baseline probability paths at rho 0.70 and six smoother paths at rho 0.97 with the same marginal standard deviation"></p>
+<figcaption>Prior paths for the reference match with the marginal spread held fixed. A larger rho produces smoother movement across minutes.</figcaption>
+</figure>
+</div>
+</section>
+<section id="try-it-in-r-draw-from-the-full-baseline-prior-and-check-its-implications" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-in-r-draw-from-the-full-baseline-prior-and-check-its-implications">Try it in R · Draw from the full baseline prior and check its implications</h3>
+<p>Draw <span class="math inline">\(\sigma\)</span> and <span class="math inline">\(\rho\)</span> first, then draw a vector with the corresponding covariance matrix. Convert the path to probabilities at <span class="math inline">\(z=s=0\)</span>. Inspect the probability paths and compare the prior predictive counts for 20 hypothetical eligible goals at minute 60 with the match scenarios students find plausible. Switch <code>use_hyperpriors</code> to <code>FALSE</code> to see what changes when the spread and correlation are fixed.</p>
+<div>
+<div id="webr-10" class="exercise-cell">
+
+</div>
+<script type="webr-10-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlfSwiY29kZSI6InNldC5zZWVkKDYwNClcbnVzZV9oeXBlcnByaW9ycyA8LSBUUlVFXG5taW51dGUgPC0gNDY6OTBcbmRpc3RhbmNlIDwtIGFicyhvdXRlcihtaW51dGUsIG1pbnV0ZSwgXCItXCIpKVxuZHJhd19wYXRoIDwtIGZ1bmN0aW9uKCkge1xuICBzaWdtYSA8LSBpZiAodXNlX2h5cGVycHJpb3JzKSByZ2FtbWEoMSwgc2hhcGUgPSAyLjMsIHJhdGUgPSAxMCkgZWxzZSAwLjIzXG4gIHJobyA8LSBpZiAodXNlX2h5cGVycHJpb3JzKSByYmV0YSgxLCAzOCwgMSkgZWxzZSAwLjk3XG4gIGNvdmFyaWFuY2UgPC0gc2lnbWFeMiAqIHJob15kaXN0YW5jZVxuICAjIFIgcmV0dXJucyBhbiB1cHBlciB0cmlhbmd1bGFyIENob2xlc2t5IGZhY3Rvci4gVHJhbnNwb3NlIGl0LlxuICBkcm9wKHQoY2hvbChjb3ZhcmlhbmNlKSkgJSolIHJub3JtKGxlbmd0aChtaW51dGUpKSlcbn1cbnBhdGhzIDwtIHJlcGxpY2F0ZSgxMDAwLCBkcmF3X3BhdGgoKSlcbnByb2JhYmlsaXR5IDwtIHBsb2dpcyhwYXRocylcbmogPC0gbWF0Y2goNjAsIG1pbnV0ZSlcbmNvdW50cyA8LSByYmlub20obmNvbChwcm9iYWJpbGl0eSksIHNpemUgPSAyMCwgcHJvYiA9IHByb2JhYmlsaXR5W2osIF0pXG5tYXRwbG90KG1pbnV0ZSwgcHJvYmFiaWxpdHlbLCAxOjhdLCB0eXBlID0gXCJsXCIsIGx0eSA9IDEsXG4gICAgICAgIHlsaW0gPSBjKDAsIDEpLCB4bGFiID0gXCJNaW51dGVcIiwgeWxhYiA9IFwiQmFzZWxpbmUgc2NvcmluZyBwcm9iYWJpbGl0eVwiKVxuYWJsaW5lKGggPSBjKDEvMywgMS8yLCAyLzMpLCBsdHkgPSBjKDMsIDIsIDMpKVxucHJpbnQocm91bmQocXVhbnRpbGUocHJvYmFiaWxpdHlbaiwgXSwgYyguMDI1LCAuNSwgLjk3NSkpLCAzKSlcbnByaW50KHF1YW50aWxlKGNvdW50cywgYyguMDI1LCAuNSwgLjk3NSkpKSJ9
+</script>
+</div>
+<details>
+<summary>
+Show answer
+</summary>
+<p>The fixed version simulates paths from one covariance matrix. With hyperpriors, each path can have a different marginal spread and a different degree of smoothing. The count distribution also includes variation from the 20 new Bernoulli trials, assumed conditionally independent with the same probability for this exercise. Even if every path gave <span class="math inline">\(p=0.5\)</span> at minute 60, those new counts would vary. The dashed lines are reference probabilities, not bounds on simulated paths.</p>
+</details>
+</section>
+<section id="connect-the-prior-to-bayesian-computation" class="level3">
+<h3 class="anchored" data-anchor-id="connect-the-prior-to-bayesian-computation">7 · Connect the prior to Bayesian computation</h3>
+<p>For clarity, consider one vector <span class="math inline">\(\mathbf b\)</span> with hyperparameters <span class="math inline">\(\sigma,\rho\)</span>. Its conditional log prior contains both a quadratic penalty and a term for the volume of its covariance:</p>
+<p><span class="math display">\[
+\log\pi(\mathbf b\mid\sigma,\rho)
+=-\frac{45}{2}\log(2\pi)
+-\frac12\log|\Sigma|
+-\frac12\mathbf b^\mathsf T\Sigma^{-1}\mathbf b.
+\]</span></p>
+<p>Add the Bernoulli log likelihood and the log hyperprior terms to form a log posterior, up to a constant. The full model uses the corresponding priors for both vectors and for strength. In the later fixed-hyperparameter demonstration, <span class="math inline">\(\log|\Sigma|\)</span> is constant <strong>within each fit</strong>, so maximizing over the coefficients only requires the quadratic penalty and likelihood. When proposing new <span class="math inline">\(\sigma,\rho\)</span> in a sampler expressed in terms of <span class="math inline">\(\mathbf b\)</span>, the determinant changes and must be accounted for.</p>
+<p>For prior simulation, another route is <span class="math inline">\(\mathbf b=L\mathbf u\)</span>, where <span class="math inline">\(LL^\mathsf T=\Sigma\)</span> and <span class="math inline">\(\mathbf u\sim\mathcal N_{45}(\mathbf0,I)\)</span>. This is what the R activity computes using the Cholesky factor. One can also fit the model in terms of <span class="math inline">\(\mathbf u\)</span> directly as a non-centred parameterization, computing <span class="math inline">\(\mathbf b\)</span> from it in the likelihood. For this stationary AR(1) prior, the innovation recursion provides the same draws using one pass through the minutes. The paper used WinBUGS for posterior MCMC. Our prior simulations and fixed-hyperparameter fits are classroom demonstrations of pieces of that model.</p>
+<p>Before updating with data, try a smaller <span class="math inline">\(\rho\)</span> or a wider prior on <span class="math inline">\(\sigma\)</span>. Ask which prior curves still make football sense. After fitting, compare how such plausible alternatives change the estimated minute effects and their uncertainty. That sensitivity check shows how much the conclusions depend on these subjective choices.</p>
+</section>
+<section id="what-prompted-the-smoothing-in-the-paper" class="level3">
+<h3 class="anchored" data-anchor-id="what-prompted-the-smoothing-in-the-paper">What prompted the smoothing in the paper?</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/paper-figure-1.png" class="img-fluid figure-img" alt="Three panels show the unsmoothed minute estimates for fewer, equal, and more substitutions"></p>
+<figcaption>Paper Figure 1. The ordinary logistic estimates vary substantially from minute to minute.</figcaption>
+</figure>
+</div>
+<p>The paper links minutes inside the model. This lets the likelihood update the minute effects jointly and lets uncertainty in the prior settings affect the posterior curves. Compare that with a single constant effect over the half or with separate minute estimates that have no direct prior link across time.</p>
+</section>
+<section id="try-it-in-r-draw-curves-before-observing-any-goals" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-in-r-draw-curves-before-observing-any-goals">Try it in R · Draw curves before observing any goals</h3>
+<p>Keep the same seed and the same <code>sigma</code>. Run with <code>rho = 0.97</code>, then use <code>rho = 0</code>. Which setting gives more similar values at consecutive minutes?</p>
+<div>
+<div id="webr-11" class="exercise-cell">
+
+</div>
+<script type="webr-11-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlfSwiY29kZSI6InNldC5zZWVkKDYwNClcbnJobyA8LSAwLjk3XG5zaWdtYSA8LSAwLjIzXG5taW51dGVzIDwtIDQ2OjkwXG5kcmF3X2N1cnZlIDwtIGZ1bmN0aW9uKCkge1xuICBiIDwtIG51bWVyaWMobGVuZ3RoKG1pbnV0ZXMpKVxuICBpbm5vdmF0aW9uIDwtIHJub3JtKGxlbmd0aChtaW51dGVzKSlcbiAgYlsxXSA8LSBzaWdtYSAqIGlubm92YXRpb25bMV1cbiAgZm9yIChqIGluIDI6bGVuZ3RoKGIpKSB7XG4gICAgYltqXSA8LSByaG8gKiBiW2ogLSAxXSArIHNpZ21hICogc3FydCgxIC0gcmhvXjIpICogaW5ub3ZhdGlvbltqXVxuICB9XG4gIGJcbn1cbmN1cnZlcyA8LSByZXBsaWNhdGUoNSwgZHJhd19jdXJ2ZSgpKVxubWF0cGxvdChtaW51dGVzLCBjdXJ2ZXMsIHR5cGUgPSBcImxcIiwgbHR5ID0gMSwgbHdkID0gMS44LFxuICAgICAgICBjb2wgPSBjKFwiIzA4N2I3MFwiLCBcIiNhNjQyMjRcIiwgXCIjMTUzNTRhXCIsIFwiIzU2NmQ3ZVwiLCBcIiM3YjUyOTBcIiksXG4gICAgICAgIHhsYWIgPSBcIk1hdGNoIG1pbnV0ZVwiLCB5bGFiID0gXCJNaW51dGUgZWZmZWN0IG9uIGxvZy1vZGRzXCIsXG4gICAgICAgIHlsaW0gPSByYW5nZShjdXJ2ZXMsIC0zICogc2lnbWEsIDMgKiBzaWdtYSkpXG5hYmxpbmUoaCA9IDAsIGx0eSA9IDIpXG5jYXQoXCJDb3JyZWxhdGlvbiBmaXZlIG1pbnV0ZXMgYXBhcnQ6XCIsIHJvdW5kKHJob141LCAzKSkifQ==
+</script>
+</div>
+<details>
+<summary>
+Show answer
+</summary>
+<p>With 0.97, a value at one minute tends to persist into the next. With zero, each minute is drawn independently. The marginal spread of an individual minute stays the same here because <code>sigma</code> is fixed. The two settings change how values move <strong>together</strong>.</p>
+</details>
+</section>
+<section id="try-it-in-r-see-borrowing-after-observing-the-goals" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-in-r-see-borrowing-after-observing-the-goals">Try it in R · See borrowing after observing the goals</h3>
+<p>Start with the picture. Both lines use the same simulated outcomes. The grey line fits with independent minute priors. The green line fits with a correlated prior. The dashed orange line shows the known simulation truth. Compare the first ten minutes in the two panels before changing any code.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/simulated-fits.png" class="img-fluid figure-img" alt="Baseline and substitution curves comparing independent and correlated posterior modes against the known simulation truth"></p>
+<figcaption>Simulated example. Linking neighbouring minutes smooths both fitted curves.</figcaption>
+</figure>
+</div>
+<p>At the top of the editor, change <code>rho &lt;- 0.97</code> to <code>rho &lt;- 0.80</code>. The example fixes the strength coefficient and the prior settings to isolate the smoothing idea. Its plotted estimates are <strong>posterior modes</strong>. The paper fits the full model using MCMC and reports posterior means and intervals.</p>
+<div>
+<div id="webr-12" class="exercise-cell">
+
+</div>
+<script type="webr-12-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlfSwiY29kZSI6ImJldGExIDwtIDAgICMgVHJ1ZSBzdWJzdGl0dXRpb24gY29lZmZpY2llbnQgaW4gdGhlIHNpbXVsYXRlZCBkYXRhXG5yaG8gPC0gMC45NyAjIFN0cmVuZ3RoIG9mIGJvcnJvd2luZyBiZXR3ZWVuIG5laWdoYm91cmluZyBtaW51dGVzXG5cbnNldC5zZWVkKDYwNClcbm1pbnV0ZXMgPC0gNDY6OTBcbm4gPC0gMjk4OVxubWludXRlIDwtIHNhbXBsZShtaW51dGVzLCBuLCByZXBsYWNlID0gVFJVRSxcbiAgICAgICAgICAgICAgICAgcHJvYiA9IHNlcSgxLCAxLjYsIGxlbmd0aC5vdXQgPSBsZW5ndGgobWludXRlcykpKVxueiA8LSBwbWluKDEuNSwgcG1heCgtMS41LCBybm9ybShuLCBtZWFuID0gLTAuMTUsIHNkID0gMC42MCkpKVxuXG4jIFN0cm9uZ2VyIHRyYWlsaW5nIHRlYW1zIGFyZSBtb3JlIGxpa2VseSB0byBoYXZlIGEgc3Vic3RpdHV0aW9uIGFkdmFudGFnZS5cbiMgVGltZSBhbHNvIGFmZmVjdHMgdGhlIGRpc3RyaWJ1dGlvbiBvZiB0aGUgc3Vic3RpdHV0aW9uIGNvbXBhcmlzb24uXG5sYXRlIDwtIChtaW51dGUgLSA2OCkgLyAyMlxuY2hvaWNlIDwtIGNiaW5kKGV4cCgtMC42NSAqIHogKyAwLjQ1ICogbGF0ZSksXG4gICAgICAgICAgICAgICAgZXhwKC0wLjU1ICogbGF0ZSksXG4gICAgICAgICAgICAgICAgZXhwKDAuNjUgKiB6ICsgMC40NSAqIGxhdGUpKVxuY2hvaWNlIDwtIGNob2ljZSAvIHJvd1N1bXMoY2hvaWNlKVxudSA8LSBydW5pZihuKVxucyA8LSBpZmVsc2UodSA8IGNob2ljZVssIDFdLCAtMUwsXG4gICAgICAgICAgICBpZmVsc2UodSA8IGNob2ljZVssIDFdICsgY2hvaWNlWywgMl0sIDBMLCAxTCkpXG5iZXRhMCA8LSAwLjIwICsgMC4xMCAqIGNvcyhwaSAqIChtaW51dGUgLSA0NikgLyA0NClcbnkgPC0gcmJpbm9tKG4sIHNpemUgPSAxLCBwcm9iID0gcGxvZ2lzKHogKyBiZXRhMCArIGJldGExICogcykpXG5zb2NjZXIgPC0gZGF0YS5mcmFtZShtaW51dGUsIHosIHMsIHkpXG5cbiMgQ29tcGFyZSBpbmRlcGVuZGVudCBtaW51dGUgZWZmZWN0cyB3aXRoIGEgY29ycmVsYXRlZCBwcmlvci5cbiMgRm9yIHRoaXMgaWxsdXN0cmF0aW9uLCBmaXggdGhlIHN0cmVuZ3RoIGNvZWZmaWNpZW50IGF0IGl0cyBnZW5lcmF0aW5nIHZhbHVlICgxKS5cbiMgS2VlcCB0aGUgc2FtZSBtYXJnaW5hbCBwcmlvciBTRCBhdCBlYWNoIG1pbnV0ZSBpbiBib3RoIGZpdHMuXG4jIFRoZXNlIGFyZSBwb3N0ZXJpb3IgbW9kZXMgYXQgZml4ZWQgaHlwZXJwYXJhbWV0ZXJzLCBub3QgcG9zdGVyaW9yIGludGVydmFscy5cbmsgPC0gbGVuZ3RoKG1pbnV0ZXMpXG50aW1lX2luZGV4IDwtIG1hdGNoKG1pbnV0ZSwgbWludXRlcylcbkIgPC0gZGlhZyhrKVt0aW1lX2luZGV4LCAsIGRyb3AgPSBGQUxTRV1cblggPC0gY2JpbmQoQiwgQiAqIHMpXG5kaXN0YW5jZSA8LSBhYnMob3V0ZXIobWludXRlcywgbWludXRlcywgXCItXCIpKVxuXG5maXRfbW9kZXMgPC0gZnVuY3Rpb24ocmhvLCBzaWdtYSA9IDAuMjMpIHtcbiAgUSA8LSBzb2x2ZShzaWdtYV4yICogcmhvXmRpc3RhbmNlKVxuICBvYmplY3RpdmUgPC0gZnVuY3Rpb24odGhldGEpIHtcbiAgICBhIDwtIHRoZXRhW3NlcV9sZW4oayldXG4gICAgYiA8LSB0aGV0YVtrICsgc2VxX2xlbihrKV1cbiAgICBldGEgPC0gZHJvcCh6ICsgWCAlKiUgdGhldGEpXG4gICAgc3VtKHBtYXgoZXRhLCAwKSArIGxvZzFwKGV4cCgtYWJzKGV0YSkpKSAtIHkgKiBldGEpICtcbiAgICAgIChzdW0oYSAqIChRICUqJSBhKSkgKyBzdW0oYiAqIChRICUqJSBiKSkpIC8gMlxuICB9XG4gIGdyYWRpZW50IDwtIGZ1bmN0aW9uKHRoZXRhKSB7XG4gICAgZXRhIDwtIGRyb3AoeiArIFggJSolIHRoZXRhKVxuICAgIHBlbmFsdHkgPC0gYyhRICUqJSB0aGV0YVtzZXFfbGVuKGspXSwgUSAlKiUgdGhldGFbayArIHNlcV9sZW4oayldKVxuICAgIGRyb3AoY3Jvc3Nwcm9kKFgsIHBsb2dpcyhldGEpIC0geSkpICsgcGVuYWx0eVxuICB9XG4gIHJlc3VsdCA8LSBvcHRpbShyZXAoMCwgMiAqIGspLCBvYmplY3RpdmUsIGdyYWRpZW50LCBtZXRob2QgPSBcIkJGR1NcIixcbiAgICAgICAgICAgICAgICAgIGNvbnRyb2wgPSBsaXN0KG1heGl0ID0gNTAwLCByZWx0b2wgPSAxZS0xMCkpXG4gIHN0b3BpZm5vdChyZXN1bHQkY29udmVyZ2VuY2UgPT0gMEwpXG4gIHJlc3VsdCRwYXJcbn1cblxuaW5kZXBlbmRlbnQgPC0gZml0X21vZGVzKDApXG5zbW9vdGggPC0gZml0X21vZGVzKHJobylcbmRyYXdfY3VydmVzIDwtIGZ1bmN0aW9uKGluZGV4LCB0cnV0aCwgbGFiZWwpIHtcbiAgY3VydmVzIDwtIGNiaW5kKGluZGVwZW5kZW50W2luZGV4XSwgc21vb3RoW2luZGV4XSwgdHJ1dGgpXG4gIG1hdHBsb3QobWludXRlcywgY3VydmVzLCB0eXBlID0gXCJsXCIsIGx0eSA9IGMoMSwgMSwgMiksIGx3ZCA9IDIsXG4gICAgICAgICAgY29sID0gYyhcIiM2Njc2OEFcIiwgXCIjMDg3RTgzXCIsIFwiI0I0NEYyNVwiKSxcbiAgICAgICAgICB4bGFiID0gXCJNYXRjaCBtaW51dGVcIiwgeWxhYiA9IGxhYmVsKVxuICBsZWdlbmQoXCJ0b3ByaWdodFwiLCBjKFwiSW5kZXBlbmRlbnQgcHJpb3JcIiwgXCJBUigxKSBwcmlvclwiLCBcIlNpbXVsYXRlZCB0cnV0aFwiKSxcbiAgICAgICAgIGNvbCA9IGMoXCIjNjY3NjhBXCIsIFwiIzA4N0U4M1wiLCBcIiNCNDRGMjVcIiksXG4gICAgICAgICBsdHkgPSBjKDEsIDEsIDIpLCBsd2QgPSAyLCBidHkgPSBcIm5cIiwgY2V4ID0gMC43OClcbn1cbmxvY2FsKHtcbiAgb2xkIDwtIHBhcihtZnJvdyA9IGMoMSwgMikpXG4gIG9uLmV4aXQocGFyKG9sZCkpXG4gIGRyYXdfY3VydmVzKHNlcV9sZW4oayksIDAuMjAgKyAwLjEwICogY29zKHBpICogKG1pbnV0ZXMgLSA0NikgLyA0NCksXG4gICAgICAgICAgICAgIFwiQmFzZWxpbmUgbG9nLW9kZHNcIilcbiAgZHJhd19jdXJ2ZXMoayArIHNlcV9sZW4oayksIHJlcChiZXRhMSwgayksXG4gICAgICAgICAgICAgIFwiU3Vic3RpdHV0aW9uIGNvZWZmaWNpZW50XCIpXG59KSJ9
+</script>
+</div>
+<details>
+<summary>
+Show answer
+</summary>
+<p>At 0.80 the prior links minutes less strongly, so the fitted curve can respond more to local data. At 0.97, neighbouring minutes tend to move together more. This can recover a gradual signal when minute estimates are noisy. When the true association changes quickly, strong smoothing can also blur that change. The fitted curve need not equal the dashed line because the observed goals are a random sample.</p>
+</details>
+</section>
+</section>
+<section id="we-read-what-the-paper-found" class="level2">
+<h2 class="anchored" data-anchor-id="we-read-what-the-paper-found">8. We read what the paper found</h2>
+<section id="first-strength-mattered" class="level3">
+<h3 class="anchored" data-anchor-id="first-strength-mattered">First, strength mattered</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/paper-figure-2.png" class="img-fluid figure-img" alt="Posterior density for the strength coefficient, centred near 1"></p>
+<figcaption>Paper Figure 2. The posterior density of the strength coefficient is concentrated near 1.</figcaption>
+</figure>
+</div>
+<p>The prior mean of the strength coefficient was about <strong>0.92</strong>. The posterior mean was <strong>1.00</strong>, with a posterior standard deviation of about <strong>0.05</strong>. A larger relative-strength value is associated with a greater chance that the trailing team scores the eligible goal. Ask students to explain why <span class="math inline">\(z=0\)</span> removes this contribution even if the strength coefficient is positive.</p>
+</section>
+<section id="then-compare-evenly-matched-teams" class="level3">
+<h3 class="anchored" data-anchor-id="then-compare-evenly-matched-teams">Then, compare evenly matched teams</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/paper-figure-3.png" class="img-fluid figure-img" alt="Three panels show smoothed posterior means and pointwise intervals for the substitution categories"></p>
+<figcaption>Paper Figure 3. Follow the centre panel first. It shows evenly matched teams with equal substitution use.</figcaption>
+</figure>
+</div>
+<p>In the centre panel, <span class="math inline">\(s=0\)</span> and <span class="math inline">\(z=0\)</span>. The baseline is around 0.20 on the log-odds scale for much of the half. Plugging that value into the inverse logit gives about <strong>0.55</strong>. That is a modest tilt toward the trailing team among the goals being modelled. One possible football explanation is that leading teams play more cautiously. The study did not measure that behaviour directly.</p>
+</section>
+<section id="finally-look-for-a-clear-substitution-association" class="level3">
+<h3 class="anchored" data-anchor-id="finally-look-for-a-clear-substitution-association">Finally, look for a clear substitution association</h3>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/paper-figure-4.png" class="img-fluid figure-img" alt="Substitution coefficient across second-half minutes with zero inside the pointwise posterior intervals"></p>
+<figcaption>Paper Figure 4. The pointwise 95% posterior intervals for the substitution coefficient span zero.</figcaption>
+</figure>
+</div>
+<p>The centre line is the estimated substitution coefficient at each minute. The other lines give the pointwise 95% posterior intervals. At a single minute, the interval contains 95% of that coefficient’s posterior probability under the fitted model. At each minute the interval spans zero. Our model did not identify a clear substitution association at a particular minute. These are separate intervals for individual minutes. They do not establish that the association is zero across the whole half, nor do they identify what would happen if a coach were told to substitute on a specific minute.</p>
+</section>
+<section id="try-it-what-would-you-say-to-the-coach" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-what-would-you-say-to-the-coach">Try it · What would you say to the coach?</h3>
+<p>The coach asks, “Should I make my second substitution before the 73rd minute?” In pairs, answer in three sentences. State what Myers measured, what our model measured, and what the figures support.</p>
+<details>
+<summary>
+Show answer
+</summary>
+<p>Myers compared improvement in goal differential among teams that followed the rule and those that did not. We modelled which team scored an eligible goal, allowing for strength and the minute as well as substitution use. We found no clear minute-specific substitution association under our model, and coaches chose when to substitute, so this analysis alone does not justify telling a coach to act before minute 73.</p>
+</details>
+</section>
+<section id="try-it-in-r-put-an-illustrative-coefficient-into-football-units" class="level3">
+<h3 class="anchored" data-anchor-id="try-it-in-r-put-an-illustrative-coefficient-into-football-units">Try it in R · Put an illustrative coefficient into football units</h3>
+<p>Use the hypothetical coefficient 0.15 to compare <strong>equal substitutions</strong> with <strong>more substitutions</strong> at an even matchup. Run with the starting baseline 0.20, then change the baseline to 1.5. Compare the odds ratios and the changes in probability.</p>
+<div>
+<div id="webr-13" class="exercise-cell">
+
+</div>
+<script type="webr-13-contents">
+eyJhdHRyIjp7ImF1dG9ydW4iOmZhbHNlLCJlZGl0Ijp0cnVlLCJldmFsIjp0cnVlLCJvdXRwdXQiOnRydWUsInJ1bmJ1dHRvbiI6dHJ1ZSwic3RhcnRvdmVyIjp0cnVlfSwiY29kZSI6ImJhc2VsaW5lIDwtIDAuMjBcbmJldGExIDwtIDAuMTVcbmxhbWJkYSA8LSAxXG56IDwtIDBcbmV0YV9zYW1lIDwtIGxhbWJkYSAqIHogKyBiYXNlbGluZVxucF9zYW1lIDwtIHBsb2dpcyhldGFfc2FtZSlcbnBfbW9yZSA8LSBwbG9naXMoZXRhX3NhbWUgKyBiZXRhMSlcbnByaW50KHJvdW5kKGMoXG4gIG9kZHNfcmF0aW9fbW9yZV92c19zYW1lID0gZXhwKGJldGExKSxcbiAgcF9zYW1lID0gcF9zYW1lLFxuICBwX21vcmUgPSBwX21vcmUsXG4gIGNoYW5nZV9pbl9wZXJjZW50YWdlX3BvaW50cyA9IDEwMCAqIChwX21vcmUgLSBwX3NhbWUpXG4pLCAzKSkifQ==
+</script>
+</div>
+<details>
+<summary>
+Show answer
+</summary>
+<p>The odds ratio is <span class="math inline">\(\exp(0.15)\approx1.16\)</span> in both situations. With baseline 0.20, the probability rises from about 0.550 to 0.587, or 3.7 percentage points. With baseline 1.5, the probability starts higher and rises by a smaller number of percentage points. The setting of 0.15 is hypothetical. Figure 4 is the source for the estimated substitution association in the paper.</p>
+</details>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="figures/fourth-official.jpg" class="img-fluid figure-img" style="width:40.0%" alt="A fourth official holding a substitution board beside a soccer pitch"></p>
+<figcaption>The fourth official’s board records a decision. To estimate the effect of a substitution decision, we would need comparable alternatives at the same match state.</figcaption>
+</figure>
+</div>
+</section>
+<section id="exit-ticket" class="level3">
+<h3 class="anchored" data-anchor-id="exit-ticket">Exit ticket</h3>
+<ol type="1">
+<li>A team scores to make it 1–0 from a tied score. Why is the goal excluded?</li>
+<li>What is being held fixed when we read the substitution coefficient at minute 73?</li>
+<li>Why does minute 61 generally inform minute 60 more than minute 80 does?</li>
+<li>If you wanted to advise a coach when to substitute, what outcome and match information would you collect?</li>
+</ol>
+<details>
+<summary>
+Show answers
+</summary>
+<ol type="1">
+<li>There is no trailing team immediately before the goal.</li>
+<li>The model compares substitution categories at the same minute and relative strength. The coefficient is the change in log-odds per one-step increase in <span class="math inline">\(s\)</span>.</li>
+<li>The prior correlation decreases with distance. At <span class="math inline">\(\rho=0.97\)</span>, it is 0.97 for minutes 60 and 61, and <span class="math inline">\(0.97^{20}\approx0.54\)</span> for minutes 60 and 80.</li>
+<li>Choose an outcome that matches the decision, such as final goal differential or points. Record the state at which the coach could act, including score margin, lineups, injuries, fatigue, red cards and prior substitutions. Compare clearly specified substitution options in comparable states, with a study design that addresses how coaches selected those options.</li>
+</ol>
+</details>
+</section>
+<section id="paper-and-photo-credits" class="level3">
+<h3 class="anchored" data-anchor-id="paper-and-photo-credits">Paper and photo credits</h3>
+<ul>
+<li>Rajitha M. Silva and Tim B. Swartz, <a href="downloads/Silva_Swartz_Substitution_Times.pdf"><em>Analysis of Substitution Times in Soccer</em></a>. The lesson’s account of Myers is drawn from Sections 1–2. Paper Figures 1–4 are excerpts from the supplied manuscript.</li>
+<li>Mehdi Marizad, <a href="https://commons.wikimedia.org/wiki/File:Esteghlal_FC_vs_Foolad_FC,_6_March_2021_-_73.jpg">Esteghlal FC vs Foolad FC, 6 March 2021</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</li>
+<li>Hedavid, <a href="https://commons.wikimedia.org/wiki/File:Fourth_official_(football).jpg">Fourth official (football)</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</li>
+</ul>
+<script type="webr-data">
+eyJvcHRpb25zIjp7ImJhc2VVcmwiOiJodHRwczovL3dlYnIuci13YXNtLm9yZy92MC42LjAvIn0sInBhY2thZ2VzIjp7InBrZ3MiOlsiZXZhbHVhdGUiLCJrbml0ciIsImh0bWx0b29scyJdLCJyZXBvcyI6W119LCJyZW5kZXJfZGYiOiJkZWZhdWx0In0=
+</script>
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W3siY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTM7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xMyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEzID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTMtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMy1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMyA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTMsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTI7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEyID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTItY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTIsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xMSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzExID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTEsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0xMCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMTA7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xMCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzEwID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMTAtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xMC1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8xMCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMTAsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC05IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV85O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItOSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzkgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici05LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItOS1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV85ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl85LCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtOCIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfODtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTgiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl84ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItOC1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTgtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfOCA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfOCwge30pO1xuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTciLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzc7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici03IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNyA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTctY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici03LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzcgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzcsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC02IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV82O1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItNiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzYgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici02LWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItNi1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV82ID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl82LCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtNSIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfNTtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTUiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl81ID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItNS1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTUtY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfNSA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfNSwge30pO1xuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTQiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzQ7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici00IiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfNCA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTQtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici00LWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzQgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzQsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXdpZGdldC0zIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldFF1aWV0Iiwic291cmNlIjoie1xuICAvLyBXYWl0IGZvciBvdXRwdXQgdG8gYmUgd3JpdHRlbiB0byB0aGUgRE9NLCB0aGVuIHRyaWdnZXIgd2lkZ2V0IHJlbmRlcmluZ1xuICBhd2FpdCBfd2Vicl92YWx1ZV8zO1xuICBpZiAod2luZG93LkhUTUxXaWRnZXRzKSB7XG4gICAgd2luZG93LkhUTUxXaWRnZXRzLnN0YXRpY1JlbmRlcigpO1xuICB9XG4gIGlmICh3aW5kb3cuUGFnZWRUYWJsZURvYykge1xuICAgIHdpbmRvdy5QYWdlZFRhYmxlRG9jLmluaXRBbGwoKTtcbiAgfVxufVxuIn0seyJjZWxsTmFtZSI6IndlYnItMyIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXQiLCJzb3VyY2UiOiJ2aWV3b2YgX3dlYnJfZWRpdG9yXzMgPSB7XG4gIGNvbnN0IHsgV2ViUkV4ZXJjaXNlRWRpdG9yLCBiNjREZWNvZGUgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG4gIGNvbnN0IHNjcmlwdENvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici0zLWNvbnRlbnRzXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgYmxvY2sgPSBKU09OLnBhcnNlKGI2NERlY29kZShzY3JpcHRDb250ZW50KSk7XG5cbiAgY29uc3Qgb3B0aW9ucyA9IE9iamVjdC5hc3NpZ24oeyBpZDogYHdlYnItMy1jb250ZW50c2AgfSwgYmxvY2suYXR0cik7XG4gIGNvbnN0IGVkaXRvciA9IG5ldyBXZWJSRXhlcmNpc2VFZGl0b3Iod2ViUk9qcy53ZWJSUHJvbWlzZSwgYmxvY2suY29kZSwgb3B0aW9ucyk7XG5cbiAgcmV0dXJuIGVkaXRvci5jb250YWluZXI7XG59XG5fd2Vicl92YWx1ZV8zID0gd2ViUk9qcy5wcm9jZXNzKF93ZWJyX2VkaXRvcl8zLCB7fSk7XG4ifSx7ImNlbGxOYW1lIjoid2Vici13aWRnZXQtMiIsImlubGluZSI6ZmFsc2UsIm1ldGhvZE5hbWUiOiJpbnRlcnByZXRRdWlldCIsInNvdXJjZSI6IntcbiAgLy8gV2FpdCBmb3Igb3V0cHV0IHRvIGJlIHdyaXR0ZW4gdG8gdGhlIERPTSwgdGhlbiB0cmlnZ2VyIHdpZGdldCByZW5kZXJpbmdcbiAgYXdhaXQgX3dlYnJfdmFsdWVfMjtcbiAgaWYgKHdpbmRvdy5IVE1MV2lkZ2V0cykge1xuICAgIHdpbmRvdy5IVE1MV2lkZ2V0cy5zdGF0aWNSZW5kZXIoKTtcbiAgfVxuICBpZiAod2luZG93LlBhZ2VkVGFibGVEb2MpIHtcbiAgICB3aW5kb3cuUGFnZWRUYWJsZURvYy5pbml0QWxsKCk7XG4gIH1cbn1cbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLTIiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0Iiwic291cmNlIjoidmlld29mIF93ZWJyX2VkaXRvcl8yID0ge1xuICBjb25zdCB7IFdlYlJFeGVyY2lzZUVkaXRvciwgYjY0RGVjb2RlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lO1xuICBjb25zdCBzY3JpcHRDb250ZW50ID0gZG9jdW1lbnQucXVlcnlTZWxlY3Rvcihgc2NyaXB0W3R5cGU9XFxcIndlYnItMi1jb250ZW50c1xcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGJsb2NrID0gSlNPTi5wYXJzZShiNjREZWNvZGUoc2NyaXB0Q29udGVudCkpO1xuXG4gIGNvbnN0IG9wdGlvbnMgPSBPYmplY3QuYXNzaWduKHsgaWQ6IGB3ZWJyLTItY29udGVudHNgIH0sIGJsb2NrLmF0dHIpO1xuICBjb25zdCBlZGl0b3IgPSBuZXcgV2ViUkV4ZXJjaXNlRWRpdG9yKHdlYlJPanMud2ViUlByb21pc2UsIGJsb2NrLmNvZGUsIG9wdGlvbnMpO1xuXG4gIHJldHVybiBlZGl0b3IuY29udGFpbmVyO1xufVxuX3dlYnJfdmFsdWVfMiA9IHdlYlJPanMucHJvY2Vzcyhfd2Vicl9lZGl0b3JfMiwge30pO1xuIn0seyJjZWxsTmFtZSI6IndlYnItd2lkZ2V0LTEiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ7XG4gIC8vIFdhaXQgZm9yIG91dHB1dCB0byBiZSB3cml0dGVuIHRvIHRoZSBET00sIHRoZW4gdHJpZ2dlciB3aWRnZXQgcmVuZGVyaW5nXG4gIGF3YWl0IF93ZWJyX3ZhbHVlXzE7XG4gIGlmICh3aW5kb3cuSFRNTFdpZGdldHMpIHtcbiAgICB3aW5kb3cuSFRNTFdpZGdldHMuc3RhdGljUmVuZGVyKCk7XG4gIH1cbiAgaWYgKHdpbmRvdy5QYWdlZFRhYmxlRG9jKSB7XG4gICAgd2luZG93LlBhZ2VkVGFibGVEb2MuaW5pdEFsbCgpO1xuICB9XG59XG4ifSx7ImNlbGxOYW1lIjoid2Vici0xIiwiaW5saW5lIjpmYWxzZSwibWV0aG9kTmFtZSI6ImludGVycHJldCIsInNvdXJjZSI6InZpZXdvZiBfd2Vicl9lZGl0b3JfMSA9IHtcbiAgY29uc3QgeyBXZWJSRXhlcmNpc2VFZGl0b3IsIGI2NERlY29kZSB9ID0gd2luZG93Ll9leGVyY2lzZV9vanNfcnVudGltZTtcbiAgY29uc3Qgc2NyaXB0Q29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ3ZWJyLTEtY29udGVudHNcXFwiXWApLnRleHRDb250ZW50O1xuICBjb25zdCBibG9jayA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKHNjcmlwdENvbnRlbnQpKTtcblxuICBjb25zdCBvcHRpb25zID0gT2JqZWN0LmFzc2lnbih7IGlkOiBgd2Vici0xLWNvbnRlbnRzYCB9LCBibG9jay5hdHRyKTtcbiAgY29uc3QgZWRpdG9yID0gbmV3IFdlYlJFeGVyY2lzZUVkaXRvcih3ZWJST2pzLndlYlJQcm9taXNlLCBibG9jay5jb2RlLCBvcHRpb25zKTtcblxuICByZXR1cm4gZWRpdG9yLmNvbnRhaW5lcjtcbn1cbl93ZWJyX3ZhbHVlXzEgPSB3ZWJST2pzLnByb2Nlc3MoX3dlYnJfZWRpdG9yXzEsIHt9KTtcbiJ9LHsiY2VsbE5hbWUiOiJ3ZWJyLXByZWx1ZGUiLCJpbmxpbmUiOmZhbHNlLCJtZXRob2ROYW1lIjoiaW50ZXJwcmV0UXVpZXQiLCJzb3VyY2UiOiJ3ZWJST2pzID0ge1xuICBjb25zdCB7IFdlYlIsIENoYW5uZWxUeXBlIH0gPSB3aW5kb3cuX2V4ZXJjaXNlX29qc19ydW50aW1lLldlYlI7XG4gIGNvbnN0IHtcbiAgICBXZWJSRXZhbHVhdG9yLFxuICAgIFdlYlJFbnZpcm9ubWVudE1hbmFnZXIsXG4gICAgc2V0dXBSLFxuICAgIGI2NERlY29kZSxcbiAgICBjb2xsYXBzZVBhdGhcbiAgfSA9IHdpbmRvdy5fZXhlcmNpc2Vfb2pzX3J1bnRpbWU7XG5cbiAgY29uc3Qgc3RhdHVzQ29udGFpbmVyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJleGVyY2lzZS1sb2FkaW5nLXN0YXR1c1wiKTtcbiAgY29uc3QgaW5kaWNhdG9yQ29udGFpbmVyID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoXCJleGVyY2lzZS1sb2FkaW5nLWluZGljYXRvclwiKTtcbiAgaW5kaWNhdG9yQ29udGFpbmVyLmNsYXNzTGlzdC5yZW1vdmUoXCJkLW5vbmVcIik7XG5cbiAgbGV0IHN0YXR1c1RleHQgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KFwiZGl2XCIpXG4gIHN0YXR1c1RleHQuY2xhc3NMaXN0ID0gXCJleGVyY2lzZS1sb2FkaW5nLWRldGFpbHNcIjtcbiAgc3RhdHVzVGV4dCA9IHN0YXR1c0NvbnRhaW5lci5hcHBlbmRDaGlsZChzdGF0dXNUZXh0KTtcbiAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBJbml0aWFsaXNlYDtcblxuICAvLyBIb2lzdCBpbmRpY2F0b3Igb3V0IGZyb20gZmluYWwgc2xpZGUgd2hlbiBydW5uaW5nIHVuZGVyIHJldmVhbFxuICBjb25zdCByZXZlYWxTdGF0dXMgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKFwiLnJldmVhbCAuZXhlcmNpc2UtbG9hZGluZy1pbmRpY2F0b3JcIik7XG4gIGlmIChyZXZlYWxTdGF0dXMpIHtcbiAgICByZXZlYWxTdGF0dXMucmVtb3ZlKCk7XG4gICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvcihcIi5yZXZlYWwgPiAuc2xpZGVzXCIpLmFwcGVuZENoaWxkKHJldmVhbFN0YXR1cyk7XG4gIH1cblxuICAvLyBNYWtlIGFueSByZXZlYWwgc2xpZGVzIHdpdGggbGl2ZSBjZWxscyBzY3JvbGxhYmxlXG4gIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoXCIucmV2ZWFsIC5leGVyY2lzZS1jZWxsXCIpLmZvckVhY2goKGVsKSA9PiB7XG4gICAgZWwuY2xvc2VzdCgnc2VjdGlvbi5zbGlkZScpLmNsYXNzTGlzdC5hZGQoXCJzY3JvbGxhYmxlXCIpO1xuICB9KVxuXG4gIC8vIHdlYlIgc3VwcGxlbWVudGFsIGRhdGEgYW5kIG9wdGlvbnNcbiAgY29uc3QgZGF0YUNvbnRlbnQgPSBkb2N1bWVudC5xdWVyeVNlbGVjdG9yKGBzY3JpcHRbdHlwZT1cXFwid2Vici1kYXRhXFxcIl1gKS50ZXh0Q29udGVudDtcbiAgY29uc3QgZGF0YSA9IEpTT04ucGFyc2UoYjY0RGVjb2RlKGRhdGFDb250ZW50KSk7XG5cbiAgLy8gR3JhYiBsaXN0IG9mIHJlc291cmNlcyB0byBiZSBkb3dubG9hZGVkXG4gIGNvbnN0IGZpbGVzQ29udGVudCA9IGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3IoYHNjcmlwdFt0eXBlPVxcXCJ2ZnMtZmlsZVxcXCJdYCkudGV4dENvbnRlbnQ7XG4gIGNvbnN0IGZpbGVzID0gSlNPTi5wYXJzZShiNjREZWNvZGUoZmlsZXNDb250ZW50KSk7XG5cbiAgLy8gSW5pdGlhbGlzZSB3ZWJSIGFuZCBzZXR1cCBmb3IgUiBjb2RlIGV2YWx1YXRpb25cbiAgbGV0IHdlYlJQcm9taXNlID0gKGFzeW5jICh3ZWJSKSA9PiB7XG4gICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyB3ZWJSYDtcbiAgICBhd2FpdCB3ZWJSLmluaXQoKTtcblxuICAgIC8vIEluc3RhbGwgcHJvdmlkZWQgbGlzdCBvZiBwYWNrYWdlc1xuICAgIC8vIEVuc3VyZSB3ZWJSIGRlZmF1bHQgcmVwbyBpcyBpbmNsdWRlZFxuICAgIGRhdGEucGFja2FnZXMucmVwb3MucHVzaChcImh0dHBzOi8vcmVwby5yLXdhc20ub3JnXCIpXG4gICAgYXdhaXQgZGF0YS5wYWNrYWdlcy5wa2dzLm1hcCgocGtnKSA9PiAoKSA9PiB7XG4gICAgICBzdGF0dXNUZXh0LnRleHRDb250ZW50ID0gYERvd25sb2FkaW5nIHBhY2thZ2U6ICR7cGtnfWA7XG4gICAgICByZXR1cm4gd2ViUi5ldmFsUlZvaWQoYFxuICAgICAgICB3ZWJyOjppbnN0YWxsKHBrZywgcmVwb3MgPSByZXBvcylcbiAgICAgICAgbGlicmFyeShwa2csIGNoYXJhY3Rlci5vbmx5ID0gVFJVRSlcbiAgICAgIGAsIHsgZW52OiB7XG4gICAgICAgIHBrZzogcGtnLFxuICAgICAgICByZXBvczogZGF0YS5wYWNrYWdlcy5yZXBvcyxcbiAgICAgIH19KTtcbiAgICB9KS5yZWR1Y2UoKGN1ciwgbmV4dCkgPT4gY3VyLnRoZW4obmV4dCksIFByb21pc2UucmVzb2x2ZSgpKTtcblxuICAgIC8vIERvd25sb2FkIGFuZCBpbnN0YWxsIHJlc291cmNlc1xuICAgIGF3YWl0IGZpbGVzLm1hcCgoZmlsZSkgPT4gYXN5bmMgKCkgPT4ge1xuICAgICAgY29uc3QgbmFtZSA9IGZpbGUuc3Vic3RyaW5nKGZpbGUubGFzdEluZGV4T2YoJy8nKSArIDEpO1xuICAgICAgc3RhdHVzVGV4dC50ZXh0Q29udGVudCA9IGBEb3dubG9hZGluZyByZXNvdXJjZTogJHtuYW1lfWA7XG4gICAgICBjb25zdCByZXNwb25zZSA9IGF3YWl0IGZldGNoKGZpbGUpO1xuICAgICAgaWYgKCFyZXNwb25zZS5vaykge1xuICAgICAgICB0aHJvdyBuZXcgRXJyb3IoYENhbid0IGRvd25sb2FkIFxcYCR7ZmlsZX1cXGAuIEVycm9yICR7cmVzcG9uc2Uuc3RhdHVzfTogXCIke3Jlc3BvbnNlLnN0YXR1c1RleHR9XCIuYCk7XG4gICAgICB9XG4gICAgICBjb25zdCBkYXRhID0gYXdhaXQgcmVzcG9uc2UuYXJyYXlCdWZmZXIoKTtcblxuICAgICAgLy8gU3RvcmUgVVJMcyBpbiB0aGUgY3dkIHdpdGhvdXQgYW55IHN1YmRpcmVjdG9yeSBzdHJ1Y3R1cmVcbiAgICAgIGlmIChmaWxlLmluY2x1ZGVzKFwiOi8vXCIpKSB7XG4gICAgICAgIGZpbGUgPSBuYW1lO1xuICAgICAgfVxuXG4gICAgICAvLyBDb2xsYXBzZSBoaWdoZXIgZGlyZWN0b3J5IHN0cnVjdHVyZVxuICAgICAgZmlsZSA9IGNvbGxhcHNlUGF0aChmaWxlKTtcblxuICAgICAgLy8gQ3JlYXRlIGRpcmVjdG9yeSB0cmVlLCBpZ25vcmluZyBcImRpcmVjdG9yeSBleGlzdHNcIiBWRlMgZXJyb3JzXG4gICAgICBjb25zdCBwYXJ0cyA9IGZpbGUuc3BsaXQoJy8nKS5zbGljZSgwLCAtMSk7XG4gICAgICBsZXQgcGF0aCA9ICcnO1xuICAgICAgd2hpbGUgKHBhcnRzLmxlbmd0aCA+IDApIHtcbiAgICAgICAgcGF0aCArPSBwYXJ0cy5zaGlmdCgpICsgJy8nO1xuICAgICAgICBjb25zdCBhbmFseXNpcyA9IGF3YWl0IHdlYlIuRlMuYW5hbHl6ZVBhdGgocGF0aCk7XG4gICAgICAgIGlmICghYW5hbHlzaXMuZXhpc3RzKSB7XG4gICAgICAgICAgdHJ5IHtcbiAgICAgICAgICAgIGF3YWl0IHdlYlIuRlMubWtkaXIocGF0aCk7XG4gICAgICAgICAgfSBjYXRjaCAoZSkge1xuICAgICAgICAgICAgdGhyb3cgbmV3IEVycm9yKGBGaWxlc3lzdGVtIEVycm9yOiBcIiR7ZS5tZXNzYWdlfVwiLmApO1xuICAgICAgICAgIH1cbiAgICAgICAgfVxuICAgICAgfVxuXG4gICAgICAvLyBXcml0ZSB0aGlzIGZpbGUgdG8gdGhlIFZGU1xuICAgICAgcmV0dXJuIGF3YWl0IHdlYlIuRlMud3JpdGVGaWxlKGZpbGUsIG5ldyBVaW50OEFycmF5KGRhdGEpKTtcbiAgICB9KS5yZWR1Y2UoKGN1ciwgbmV4dCkgPT4gY3VyLnRoZW4obmV4dCksIFByb21pc2UucmVzb2x2ZSgpKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgSW5zdGFsbGluZyB3ZWJSIHNoaW1zYDtcbiAgICBhd2FpdCB3ZWJSLmV2YWxSVm9pZChgd2Vicjo6c2hpbV9pbnN0YWxsKClgKTtcblxuICAgIHN0YXR1c1RleHQudGV4dENvbnRlbnQgPSBgV2ViUiBlbnZpcm9ubWVudCBzZXR1cGA7XG4gICAgYXdhaXQgc2V0dXBSKHdlYlIsIGRhdGEpO1xuXG4gICAgc3RhdHVzVGV4dC5yZW1vdmUoKTtcbiAgICBpZiAoc3RhdHVzQ29udGFpbmVyLmNoaWxkcmVuLmxlbmd0aCA9PSAwKSB7XG4gICAgICBzdGF0dXNDb250YWluZXIucGFyZW50Tm9kZS5yZW1vdmUoKTtcbiAgICB9XG4gICAgcmV0dXJuIHdlYlI7XG4gIH0pKG5ldyBXZWJSKGRhdGEub3B0aW9ucykpO1xuXG4gIC8vIEtlZXAgdHJhY2sgb2YgaW5pdGlhbCBPSlMgYmxvY2sgcmVuZGVyXG4gIGNvbnN0IHJlbmRlcmVkT2pzID0ge307XG5cbiAgY29uc3QgcHJvY2VzcyA9IGFzeW5jIChjb250ZXh0LCBpbnB1dHMpID0+IHtcbiAgICBjb25zdCB3ZWJSID0gYXdhaXQgd2ViUlByb21pc2U7XG4gICAgY29uc3QgZXZhbHVhdG9yID0gbmV3IFdlYlJFdmFsdWF0b3Iod2ViUiwgY29udGV4dClcbiAgICBhd2FpdCBldmFsdWF0b3IucHJvY2VzcyhpbnB1dHMpO1xuICAgIHJldHVybiBldmFsdWF0b3IuY29udGFpbmVyO1xuICB9XG5cbiAgcmV0dXJuIHtcbiAgICBwcm9jZXNzLFxuICAgIHdlYlJQcm9taXNlLFxuICAgIHJlbmRlcmVkT2pzLFxuICB9O1xufVxuIn1dfQ==
+</script>
+<div id="exercise-loading-indicator" class="exercise-loading-indicator d-none d-flex align-items-center gap-2">
+<div id="exercise-loading-status" class="d-flex gap-2">
+
+</div>
+<div class="spinner-grow spinner-grow-sm">
+
+</div>
+</div>
+<script type="vfs-file">
+W10=
+</script>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script type="ojs-module-contents">
+eyJjb250ZW50cyI6W119
+</script>
+<script type="module">
+if (window.location.protocol === "file:") { alert("The OJS runtime does not work with file:// URLs. Please use a web server to view this document."); }
+window._ojs.paths.runtimeToDoc = "../../..";
+window._ojs.paths.runtimeToRoot = "../../../..";
+window._ojs.paths.docToRoot = "..";
+window._ojs.selfContained = false;
+window._ojs.runtime.interpretFromScriptTags();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,33 @@
+:root {
+  --football-ink: #15354a;
+  --football-teal: #087b70;
+}
+#title-block-header {
+  border-bottom: 4px solid var(--football-teal);
+  padding-block: .3rem 1rem;
+}
+h1, h2, h3 { color: var(--football-ink); }
+h2 { margin-top: 2.5rem; }
+figure img { max-width: 100%; height: auto; border-radius: .3rem; }
+figure:has(img.hero-photo) { margin-inline: auto; }
+img.hero-photo { width: 100%; max-height: 28rem; object-fit: cover; object-position: center 38%; }
+figcaption { color: #384f5f; font-size: .9rem; }
+table { font-size: .96rem; }
+@media (max-width: 640px) {
+  .columns { display: block; }
+  .columns .column { width: 100% !important; }
+}
+details {
+  background: #f1f7f6;
+  border: 1px solid #c8dedb;
+  border-radius: .4rem;
+  margin-block: 1rem 1.7rem;
+  padding: .68rem .95rem;
+}
+details summary {
+  color: #07584e;
+  cursor: pointer;
+  font-weight: 650;
+}
+details[open] summary { margin-bottom: .65rem; }
+details p:last-child, details ol:last-child { margin-bottom: .2rem; }

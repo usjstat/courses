@@ -1,0 +1,992 @@
+---
+title: "Bayesian Generalized Linear Regression through Soccer"
+subtitle: "DSA 604 Bayesian Computation · Session 06 · Generalized and Hierarchical Models"
+author: "Dr. Rajitha M. Silva · University of Sri Jayewardenepura"
+format:
+  live-html:
+    toc: true
+    toc-depth: 2
+    theme: cosmo
+    css: lesson.css
+engine: markdown
+webr:
+  cell-options:
+    edit: true
+    runbutton: true
+    startover: true
+    autorun: false
+    output: true
+---
+
+![A coach and players at the touchline during a substitution.](figures/match-substitution.jpg){.hero-photo fig-alt="Soccer players and officials during a substitution"}
+
+Your team is losing 1–0. You are the coach. It is the 55th minute, and you have yet to make a substitution. **Would you send on a fresh player now, or wait to see how the game develops?**
+
+Myers offered three deadlines. In our paper, Tim Swartz and I first examined what happened when teams followed his rule. We then asked a different question about goals and built a model to answer it. We will follow the same path here, one match and one idea at a time. We will use it to learn the full Bayesian GLM workflow, from choosing a likelihood to interpreting and checking predictions.
+
+[Read the paper · *Analysis of Substitution Times in Soccer*](downloads/Silva_Swartz_Substitution_Times.pdf)
+
+::: {.callout-tip title="How to use this lesson"}
+Pause when you see **Try it**. Give your answer before opening **Show answer**. In an R editor, select **Run Code** and then change the value suggested above it. Each editor runs independently. The first run can take a moment while R loads in your browser.
+:::
+
+## 1. Myers gives the coach a rule
+
+Myers (2012) used data from four major European leagues, Major League Soccer and the 2010 World Cup. He used a **regression tree** to search for useful cutoffs. A tree splits observations into groups using questions such as “Was the substitution before this minute?” In this case, the aim was to find a pattern linked to teams improving their goal differential.
+
+Myers proposed that a losing team make its first substitution before minute **58**, its second before **73**, and its third before **79**. If tied or ahead, the team could substitute at its discretion. That is the broad rule. Our paper works through the details of when it applies.
+
+![Myers’s three proposed cutoffs for a team that is behind.](figures/myers-rule.png){fig-alt="Match timeline with proposed substitution deadlines at minutes 58, 73 and 79"}
+
+**Goal differential** means goals scored minus goals conceded. If your team goes from 0–2 to 1–2, its differential improves from $-2$ to $-1$. It still loses. Myers used improvement in goal differential as the outcome, and reported improvement in **42.27%** of cases that followed the rule and **20.52%** of cases that did not.
+
+### Try it · Did the rule reward a win?
+
+Team B is 0–2 down at the point used to start measuring improvement. It finishes 1–2. Did B improve its goal differential? Did B win?
+
+<details>
+<summary>Show answer</summary>
+
+The differential improved by one goal, from $-2$ to $-1$. B lost the match. Improvement in goal differential and winning are different outcomes.
+
+</details>
+
+## 2. We check what counted as following the rule
+
+A rule that sounds simple can get complicated when you apply it to a real match. Imagine a team falls behind in minute 50 and equalizes in minute 56. If it substitutes in minute 54, it is behind at the substitution. If it substitutes in minute 57, it has already equalized. In the paper’s worked example, the rule applies in the first situation and does not apply in the second. We needed to say exactly **when the rule applied**, **when a team followed it**, and **from which match state we measured improvement**.
+
+After spelling out the rule, we reanalysed the same competitions with some exclusions due to data availability. The pattern was similar: **40.07%** improvement when the rule was followed and **17.90%** otherwise. Adding three more English Premier League seasons gave **39.01%** and **20.48%**, respectively.
+
+![Myers’s reported percentages and our reanalysis of the same competitions show a similar descriptive gap.](figures/myers-comparison.png){fig-alt="Paired bars compare goal differential improvement for cases that followed and did not follow the rule in the two analyses"}
+
+That leaves a question. **Were the teams in the two groups comparable?** Strong teams may have more options on the bench. If they also score more readily, some of the observed difference could be due to team strength. In our data, stronger teams followed the rule on about **37%** of their eligible occasions, compared with **30%** for weaker teams. This made strength worth investigating. See Sections 2 and 2.2 of the paper.
+
+### Try it · Give the coach a second explanation
+
+Suppose the teams following the rule tend to be stronger and would score more often even if they followed the same tactics as everyone else. What would you want to know before attributing their better results to the rule?
+
+<details>
+<summary>Show answer</summary>
+
+You would want to compare teams that were similar in strength and faced similar match situations. Team strength can be associated with both substitution choices and the outcome. This is **confounding**. Coaches chose when to substitute, so the percentages alone cannot tell us what would happen if we instructed a coach to follow the rule.
+
+</details>
+
+## 3. We change the question and build one row
+
+Imagine the same camera footage viewed a different way. Play the match until the next goal. Pause **just before the ball goes in**. If one team is already behind, record whether that team or the leading team scored. That is the observation in our alternative analysis.
+
+![A scores first at 53′. B substitutes at 60′ and equalizes at 67′.](figures/match-timeline.png){fig-alt="Fictional match timeline showing the first goal, a substitution, and an equalizer"}
+
+At minute 53, the score was tied just before A scored, so we skip that goal. At minute 60, B substitutes, but there is no goal to record. At minute 67, B scores while it is still the trailing team immediately before the goal. **That is one row.**
+
+| What happened just before the goal? | What goes in the row? | Example |
+|:--|:--|:--|
+| When was the goal? | Match minute, $t$ | 67 |
+| Who scored it? | $y=1$ for the trailing side, $y=0$ for the leading side | 1, since B scored |
+| Which team had substituted more? | $s=1$ if the trailing side had used more, $0$ if equal, $-1$ if fewer | 1, if B had used one and A none |
+| Which team was stronger? | $z$, relative strength of the trailing side, allowing for home advantage | $-0.4$ in this example, so B was weaker |
+
+A team’s season scoring margin is its average goals scored minus goals conceded per match. The paper compares the teams’ season margins and adjusts for home advantage. A positive $z$ favours the trailing team. A value of zero describes an even matchup after that adjustment.
+
+| | Myers’s rule analysis | Our alternative analysis |
+|:--|:--|:--|
+| Unit | A team’s occasion to follow the rule | A goal when one team was already behind |
+| Outcome | Did goal differential improve? | Did the trailing team score that goal? |
+| Substitution information | Did the team follow the three deadlines? | Had the trailing team made fewer, equal or more substitutions than its opponent? |
+| Main question | How did teams following the rule fare? | For a goal in this match situation, which side was more likely to score it? |
+
+A match can contribute several eligible goals. A period without a goal does not produce an observation. Keep this in mind when reading a probability from the model. It refers to **who scores, given that a goal occurs while one side is behind**. It says nothing by itself about how soon another goal occurs.
+
+### Try it in R · Who was trailing?
+
+Run the code for the 67th-minute goal. Then set `scorer <- "A"` while keeping A ahead before the goal. Finally change `goals_A` to 0 so the teams are tied before the goal. Predict what the row will say each time.
+
+```{webr}
+# Match state immediately before the goal
+minute <- 67
+goals_A <- 1
+goals_B <- 0
+subs_A <- 0
+subs_B <- 1
+scorer <- "B"
+z_B_relative_to_A <- -0.4  # Includes home advantage
+
+if (goals_A == goals_B) {
+  cat("Tied before the goal. This event is excluded.\n")
+} else {
+  trailing <- if (goals_A < goals_B) "A" else "B"
+  subs_difference <- if (trailing == "B") subs_B - subs_A else subs_A - subs_B
+  z <- if (trailing == "B") z_B_relative_to_A else -z_B_relative_to_A
+  print(data.frame(minute, trailing, scorer,
+                   y = as.integer(scorer == trailing),
+                   s = sign(subs_difference), z))
+}
+```
+
+<details>
+<summary>Show answer</summary>
+
+B is behind before the goal in both of the first two scenarios. If B scores, $y=1$. If A scores, $y=0$. The substitution comparison stays at $s=1$ in both scenarios because B had already used one more substitution. With a tie just before the goal, there is no trailing team, so the goal does not produce a row.
+
+</details>
+
+## 4. Bayesian generalized linear regression
+
+Start with what you record from the match. **The outcome determines which likelihood makes sense.** The same match footage could give you any of these datasets.
+
+| What is one observation? | Likelihood | Link |
+|:--|:--|:--|
+| Which team scored an eligible goal? | Bernoulli for one 0 or 1 | Logit |
+| How many of 20 comparable eligible goals were scored by the trailing team? | Binomial for independent trials with a common probability | Logit |
+| How many goals occurred in an observed period? | Poisson for a count, as a starting model | Log |
+| How far did a player run above or below their usual distance? | Normal for a continuous difference, if the distribution fits | Identity |
+
+A generalized linear model has three parts.
+
+1. **Likelihood.** Say what outcomes are possible and how they vary given the predictors. In the paper a goal is credited to one of two sides, so we start with a Bernoulli likelihood.
+2. **Linear predictor.** Start with a baseline and add the contributions for the match situation. Call the sum $\eta$. The numbers we estimate are the coefficients on these contributions.
+3. **Link.** Connect the conditional mean $\mu$ to the linear predictor through $g(\mu)=\eta$. An identity link gives $\mu=\eta$. A log link gives $\mu=\exp(\eta)>0$. A logit link gives $p=1/(1+\exp(-\eta))$, which stays between zero and one.
+
+A **Bayesian** GLM adds priors for the unknown coefficients and any other parameters. We update those priors with the likelihood. The resulting **posterior distribution** describes which combinations of coefficients are plausible after seeing the data. We use its draws to estimate effects, predict new outcomes, and check the model.
+
+### Try it in R · Two football questions, two different models
+
+Suppose there were 8 goals in 200 observed minutes earlier in several matches and 14 in 200 minutes later. To model **how many goals occurred**, use a Poisson likelihood. If $r$ is the rate per minute and $E$ is the number of observed minutes, the expected count is $Er$. Its log is $\log E+\log r$. We call $\log E$ an **offset**, because its coefficient is fixed at 1.
+
+Run the code, then change the later exposure from 200 to 400 without changing the count. Does a higher count still suggest a higher scoring rate?
+
+```{webr}
+goals <- c(8, 14)
+minutes <- c(200, 200)
+set.seed(604)
+# Gamma prior on each rate: shape 2, rate 40.
+# The Poisson likelihood adds observed goals to shape and minutes to rate.
+earlier <- rgamma(4000, 2 + goals[1], rate = 40 + minutes[1])
+later <- rgamma(4000, 2 + goals[2], rate = 40 + minutes[2])
+print(round(rbind(earlier_rate = quantile(earlier, c(.025, .5, .975)),
+                  later_rate = quantile(later, c(.025, .5, .975)),
+                  rate_ratio = quantile(later / earlier, c(.025, .5, .975))), 3))
+print(c(expected_goals_in_10_minutes = mean(10 * later),
+        chance_of_any_goal = mean(rpois(length(later), 10 * later) > 0)))
+```
+
+<details>
+<summary>Show answer</summary>
+
+With 400 later minutes, the observed rates are 8/200 = 0.040 and 14/400 = 0.035 goals per minute. The later period has more goals and a lower observed rate. The Gamma posterior also shifts. This Poisson model answers how often goals occur. The paper’s logistic model answers who scores an eligible goal. If a Poisson model regularly understates the spread of counts at comparable exposures, a negative binomial likelihood is one option.
+
+</details>
+
+## 5. We build the paper’s logistic model
+
+### Start with a single probability
+
+Imagine ten eligible goals in otherwise similar situations. If the trailing side scored six, the observed fraction would be $6/10=0.60$. The corresponding odds would be six for and four against, or $6:4=1.5$.
+
+For one event, the outcome is 1 or 0. A **Bernoulli model** says the chances of these are $p$ and $1-p$. Two candidate probabilities make different predictions about the same result. For instance, six goals by the trailing side and four by the leader give a likelihood proportional to $p^6(1-p)^4$. The data favour values near 0.60 over values near 0 or 1. In a real match, $p$ can also change with the teams and the situation.
+
+### Let the match situation change that probability
+
+When we add up the contributions from strength, match time and substitutions, the total can be any number. A probability has to stay between 0 and 1. So we add the contributions on the **log-odds** scale and then convert the result back to a probability. The **logit** is the link that makes this possible.
+
+![A total log-odds of zero gives 0.50. A positive total gives a probability above 0.50.](figures/logit-to-probability.png){fig-alt="Inverse-logit curve with examples at log-odds 0, 0.20 and 1.00"}
+
+Here is the model from the paper, in the order you can build it on the board:
+
+$$
+\underbrace{\log\left(\frac{p}{1-p}\right)}_{\text{total log-odds}}
+=\underbrace{\beta_{0t}}_{\text{start at minute }t}
++\underbrace{\lambda z}_{\text{adjust for relative strength}}
++\underbrace{\beta_{1t}s}_{\text{adjust for substitutions}}.
+$$
+
+1. **Start at the minute.** $\beta_{0t}$ gives the baseline when the teams are evenly matched and have used the same number of substitutes. It can differ between minute 50 and minute 80.
+2. **Adjust for strength.** $\lambda z$ shifts the total. With a positive strength coefficient, a stronger trailing team gets a higher probability. An even matchup has $z=0$.
+3. **Adjust for substitutions.** $\beta_{1t}s$ shifts the total up or down according to the substitution comparison. When usage is equal, $s=0$, so this term is zero. $\beta_{1t}$ can change with the minute.
+
+Suppose at minute 67 the baseline is 0.20, the matchup is even, and substitutions are equal. Only the baseline contributes. The model gives $\operatorname{logit}^{-1}(0.20)\approx0.55$. The interpretation is **about a 55% chance that the trailing side scores that goal, conditional on an eligible goal occurring in that situation**.
+
+### Try it in R · Change one thing at a time
+
+Run with an even matchup and no substitution effect. Then change `substitution_coef` to 0.15. Finally change `z` to 0.5. Which edit can separate the three bars? Which shifts them all?
+
+```{webr}
+z <- 0
+strength_coef <- 1
+baseline <- 0.20
+substitution_coef <- 0
+s <- -1:1
+eta <- strength_coef * z + baseline + substitution_coef * s
+p <- plogis(eta)
+labels <- c("Fewer", "Same", "More")
+cat("Predicted probabilities:\n")
+print(setNames(round(p, 3), labels))
+barplot(p, names.arg = labels, ylim = c(0, 1),
+        col = c("#a64224", "#566d7e", "#087b70"),
+        xlab = "Substitutions used by the trailing team",
+        ylab = "Pr(trailing team scores the eligible goal)")
+abline(h = 0.5, lty = 2)
+```
+
+<details>
+<summary>Show answer</summary>
+
+At first the bars are all about 0.55. When `substitution_coef` is 0.15, the bars represent log-odds 0.05, 0.20 and 0.35, or probabilities of roughly 0.51, 0.55 and 0.59. Raising relative strength to 0.5 adds 0.5 to each log-odds when the strength coefficient is 1. All three probabilities increase. The bar heights do not necessarily increase by the same number of percentage points.
+
+</details>
+
+### We use simulation to see what confounding can do
+
+The two match groups are hard to compare when one is stronger. To see this clearly, imagine we control the data. We generate **2,989 fictional goal events**, the same count as the paper’s second-half analysis. We build in three facts:
+
+1. Stronger trailing teams tend to be in the **more substitutions** group.
+2. Stronger trailing teams are more likely to score an eligible goal.
+3. In the starting simulation, substitutions add **zero** to the log-odds at a fixed strength and minute.
+
+![Simulated data. Average strength and the crude goal share are both higher in the more-substitutions group.](figures/simulated-crude-pattern.png){fig-alt="Two simulated bar charts show increasing relative strength and scoring fractions across the substitution groups"}
+
+Read the left panel first. The substitution groups differ in strength. Now read the right panel. The group that used more substitutions scored a greater share of goals. This is possible even though we set the substitution coefficient to zero.
+
+### Try it in R · Fit a crude comparison and an adjusted one
+
+The first fit uses substitution status by itself. The second fit adds strength and a simple time term. Run the code and compare the `Estimate` for `s` in the two rows. Then change `beta1 <- 0` to `beta1 <- 0.15` and run again.
+
+```{webr}
+beta1 <- 0  # True substitution coefficient in the simulated data
+
+set.seed(604)
+minutes <- 46:90
+n <- 2989
+minute <- sample(minutes, n, replace = TRUE,
+                 prob = seq(1, 1.6, length.out = length(minutes)))
+z <- pmin(1.5, pmax(-1.5, rnorm(n, mean = -0.15, sd = 0.60)))
+
+# Stronger trailing teams are more likely to have a substitution advantage.
+# Time also affects the distribution of the substitution comparison.
+late <- (minute - 68) / 22
+choice <- cbind(exp(-0.65 * z + 0.45 * late),
+                exp(-0.55 * late),
+                exp(0.65 * z + 0.45 * late))
+choice <- choice / rowSums(choice)
+u <- runif(n)
+s <- ifelse(u < choice[, 1], -1L,
+            ifelse(u < choice[, 1] + choice[, 2], 0L, 1L))
+beta0 <- 0.20 + 0.10 * cos(pi * (minute - 46) / 44)
+y <- rbinom(n, size = 1, prob = plogis(z + beta0 + beta1 * s))
+soccer <- data.frame(minute, z, s, y)
+print(with(soccer, tapply(y, s, mean)))
+
+# Compare the crude and adjusted log odds ratios for a one-step change in s.
+crude <- glm(y ~ s, data = soccer, family = binomial())
+adjusted <- glm(y ~ s + z + late, data = soccer, family = binomial())
+print(rbind(crude = coef(summary(crude))["s", ],
+            adjusted = coef(summary(adjusted))["s", ]))
+```
+
+<details>
+<summary>Show answer</summary>
+
+With the starting simulation, the crude coefficient is about **0.195**, while the adjusted coefficient is about **−0.003**. These are log-odds coefficients for one step in $s$. In this simulation the same variables influence group membership and scoring, so crude and adjusted comparisons tell different stories. Changing the simulator’s true substitution coefficient to 0.15 gives it a direct role in scoring. Sampling variation can still move the fitted estimate away from 0.15. In real matches, adjusting for measured strength and time may leave other confounders.
+
+</details>
+
+[Download the simulated data](downloads/DSA604_Soccer_Substitution_Simulated.csv) · [Download the R script](downloads/DSA604_Soccer_Substitution_Demo.R)
+
+## 6. Fit a Bayesian logistic regression step by step
+
+The crude-versus-adjusted exercise used ordinary logistic regression to make confounding visible. We can now fit a Bayesian logistic regression to the same simulator. We start with one unknown and then add match information.
+
+### Step 1 · Write what one goal contributes
+
+If the trailing side scores, the observation contributes $p_i$ to the likelihood. If the leading side scores, it contributes $1-p_i$. With conditional independence given the predictors and coefficients, multiply the contributions:
+
+$$
+L(\boldsymbol\beta)=\prod_i p_i^{y_i}(1-p_i)^{1-y_i},
+\qquad p_i=\operatorname{logit}^{-1}(\eta_i).
+$$
+
+A proposed set of coefficients gets more support when it assigns higher probabilities to outcomes we actually saw. In R, add the log contributions to avoid multiplying tiny numbers.
+
+### Step 2 · Translate priors into football probabilities
+
+A Normal prior centred at zero for the intercept starts from a baseline probability of 0.50 on the inverse-logit scale. With prior standard deviation 1, its central 95% maps to a wide range of baseline probabilities, roughly 0.12–0.88. A $N(0,0.7^2)$ prior on a slope puts its central 95% on one-unit odds ratios of roughly 0.25–3.94. Ask whether such changes are plausible for one step in the substitution comparison or one unit of strength. Predictor units matter.
+
+### Step 3 · See the Bayesian update for one coefficient
+
+Imagine a group of eligible goals where substitutions were equal and strengths were close. Ignore time for this first exercise and use one common probability, $p=\operatorname{logit}^{-1}(\alpha)$. Try a list of possible intercept values. At each value, add the log prior and log likelihood. Then convert the results to weights that sum to one. This is a **grid approximation** to the posterior.
+
+### Try it in R · Fit an intercept by grid
+
+Start with 55 trailing-side goals out of 100 simulated eligible goals under comparable conditions. Change both numbers to 11 out of 20. The fraction stays the same. What happens to uncertainty?
+
+```{webr}
+trailing_goals <- 55
+eligible_goals <- 100
+alpha <- seq(-8, 8, length.out = 4001)
+p <- plogis(alpha)
+normalize <- function(log_w) {
+  w <- exp(log_w - max(log_w))
+  w / sum(w)
+}
+prior <- dnorm(alpha, 0, 1, log = TRUE)
+w0 <- normalize(prior)
+w <- normalize(prior + dbinom(trailing_goals, eligible_goals, p, log = TRUE))
+step <- alpha[2] - alpha[1]
+density <- cbind(w0, w) / (step * p * (1 - p))
+matplot(p, density, type = "l", lwd = 2, lty = 1,
+        col = c("#566d7e", "#087b70"), xlab = "Probability trailing team scores",
+        ylab = "Density")
+legend("topright", c("Prior", "Posterior"), lty = 1, lwd = 2,
+       col = c("#566d7e", "#087b70"), bty = "n")
+q <- function(prob) p[which(cumsum(w) >= prob)[1]]
+print(round(c(posterior_mean = sum(w * p), lower = q(.025), upper = q(.975)), 3))
+```
+
+<details>
+<summary>Show answer</summary>
+
+The posterior is wider with only 20 eligible goals. The observed fraction is still 0.55, but there is less evidence about the underlying probability and the prior has more influence. The endpoints enclose approximately 95% of the posterior probability under this model.
+
+</details>
+
+### Step 4 · Add strength, substitutions and time
+
+Now use the full simulated dataset. Start with
+
+$$
+\eta_i=\alpha+\lambda z_i+\gamma s_i+\delta (t_i-68)/22.
+$$
+
+Here $\gamma$ is a single substitution coefficient for the whole second half. The term $(t_i-68)/22$ lets the baseline change gradually. Minute 68 is the reference point. This small model lets us learn the workflow before moving on to the paper’s minute-specific coefficients.
+
+In **Metropolis MCMC**, start with one set of coefficients. Propose a nearby set. Moves to higher posterior density are accepted, while some moves to lower posterior density are accepted too. Over many iterations the chain visits regions in proportion to their posterior probability. We discard an initial portion for warm-up, then summarize the retained draws. The ordinary GLM in the code helps scale the proposals. The likelihood and priors in the posterior function are what define the Bayesian fit.
+
+### Step 5 · Interpret, predict, and check
+
+- **Interpret on the odds scale.** At the same strength and minute, moving one step in $s$ multiplies the odds by $e^\gamma$. Moving from fewer ($-1$) to more ($+1$) is two steps, with odds ratio $e^{2\gamma}$.
+- **Interpret on the probability scale.** At each posterior draw, compute the probability for equal and more substitutions. Subtract within that draw before summarizing the differences. The probability change depends on the baseline.
+- **Make a prediction.** At each draw, simulate how many of 20 future eligible goals would be scored by the trailing side at the same match setting. This includes variation in the future events and uncertainty about the parameters.
+- **Check the fit.** Look at prior predictions for plausible match settings. Check whether independent chains explore the same region. Compare observed goal shares with their replicated values. In a full analysis, inspect rank-normalized $\widehat R$, effective sample size, and sensitivity to plausible priors.
+
+### Try it in R · Fit the multivariable Bayesian model
+
+Run the starting simulation, where the true substitution coefficient is zero. Look at the estimated odds ratio, the probability contrast, the four traces, and the predictive check. Then change the simulation’s true coefficient to 0.15. To explore a modelling choice, restore zero and change the prior standard deviation for the substitution coefficient.
+
+```{webr}
+set.seed(604)
+minutes <- 46:90
+n <- 2989
+minute <- sample(minutes, n, replace = TRUE,
+                 prob = seq(1, 1.6, length.out = length(minutes)))
+z <- pmin(1.5, pmax(-1.5, rnorm(n, mean = -0.15, sd = 0.60)))
+
+# Stronger trailing teams are more likely to have a substitution advantage.
+# Time also affects the distribution of the substitution comparison.
+late <- (minute - 68) / 22
+choice <- cbind(exp(-0.65 * z + 0.45 * late),
+                exp(-0.55 * late),
+                exp(0.65 * z + 0.45 * late))
+choice <- choice / rowSums(choice)
+u <- runif(n)
+s <- ifelse(u < choice[, 1], -1L,
+            ifelse(u < choice[, 1] + choice[, 2], 0L, 1L))
+beta0 <- 0.20 + 0.10 * cos(pi * (minute - 46) / 44)
+beta1 <- 0                       # Change to 0.15 for a sensitivity exercise
+y <- rbinom(n, size = 1, prob = plogis(z + beta0 + beta1 * s))
+soccer <- data.frame(minute, z, s, y)
+prior_sd <- c(1, 0.7, 0.7, 0.7)  # intercept, strength, substitution, time
+X <- cbind(intercept = 1, strength = z, substitution = s, time = late)
+log_posterior <- function(b) {
+  eta <- drop(X %*% b)
+  # Stable form of the Bernoulli log likelihood plus the log prior.
+  sum(y * eta - pmax(eta, 0) - log1p(exp(-abs(eta)))) +
+    sum(dnorm(b, 0, prior_sd, log = TRUE))
+}
+initial_fit <- glm(y ~ z + s + late, family = binomial())
+jump <- t(chol(vcov(initial_fit))) * 1.15
+chain <- function() {
+  b <- coef(initial_fit) + drop(jump %*% rnorm(4, sd = 2))
+  value <- log_posterior(b)
+  draws <- matrix(NA_real_, 2000, 4, dimnames = list(NULL, colnames(X)))
+  for (j in seq_len(nrow(draws))) {
+    proposal <- b + drop(jump %*% rnorm(4))
+    next_value <- log_posterior(proposal)
+    if (log(runif(1)) < next_value - value) {
+      b <- proposal
+      value <- next_value
+    }
+    draws[j, ] <- b
+  }
+  draws[501:2000, , drop = FALSE]
+}
+set.seed(916)
+chains <- replicate(4, chain(), simplify = FALSE)
+draws <- do.call(rbind, chains)
+p_equal <- plogis(draws[, "intercept"])
+p_more <- plogis(draws[, "intercept"] + draws[, "substitution"])
+interval <- function(x) round(quantile(x, c(.025, .5, .975)), 3)
+print(rbind(
+  one_step_odds_ratio = interval(exp(draws[, "substitution"])),
+  p_equal = interval(p_equal),
+  p_more = interval(p_more),
+  difference_in_percentage_points = interval(100 * (p_more - p_equal)),
+  predicted_count_out_of_20 = interval(rbinom(nrow(draws), 20, p_more))
+))
+prior_p_more <- plogis(rnorm(4000, 0, prior_sd[1]) +
+                       rnorm(4000, 0, prior_sd[3]))
+cat("Prior probability at an even matchup, minute 68, s = 1\n")
+print(interval(prior_p_more))
+idx <- which(s == 1)
+rep_share <- vapply(sample.int(nrow(draws), 200), function(j) {
+  p <- plogis(drop(X[idx, , drop = FALSE] %*% draws[j, ]))
+  mean(rbinom(length(p), 1, p))
+}, numeric(1))
+local({
+  previous <- par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+  on.exit(par(previous))
+  matplot(sapply(chains, function(ch) ch[, "substitution"]), type = "l",
+          lty = 1, xlab = "Retained iteration", ylab = "Log-odds coefficient",
+          main = "Four chains")
+  hist(rep_share, col = "#d9ebe5", border = "white",
+       xlab = "Replicated goal share", main = "Predictive check")
+  abline(v = mean(y[idx]), col = "#a64224", lwd = 3)
+})
+```
+
+<details>
+<summary>Show answer</summary>
+
+The default seeded simulation gives these summaries. They are classroom results from the simulated data.
+
+| Quantity | Posterior median | Central 95% interval |
+|:--|--:|:--|
+| Odds ratio, more versus equal substitutions | 1.001 | 0.907 to 1.104 |
+| Probability difference, more versus equal, in percentage points | 0.03 | −2.41 to 2.42 |
+| Trailing-side goals out of 20 future eligible goals, with more substitutions | 11 | 7 to 15 |
+
+The probability difference and count refer to an even matchup in minute 68. The predicted count has its own interval because future goals vary even at a fixed probability. The trace plot should show the chains revisiting the same region. The red line in the predictive check is the observed scoring share for the more-substitutions group. If the fitted model consistently missed that share, we would investigate. This check cannot tell us whether the model also fits each minute or whether the substitution association is causal. Changing the generating coefficient changes the simulated data. Changing the prior scale changes the model we fit.
+
+</details>
+
+## 7. How the paper elicits subjective priors
+
+A **prior** describes which parameter values are plausible before fitting to the goal-event outcomes. To see why it matters, suppose your team takes a free kick. Before you see any of its kicks, you might judge a goal probability of 5% more plausible than 50%. After seeing the outcomes, you update. Bayesian analysis combines what was plausible beforehand with how well each possibility explains the data.
+
+### Try it in R · Watch evidence update a prior
+
+This is a two-value illustration to make the arithmetic visible. The unknown probability of scoring a free kick is either 0.05 or 0.20. You start with prior probabilities 0.8 and 0.2 for those possibilities. Run once with one goal in ten kicks, then change `goals` to 3. Which candidate gains support?
+
+```{webr}
+p <- c(0.05, 0.20)
+prior <- c(0.8, 0.2)
+kicks <- 10
+goals <- 1
+likelihood <- dbinom(goals, size = kicks, prob = p)
+weight <- prior * likelihood
+posterior <- weight / sum(weight)
+print(round(data.frame(p, prior, likelihood, posterior), 3))
+```
+
+<details>
+<summary>Show answer</summary>
+
+Multiply each candidate’s prior weight by its likelihood and divide by the sum. One goal in ten is plausible under both candidates, so the lower value still has more posterior weight. Three goals in ten are much more compatible with 0.20, so that possibility gains support and becomes more probable than 0.05. The paper uses continuously varying parameters. The same prior-times-likelihood idea applies.
+
+</details>
+
+### From one regression to varying coefficients
+
+Suppose we gave each team its own baseline. A simple hierarchical model could treat team baselines as coming from a shared distribution. Teams with little data could then learn from the others. That is partial pooling across teams. The paper has a different grouping structure. It allows the baseline and substitution coefficient to vary by minute, keeps one common strength coefficient, and connects neighbouring minutes. This is **temporal partial pooling**. The ordering matters.
+
+There are three levels. Goals depend on the coefficients through a logistic likelihood. The minute coefficients depend on a correlated prior. The parameters of that prior, including its spread and correlation, have priors of their own. This lets the paper learn how much to borrow along with the effects it wants to estimate. The classroom fit in Section 6 uses a constant substitution coefficient. We now allow that relationship to change over the second half.
+
+### Before fitting · What can football tell us about the parameters?
+
+Imagine we stop the match video before looking at any eligible goals in our fit. We ask three questions. **How much should being the stronger team matter? How far from 50–50 could an even matchup drift? How much could the same effect change in one minute?** Each answer becomes a different part of the prior.
+
+This is the paper’s methodological contribution we want to study. In Section 3.1, Silva and Swartz elicit judgments on football quantities they can discuss, such as goal shares, odds, and similarity across nearby minutes. They then translate those judgments into a prior on the regression parameters. Some choices are numerical anchors from football knowledge. Others are modelling choices about how much uncertainty to allow around the anchors.
+
+### 1 · Map the parameter space
+
+For eligible goal $i$ at minute $t_i$, recall the working model:
+
+$$
+Y_i\mid p_i\sim\operatorname{Bernoulli}(p_i),\qquad
+\operatorname{logit}(p_i)=\lambda z_i+\beta_{0,t_i}+s_i\beta_{1,t_i}.
+$$
+
+The paper fits the minutes in $\mathcal T=\{46,47,\ldots,90\}$. Write
+
+$$
+\boldsymbol\beta_0=(\beta_{0,46},\ldots,\beta_{0,90})^\mathsf T,
+\qquad
+\boldsymbol\beta_1=(\beta_{1,46},\ldots,\beta_{1,90})^\mathsf T.
+$$
+
+There are $1+45+45=91$ **primary regression parameters**. The hierarchical model also includes unknown spread and correlation parameters. For one minute-effect vector, write those as $\sigma$ and $\rho$.
+
+| Quantity | Space in the paper’s model | Why this space? |
+|:--|:--|:--|
+| $\lambda$ | $(0,\infty)$ | The authors assume a higher relative strength raises scoring odds at the same minute and substitution status. |
+| Each $\beta_{0,t}$ | $\mathbb R$ | The baseline can favour either side or be neutral. |
+| Each $\beta_{1,t}$ | $\mathbb R$ | A one-step change in the substitution comparison may raise or lower the odds. |
+| $\sigma$ | $(0,\infty)$ | It is the marginal standard deviation of a minute effect, conditional on the prior settings. |
+| $\rho$ | $(0,1)$ | The authors expect positive dependence that weakens with time separation. |
+| $p_i$ | $(0,1)$ | The inverse logit maps each finite linear predictor to a probability. |
+
+The primary parameter space is $(0,\infty)\times\mathbb R^{45}\times\mathbb R^{45}$. Each spread–correlation pair adds a factor $(0,\infty)\times(0,1)$ to the full hierarchical space. The two 45-dimensional vectors are allowed to vary across all real values. Their **joint prior** gives more weight to some paths than to others. The fixed Gamma shapes and rates and the Beta shape parameters below are inputs to that prior specification. The probabilities $p_i$ are derived from the coefficients.
+
+### 2 · Ask a strong-versus-weak football question for $\lambda$
+
+Picture an unusually strong side facing a weak side. The paper uses a plausible market reference of **1.5 goals difference** and **2.5 total goals**. These give an illustrative split of 2.0 goals to 0.5, since $2.0-0.5=1.5$ and $2.0+0.5=2.5$. The strong side’s share is $2.0/(2.0+0.5)=0.80$, or odds of $4:1$. This market-based calculation is a subjective calibration for the goal-event model.
+
+At the reference setting $z=1.5$, $s=0$, and $\beta_{0,t}=0$, only strength contributes. Solve for the coefficient that gives the elicited probability:
+
+$$
+1.5\lambda^*=\operatorname{logit}(0.80)=\log 4
+\quad\Longrightarrow\quad
+\lambda^*=\frac{\log 4}{1.5}=0.924.
+$$
+
+The paper chooses $\lambda\sim\operatorname{Gamma}(10,10.9)$ in **shape–rate** notation. Its mean is $10/10.9=0.917$ and its standard deviation is $\sqrt{10}/10.9=0.290$. The mean sits near the anchor and the spread allows uncertainty in the elicitation. The anchor alone does not determine both Gamma parameters. Once shape 10 was chosen, a rate near $10/0.92$ centred the prior around the desired value. Also, mapping one reference coefficient to 0.80 is different from requiring the mean of the induced prior on $p$ to equal 0.80.
+
+![The prior for strength is supported above zero. The second panel shows how the football anchor determines a reference coefficient.](figures/prior-strength.png){fig-alt="Gamma density for lambda and an inverse-logit curve marking probability 0.80 when relative strength is 1.5"}
+
+### 3 · Develop the baseline prior from an even match
+
+Now put two evenly matched teams on the pitch and imagine they have made the same number of substitutions. Then $z=s=0$, so
+
+$$
+\operatorname{logit}(p_t)=\beta_{0,t},\qquad
+\frac{p_t}{1-p_t}=e^{\beta_{0,t}}.
+$$
+
+Which side would we favour before fitting? With no strong reason to choose one side, put the Normal prior for each baseline coefficient at **zero log-odds**, corresponding to odds $1:1$ and probability $1/2$. This yields the zero mean vector $\mathbf 0_{45}$. It does not force any minute coefficient to equal zero.
+
+Next ask **how far from even could a minute plausibly be?** The paper judged baseline odds outside **1:2 to 2:1** difficult to imagine in this reference situation. Go through the conversion on the board:
+
+| Football judgment | Odds | Probability | Log-odds |
+|:--|--:|--:|--:|
+| Leading side favoured | $1/2$ | $1/3$ | $-\log 2$ |
+| Neutral | $1$ | $1/2$ | $0$ |
+| Trailing side favoured | $2$ | $2/3$ | $+\log 2$ |
+
+The paper uses a three-standard-deviation calibration for a Normal distribution. At a fixed reference spread, place those endpoints approximately at $\pm3\sigma$:
+
+$$
+6\sigma^*=\log(2)-\log(1/2)=2\log 2
+\quad\Longrightarrow\quad
+\sigma^*=\frac{\log 2}{3}\approx0.231.
+$$
+
+These endpoints are an elicitation device, with small Normal tail probabilities beyond them at that fixed spread. They are not hard limits on the coefficients. The paper then lets $\sigma$ vary:
+
+$$
+\sigma\sim\operatorname{Gamma}(2.3,10),
+\qquad \operatorname E[\sigma]=2.3/10=0.23.
+$$
+
+This is a prior on **the standard deviation $\sigma$**, not on its square $\sigma^2$. Once $\sigma$ is random, the marginal prior on a coefficient is a scale mixture. Its tail probability beyond the elicited odds range need not equal the fixed-$\sigma$ Normal tail probability.
+
+![At a fixed reference spread, the same baseline prior is shown on the log-odds and probability scales. The dashed endpoints represent the elicited odds range.](figures/prior-baseline.png){fig-alt="Normal baseline prior with limits at plus and minus log 2 and its transformed probability density with limits at one third and two thirds"}
+
+### 4 · Elicit $\rho$ by comparing two nearby minutes
+
+Keep the same teams and substitution counts. Would the underlying baseline at **minute 61** usually be very different from that at **minute 60**? The paper’s answer was no. It encoded this belief with a reference adjacent-minute correlation around **0.97**. This is a judgement made before fitting the coefficient paths. It is not a correlation calculated from the observed goals.
+
+Choose an AR(1) structure. If two minutes are $d$ minutes apart, their prior correlation is $\rho^d$. At the reference $\rho=0.97$:
+
+| Minutes apart | Example | Prior correlation |
+|--:|:--|--:|
+| 0 | 60 and 60 | $1$ |
+| 1 | 60 and 61 | $0.97$ |
+| 5 | 60 and 65 | $0.97^5\approx0.86$ |
+| 10 | 60 and 70 | $0.97^{10}\approx0.74$ |
+
+The paper lets $\rho$ be uncertain, with $\rho\sim\operatorname{Beta}(38,1)$. The exact prior mean is $38/(38+1)=0.97436$, reported as 0.97 to two decimal places. The Beta distribution respects the interval $(0,1)$ and concentrates most of its mass near 1. As with the Gamma choice, an approximate mean alone does not uniquely define a prior. For example, when the second Beta shape is fixed at 1, the mean is $a/(a+1)$. The choice $a=38$ gives a mean close to the stated reference and allows variation. The paper gives this specification, without a separate elicited spread for $\rho$.
+
+![The Gamma hyperprior allows uncertainty about the size of minute effects. The Beta hyperprior expresses strong positive temporal dependence.](figures/prior-hyperparameters.png){fig-alt="Prior densities for sigma and rho, with means at 0.23 and 0.974 respectively"}
+
+![Conditional prior correlation as the distance between two minutes grows.](figures/prior-correlation.png){fig-alt="Correlation decay by minute lag for three choices of rho"}
+
+### Try it in R · Translate your own football judgments
+
+Change the strong team’s goal share from 0.80 to 0.75. Then change the upper plausible baseline odds from 2 to 1.5, keeping the lower odds reciprocal. Which numerical anchors change? Finally, compare correlations at lags 1 and 5 when $\rho$ changes.
+
+```{webr}
+strong_goal_share <- 0.80
+strength_difference <- 1.5
+upper_baseline_odds <- 2
+rho <- 0.97
+
+lambda_anchor <- qlogis(strong_goal_share) / strength_difference
+sigma_anchor <- log(upper_baseline_odds) / 3
+print(round(c(lambda_anchor = lambda_anchor, sigma_anchor = sigma_anchor,
+              probability_low = plogis(-3 * sigma_anchor),
+              probability_high = plogis(3 * sigma_anchor),
+              correlation_lag_1 = rho, correlation_lag_5 = rho^5), 3))
+```
+
+<details>
+<summary>Show answer</summary>
+
+A smaller strong-side goal share lowers the strength anchor to about 0.732. Narrowing the plausible baseline odds to $1:1.5$ through $1.5:1$ lowers the spread anchor to about 0.135 and gives probability endpoints 0.40 and 0.60. Changing $\rho$ leaves both anchors unchanged. It changes the link between minutes, and the change can be much larger at lag five than at lag one.
+
+</details>
+
+### 5 · Build the covariance matrix one entry at a time
+
+The rows and columns are labelled by the minutes themselves. Start with a distance matrix $D$, where $D_{tu}=|t-u|$. Convert distances to correlations and then multiply by the common marginal variance:
+
+$$
+R_{tu}(\rho)=\rho^{D_{tu}},
+\qquad
+\Sigma_{tu}(\sigma,\rho)=\sigma^2R_{tu}(\rho).
+$$
+
+For minutes 60, 61, and 62, the block is
+
+$$
+D=
+\begin{pmatrix}0&1&2\\1&0&1\\2&1&0\end{pmatrix},
+\qquad
+\Sigma_{60:62}=\sigma^2
+\begin{pmatrix}
+1&\rho&\rho^2\\
+\rho&1&\rho\\
+\rho^2&\rho&1
+\end{pmatrix}.
+$$
+
+With all 45 minutes, $\Sigma$ is $45\times45$. The diagonal is $\sigma^2$ because each minute is perfectly correlated with itself. The first off-diagonal is $\sigma^2\rho$. The second is $\sigma^2\rho^2$. Every entry is determined by the lag and two unknown quantities. For instance, with $\sigma=0.23$ and $\rho=0.97$, the variance is 0.0529 and the covariance between minutes 60 and 65 is $0.0529(0.97)^5\approx0.0454$. The correlation for that pair is about 0.86. The covariance is measured in squared log-odds units. The correlation is unitless.
+
+![The brighter band is where minutes have strong prior correlation. It is wider when rho is higher. The diagonal stays at correlation one.](figures/prior-matrix.png){fig-alt="Two 45 by 45 correlation heatmaps comparing rho 0.70 and 0.97"}
+
+For the baseline the resulting prior is
+
+$$
+\boldsymbol\beta_0\mid\sigma,\rho
+\sim\mathcal N_{45}\!\left(\mathbf0_{45},\sigma^2R(\rho)\right).
+$$
+
+The paper uses the **same form and hyperprior specifications** for $\boldsymbol\beta_1$. These are distinct coefficient vectors. The baseline describes the log-odds in an even match with equal substitutions. The substitution vector describes the one-step contrast in $s$ for each minute. A zero-centred prior lets either sign occur. Equal prior specifications do not force the fitted curves to be equal. The activities here show the construction for one vector at a time.
+
+### Try it in R · Inspect the matrix
+
+Read the 60–62 block. Change $\sigma$ from 0.23 to 0.40 first. Then return it to 0.23 and change $\rho$ from 0.97 to 0.70. Which change affects the diagonal variance? Which one changes correlation?
+
+```{webr}
+sigma <- 0.23
+rho <- 0.97
+minute <- 46:90
+distance <- abs(outer(minute, minute, "-"))
+correlation <- rho^distance
+covariance <- sigma^2 * correlation
+dimnames(covariance) <- list(minute, minute)
+
+print(round(covariance[as.character(60:62), as.character(60:62)], 4))
+print(round(c(variance_60 = covariance["60", "60"],
+              covariance_60_65 = covariance["60", "65"],
+              correlation_60_65 = correlation[15, 20]), 4))
+image(minute, minute, correlation, zlim = c(0, 1),
+      col = hcl.colors(32, "Viridis"), asp = 1,
+      xlab = "Minute t", ylab = "Minute u",
+      main = "Prior correlation between minute effects")
+```
+
+<details>
+<summary>Show answer</summary>
+
+Changing $\sigma$ rescales the whole covariance matrix, including its diagonal. The correlation matrix is unchanged. Changing $\rho$ leaves the diagonal variance $\sigma^2$ unchanged but changes every covariance at a nonzero lag. A higher $\rho$ extends the bright band away from the diagonal.
+
+</details>
+
+### 6 · Check why this is a valid joint prior
+
+A convenient way to construct the same prior is to generate a path for one coefficient series $b_t$:
+
+$$
+b_{46}\mid\sigma\sim\mathcal N(0,\sigma^2),\qquad
+b_t=\rho b_{t-1}+\sigma\sqrt{1-\rho^2}\,\epsilon_t,
+\qquad \epsilon_t\stackrel{\mathrm{iid}}{\sim}\mathcal N(0,1)
+\quad(t=47,\ldots,90).
+$$
+
+The starting coefficient and the innovations are independent. The variance stays at $\sigma^2$ because $\rho^2\sigma^2+(1-\rho^2)\sigma^2=\sigma^2$. Moving forward $d$ minutes carries a factor $\rho^d$ of the earlier value, and the future innovations are independent of that earlier value. Hence $\operatorname{Cov}(b_t,b_{t+d}\mid\sigma,\rho)=\sigma^2\rho^d$. This construction gives a positive-definite matrix for the model’s interior values. As $\rho$ approaches 1, successive innovations get very small, producing paths closer to a common level. At the exact endpoint $\rho=1$ the covariance would be singular.
+
+A quick way to see what the two hyperparameters do together is to look at a one-minute difference:
+
+$$
+\operatorname{SD}(b_t-b_{t-1}\mid\sigma,\rho)
+=\sigma\sqrt{2(1-\rho)}.
+$$
+
+At $\sigma=0.23$, that standard deviation is about 0.056 when $\rho=0.97$ and 0.178 when $\rho=0.70$. The marginal spread at **one minute** stays fixed in this comparison. The typical movement **between minutes** changes.
+
+![Prior paths for the reference match with the marginal spread held fixed. A larger rho produces smoother movement across minutes.](figures/prior-paths.png){fig-alt="Six simulated baseline probability paths at rho 0.70 and six smoother paths at rho 0.97 with the same marginal standard deviation"}
+
+### Try it in R · Draw from the full baseline prior and check its implications
+
+Draw $\sigma$ and $\rho$ first, then draw a vector with the corresponding covariance matrix. Convert the path to probabilities at $z=s=0$. Inspect the probability paths and compare the prior predictive counts for 20 hypothetical eligible goals at minute 60 with the match scenarios students find plausible. Switch `use_hyperpriors` to `FALSE` to see what changes when the spread and correlation are fixed.
+
+```{webr}
+set.seed(604)
+use_hyperpriors <- TRUE
+minute <- 46:90
+distance <- abs(outer(minute, minute, "-"))
+draw_path <- function() {
+  sigma <- if (use_hyperpriors) rgamma(1, shape = 2.3, rate = 10) else 0.23
+  rho <- if (use_hyperpriors) rbeta(1, 38, 1) else 0.97
+  covariance <- sigma^2 * rho^distance
+  # R returns an upper triangular Cholesky factor. Transpose it.
+  drop(t(chol(covariance)) %*% rnorm(length(minute)))
+}
+paths <- replicate(1000, draw_path())
+probability <- plogis(paths)
+j <- match(60, minute)
+counts <- rbinom(ncol(probability), size = 20, prob = probability[j, ])
+matplot(minute, probability[, 1:8], type = "l", lty = 1,
+        ylim = c(0, 1), xlab = "Minute", ylab = "Baseline scoring probability")
+abline(h = c(1/3, 1/2, 2/3), lty = c(3, 2, 3))
+print(round(quantile(probability[j, ], c(.025, .5, .975)), 3))
+print(quantile(counts, c(.025, .5, .975)))
+```
+
+<details>
+<summary>Show answer</summary>
+
+The fixed version simulates paths from one covariance matrix. With hyperpriors, each path can have a different marginal spread and a different degree of smoothing. The count distribution also includes variation from the 20 new Bernoulli trials, assumed conditionally independent with the same probability for this exercise. Even if every path gave $p=0.5$ at minute 60, those new counts would vary. The dashed lines are reference probabilities, not bounds on simulated paths.
+
+</details>
+
+### 7 · Connect the prior to Bayesian computation
+
+For clarity, consider one vector $\mathbf b$ with hyperparameters $\sigma,\rho$. Its conditional log prior contains both a quadratic penalty and a term for the volume of its covariance:
+
+$$
+\log\pi(\mathbf b\mid\sigma,\rho)
+=-\frac{45}{2}\log(2\pi)
+-\frac12\log|\Sigma|
+-\frac12\mathbf b^\mathsf T\Sigma^{-1}\mathbf b.
+$$
+
+Add the Bernoulli log likelihood and the log hyperprior terms to form a log posterior, up to a constant. The full model uses the corresponding priors for both vectors and for strength. In the later fixed-hyperparameter demonstration, $\log|\Sigma|$ is constant **within each fit**, so maximizing over the coefficients only requires the quadratic penalty and likelihood. When proposing new $\sigma,\rho$ in a sampler expressed in terms of $\mathbf b$, the determinant changes and must be accounted for.
+
+For prior simulation, another route is $\mathbf b=L\mathbf u$, where $LL^\mathsf T=\Sigma$ and $\mathbf u\sim\mathcal N_{45}(\mathbf0,I)$. This is what the R activity computes using the Cholesky factor. One can also fit the model in terms of $\mathbf u$ directly as a non-centred parameterization, computing $\mathbf b$ from it in the likelihood. For this stationary AR(1) prior, the innovation recursion provides the same draws using one pass through the minutes. The paper used WinBUGS for posterior MCMC. Our prior simulations and fixed-hyperparameter fits are classroom demonstrations of pieces of that model.
+
+Before updating with data, try a smaller $\rho$ or a wider prior on $\sigma$. Ask which prior curves still make football sense. After fitting, compare how such plausible alternatives change the estimated minute effects and their uncertainty. That sensitivity check shows how much the conclusions depend on these subjective choices.
+
+### What prompted the smoothing in the paper?
+
+![Paper Figure 1. The ordinary logistic estimates vary substantially from minute to minute.](figures/paper-figure-1.png){fig-alt="Three panels show the unsmoothed minute estimates for fewer, equal, and more substitutions"}
+
+The paper links minutes inside the model. This lets the likelihood update the minute effects jointly and lets uncertainty in the prior settings affect the posterior curves. Compare that with a single constant effect over the half or with separate minute estimates that have no direct prior link across time.
+
+### Try it in R · Draw curves before observing any goals
+
+Keep the same seed and the same `sigma`. Run with `rho = 0.97`, then use `rho = 0`. Which setting gives more similar values at consecutive minutes?
+
+```{webr}
+set.seed(604)
+rho <- 0.97
+sigma <- 0.23
+minutes <- 46:90
+draw_curve <- function() {
+  b <- numeric(length(minutes))
+  innovation <- rnorm(length(minutes))
+  b[1] <- sigma * innovation[1]
+  for (j in 2:length(b)) {
+    b[j] <- rho * b[j - 1] + sigma * sqrt(1 - rho^2) * innovation[j]
+  }
+  b
+}
+curves <- replicate(5, draw_curve())
+matplot(minutes, curves, type = "l", lty = 1, lwd = 1.8,
+        col = c("#087b70", "#a64224", "#15354a", "#566d7e", "#7b5290"),
+        xlab = "Match minute", ylab = "Minute effect on log-odds",
+        ylim = range(curves, -3 * sigma, 3 * sigma))
+abline(h = 0, lty = 2)
+cat("Correlation five minutes apart:", round(rho^5, 3))
+```
+
+<details>
+<summary>Show answer</summary>
+
+With 0.97, a value at one minute tends to persist into the next. With zero, each minute is drawn independently. The marginal spread of an individual minute stays the same here because `sigma` is fixed. The two settings change how values move **together**.
+
+</details>
+
+### Try it in R · See borrowing after observing the goals
+
+Start with the picture. Both lines use the same simulated outcomes. The grey line fits with independent minute priors. The green line fits with a correlated prior. The dashed orange line shows the known simulation truth. Compare the first ten minutes in the two panels before changing any code.
+
+![Simulated example. Linking neighbouring minutes smooths both fitted curves.](figures/simulated-fits.png){fig-alt="Baseline and substitution curves comparing independent and correlated posterior modes against the known simulation truth"}
+
+At the top of the editor, change `rho <- 0.97` to `rho <- 0.80`. The example fixes the strength coefficient and the prior settings to isolate the smoothing idea. Its plotted estimates are **posterior modes**. The paper fits the full model using MCMC and reports posterior means and intervals.
+
+```{webr}
+beta1 <- 0  # True substitution coefficient in the simulated data
+rho <- 0.97 # Strength of borrowing between neighbouring minutes
+
+set.seed(604)
+minutes <- 46:90
+n <- 2989
+minute <- sample(minutes, n, replace = TRUE,
+                 prob = seq(1, 1.6, length.out = length(minutes)))
+z <- pmin(1.5, pmax(-1.5, rnorm(n, mean = -0.15, sd = 0.60)))
+
+# Stronger trailing teams are more likely to have a substitution advantage.
+# Time also affects the distribution of the substitution comparison.
+late <- (minute - 68) / 22
+choice <- cbind(exp(-0.65 * z + 0.45 * late),
+                exp(-0.55 * late),
+                exp(0.65 * z + 0.45 * late))
+choice <- choice / rowSums(choice)
+u <- runif(n)
+s <- ifelse(u < choice[, 1], -1L,
+            ifelse(u < choice[, 1] + choice[, 2], 0L, 1L))
+beta0 <- 0.20 + 0.10 * cos(pi * (minute - 46) / 44)
+y <- rbinom(n, size = 1, prob = plogis(z + beta0 + beta1 * s))
+soccer <- data.frame(minute, z, s, y)
+
+# Compare independent minute effects with a correlated prior.
+# For this illustration, fix the strength coefficient at its generating value (1).
+# Keep the same marginal prior SD at each minute in both fits.
+# These are posterior modes at fixed hyperparameters, not posterior intervals.
+k <- length(minutes)
+time_index <- match(minute, minutes)
+B <- diag(k)[time_index, , drop = FALSE]
+X <- cbind(B, B * s)
+distance <- abs(outer(minutes, minutes, "-"))
+
+fit_modes <- function(rho, sigma = 0.23) {
+  Q <- solve(sigma^2 * rho^distance)
+  objective <- function(theta) {
+    a <- theta[seq_len(k)]
+    b <- theta[k + seq_len(k)]
+    eta <- drop(z + X %*% theta)
+    sum(pmax(eta, 0) + log1p(exp(-abs(eta))) - y * eta) +
+      (sum(a * (Q %*% a)) + sum(b * (Q %*% b))) / 2
+  }
+  gradient <- function(theta) {
+    eta <- drop(z + X %*% theta)
+    penalty <- c(Q %*% theta[seq_len(k)], Q %*% theta[k + seq_len(k)])
+    drop(crossprod(X, plogis(eta) - y)) + penalty
+  }
+  result <- optim(rep(0, 2 * k), objective, gradient, method = "BFGS",
+                  control = list(maxit = 500, reltol = 1e-10))
+  stopifnot(result$convergence == 0L)
+  result$par
+}
+
+independent <- fit_modes(0)
+smooth <- fit_modes(rho)
+draw_curves <- function(index, truth, label) {
+  curves <- cbind(independent[index], smooth[index], truth)
+  matplot(minutes, curves, type = "l", lty = c(1, 1, 2), lwd = 2,
+          col = c("#66768A", "#087E83", "#B44F25"),
+          xlab = "Match minute", ylab = label)
+  legend("topright", c("Independent prior", "AR(1) prior", "Simulated truth"),
+         col = c("#66768A", "#087E83", "#B44F25"),
+         lty = c(1, 1, 2), lwd = 2, bty = "n", cex = 0.78)
+}
+local({
+  old <- par(mfrow = c(1, 2))
+  on.exit(par(old))
+  draw_curves(seq_len(k), 0.20 + 0.10 * cos(pi * (minutes - 46) / 44),
+              "Baseline log-odds")
+  draw_curves(k + seq_len(k), rep(beta1, k),
+              "Substitution coefficient")
+})
+```
+
+<details>
+<summary>Show answer</summary>
+
+At 0.80 the prior links minutes less strongly, so the fitted curve can respond more to local data. At 0.97, neighbouring minutes tend to move together more. This can recover a gradual signal when minute estimates are noisy. When the true association changes quickly, strong smoothing can also blur that change. The fitted curve need not equal the dashed line because the observed goals are a random sample.
+
+</details>
+
+## 8. We read what the paper found
+
+### First, strength mattered
+
+![Paper Figure 2. The posterior density of the strength coefficient is concentrated near 1.](figures/paper-figure-2.png){fig-alt="Posterior density for the strength coefficient, centred near 1"}
+
+The prior mean of the strength coefficient was about **0.92**. The posterior mean was **1.00**, with a posterior standard deviation of about **0.05**. A larger relative-strength value is associated with a greater chance that the trailing team scores the eligible goal. Ask students to explain why $z=0$ removes this contribution even if the strength coefficient is positive.
+
+### Then, compare evenly matched teams
+
+![Paper Figure 3. Follow the centre panel first. It shows evenly matched teams with equal substitution use.](figures/paper-figure-3.png){fig-alt="Three panels show smoothed posterior means and pointwise intervals for the substitution categories"}
+
+In the centre panel, $s=0$ and $z=0$. The baseline is around 0.20 on the log-odds scale for much of the half. Plugging that value into the inverse logit gives about **0.55**. That is a modest tilt toward the trailing team among the goals being modelled. One possible football explanation is that leading teams play more cautiously. The study did not measure that behaviour directly.
+
+### Finally, look for a clear substitution association
+
+![Paper Figure 4. The pointwise 95% posterior intervals for the substitution coefficient span zero.](figures/paper-figure-4.png){fig-alt="Substitution coefficient across second-half minutes with zero inside the pointwise posterior intervals"}
+
+The centre line is the estimated substitution coefficient at each minute. The other lines give the pointwise 95% posterior intervals. At a single minute, the interval contains 95% of that coefficient’s posterior probability under the fitted model. At each minute the interval spans zero. Our model did not identify a clear substitution association at a particular minute. These are separate intervals for individual minutes. They do not establish that the association is zero across the whole half, nor do they identify what would happen if a coach were told to substitute on a specific minute.
+
+### Try it · What would you say to the coach?
+
+The coach asks, “Should I make my second substitution before the 73rd minute?” In pairs, answer in three sentences. State what Myers measured, what our model measured, and what the figures support.
+
+<details>
+<summary>Show answer</summary>
+
+Myers compared improvement in goal differential among teams that followed the rule and those that did not. We modelled which team scored an eligible goal, allowing for strength and the minute as well as substitution use. We found no clear minute-specific substitution association under our model, and coaches chose when to substitute, so this analysis alone does not justify telling a coach to act before minute 73.
+
+</details>
+
+### Try it in R · Put an illustrative coefficient into football units
+
+Use the hypothetical coefficient 0.15 to compare **equal substitutions** with **more substitutions** at an even matchup. Run with the starting baseline 0.20, then change the baseline to 1.5. Compare the odds ratios and the changes in probability.
+
+```{webr}
+baseline <- 0.20
+beta1 <- 0.15
+lambda <- 1
+z <- 0
+eta_same <- lambda * z + baseline
+p_same <- plogis(eta_same)
+p_more <- plogis(eta_same + beta1)
+print(round(c(
+  odds_ratio_more_vs_same = exp(beta1),
+  p_same = p_same,
+  p_more = p_more,
+  change_in_percentage_points = 100 * (p_more - p_same)
+), 3))
+```
+
+<details>
+<summary>Show answer</summary>
+
+The odds ratio is $\exp(0.15)\approx1.16$ in both situations. With baseline 0.20, the probability rises from about 0.550 to 0.587, or 3.7 percentage points. With baseline 1.5, the probability starts higher and rises by a smaller number of percentage points. The setting of 0.15 is hypothetical. Figure 4 is the source for the estimated substitution association in the paper.
+
+</details>
+
+![The fourth official’s board records a decision. To estimate the effect of a substitution decision, we would need comparable alternatives at the same match state.](figures/fourth-official.jpg){width=40% fig-alt="A fourth official holding a substitution board beside a soccer pitch"}
+
+### Exit ticket
+
+1. A team scores to make it 1–0 from a tied score. Why is the goal excluded?
+2. What is being held fixed when we read the substitution coefficient at minute 73?
+3. Why does minute 61 generally inform minute 60 more than minute 80 does?
+4. If you wanted to advise a coach when to substitute, what outcome and match information would you collect?
+
+<details>
+<summary>Show answers</summary>
+
+1. There is no trailing team immediately before the goal.
+2. The model compares substitution categories at the same minute and relative strength. The coefficient is the change in log-odds per one-step increase in $s$.
+3. The prior correlation decreases with distance. At $\rho=0.97$, it is 0.97 for minutes 60 and 61, and $0.97^{20}\approx0.54$ for minutes 60 and 80.
+4. Choose an outcome that matches the decision, such as final goal differential or points. Record the state at which the coach could act, including score margin, lineups, injuries, fatigue, red cards and prior substitutions. Compare clearly specified substitution options in comparable states, with a study design that addresses how coaches selected those options.
+
+</details>
+
+### Paper and photo credits
+
+- Rajitha M. Silva and Tim B. Swartz, [*Analysis of Substitution Times in Soccer*](downloads/Silva_Swartz_Substitution_Times.pdf). The lesson’s account of Myers is drawn from Sections 1–2. Paper Figures 1–4 are excerpts from the supplied manuscript.
+- Mehdi Marizad, [Esteghlal FC vs Foolad FC, 6 March 2021](https://commons.wikimedia.org/wiki/File:Esteghlal_FC_vs_Foolad_FC,_6_March_2021_-_73.jpg), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Hedavid, [Fourth official (football)](https://commons.wikimedia.org/wiki/File:Fourth_official_(football).jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
