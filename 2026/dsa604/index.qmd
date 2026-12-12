@@ -212,11 +212,11 @@ Regression models, prior specification, posterior interpretation, and computatio
 ::: week-card
 [SESSION 06 · 12 DEC 2026 · LECTURE]{.week-no}
 
-### Generalized and Hierarchical Models
+### [Generalized and Hierarchical Models](week4/week4.html)
 
 Generalized Bayesian models, hierarchical modelling, and partial pooling.
 
-[Materials forthcoming]{.lesson-pending}
+[Open lecture notes](week4/week4.html){.lesson-link}
 :::
 
 ::: week-card
