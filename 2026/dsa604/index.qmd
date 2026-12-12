@@ -196,7 +196,7 @@ Practical session
 
 MCMC methods, convergence, diagnostics, effective sample size, and posterior summaries.
 
-Self-study and assignment
+[Self-study and assignment](assignment/index.html){.lesson-link}
 :::
 
 ::: week-card
